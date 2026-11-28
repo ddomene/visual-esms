@@ -1,0 +1,990 @@
+<!-- ===================================================================
+     MODAL GESTOR Y BUSCADOR DE CARAS MULTI-FUENTE (5 FUENTES)
+     Transfermarkt, TheSportsDB, Wikipedia, Wikidata, Wikimedia Commons
+     =================================================================== -->
+<style>
+.caras-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 10600;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    animation: carasFadeIn 0.25s ease-out;
+}
+
+@keyframes carasFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.caras-modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 980px;
+    border-radius: 20px;
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 92vh;
+    animation: carasSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes carasSlideUp {
+    from { transform: translateY(30px) scale(0.97); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.caras-modal-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    color: #ffffff;
+    padding: 22px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #8b5cf6;
+}
+
+.caras-modal-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+}
+
+.caras-modal-title-badge {
+    background: rgba(139, 92, 246, 0.25);
+    border: 1px solid rgba(139, 92, 246, 0.5);
+    color: #c4b5fd;
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.caras-modal-close-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #cbd5e1;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.2s ease;
+}
+
+.caras-modal-close-btn:hover {
+    background: rgba(225, 29, 72, 0.8);
+    color: #ffffff;
+}
+
+.caras-modal-body {
+    padding: 24px 28px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: #f8fafc;
+}
+
+/* KPI CARDS ROW */
+.caras-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.caras-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.caras-kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.caras-kpi-val {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.1;
+}
+
+.caras-kpi-lbl {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-top: 2px;
+}
+
+/* PANEL DE CONTROL / CONFIGURACIÓN */
+.caras-control-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+
+.caras-box-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.caras-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+@media (max-width: 768px) {
+    .caras-form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.caras-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.caras-form-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+.caras-select, .caras-input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 0.88rem;
+    font-family: inherit;
+    color: #0f172a;
+    transition: border-color 0.2s;
+}
+
+.caras-select:focus, .caras-input:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
+/* FUENTES CHIPS */
+.caras-fuentes-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.fuente-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: #f1f5f9;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #334155;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.fuente-checkbox-label:hover {
+    background: #e2e8f0;
+}
+
+.fuente-checkbox-label input[type="checkbox"] {
+    accent-color: #8b5cf6;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.fuente-checkbox-label.active {
+    background: rgba(139, 92, 246, 0.08);
+    border-color: #8b5cf6;
+    color: #5b21b6;
+}
+
+/* ACTIONS BAR */
+.caras-actions-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+}
+
+.caras-btn-start {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+    transition: all 0.2s ease;
+}
+
+.caras-btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.45);
+}
+
+.caras-btn-stop {
+    background: #ef4444;
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.caras-btn-stop:hover {
+    background: #dc2626;
+}
+
+.caras-options-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+}
+
+.caras-options-check input {
+    accent-color: #7c3aed;
+    width: 16px;
+    height: 16px;
+}
+
+/* PROGRESS BAR */
+.caras-progress-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+
+.caras-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+.caras-bar-track {
+    width: 100%;
+    height: 12px;
+    background: #f1f5f9;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+}
+
+.caras-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+.caras-status-msg {
+    margin-top: 8px;
+    font-size: 0.82rem;
+    color: #64748b;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* LIVE GALLERY & LOG TERMINAL SPLIT */
+.caras-live-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 860px) {
+    .caras-live-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.caras-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* TERMINAL LOG */
+.caras-terminal {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #e2e8f0;
+    height: 240px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    line-height: 1.45;
+}
+
+.caras-terminal-line {
+    word-break: break-all;
+}
+
+.caras-terminal-line.success { color: #4ade80; }
+.caras-terminal-line.skipped { color: #facc15; }
+.caras-terminal-line.not_found { color: #94a3b8; }
+.caras-terminal-line.info { color: #60a5fa; }
+.caras-terminal-line.system { color: #c084fc; font-weight: 700; }
+
+/* RECENT GALLERY CARDS */
+.caras-gallery-list {
+    height: 240px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    padding-right: 4px;
+}
+
+.caras-card-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    animation: carasCardPop 0.25s ease-out;
+}
+
+@keyframes carasCardPop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.caras-card-img {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #e2e8f0;
+    margin-bottom: 6px;
+    border: 1px solid #cbd5e1;
+}
+
+.caras-card-name {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #1e293b;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.caras-card-club {
+    font-size: 0.68rem;
+    color: #64748b;
+    margin-bottom: 4px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.caras-card-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #ffffff;
+    padding: 2px 6px;
+    border-radius: 6px;
+    text-transform: uppercase;
+}
+
+/* SINGLE PLAYER TEST STRIP */
+.caras-single-test-strip {
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.caras-single-test-strip input {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.85rem;
+}
+</style>
+
+<!-- MODAL HTML -->
+<div id="modal-caras" class="caras-modal-backdrop" onclick="carasClickBackdrop(event)">
+    <div class="caras-modal-card" onclick="event.stopPropagation()">
+        
+        <!-- HEADER -->
+        <div class="caras-modal-header">
+            <div>
+                <h3 class="caras-modal-title">
+                    <i class="fa-solid fa-camera-retro" style="color: #c4b5fd;"></i>
+                    Buscador y Gestor de Caras
+                    <span class="caras-modal-title-badge">5 Fuentes Inteligentes</span>
+                </h3>
+                <p style="font-size: 0.8rem; color: #cbd5e1; margin-top: 4px; margin-bottom: 0;">
+                    Descarga masiva y automatizada de fotos de perfil desde Transfermarkt, TheSportsDB, Wikipedia, Wikidata y Wikimedia.
+                </p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <button type="button" onclick="window.location.href='/admin/caras/inspector'" style="background: rgba(6, 182, 212, 0.2); border: 1px solid rgba(6, 182, 212, 0.6); color: #a5f3fc; border-radius: 8px; padding: 6px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s;">
+                    <i class="fa-solid fa-camera-rotate"></i> Inspeccionar / Validar Fotos
+                </button>
+                <button type="button" class="caras-modal-close-btn" onclick="cerrarModalCaras()" title="Cerrar ventana">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- BODY -->
+        <div class="caras-modal-body">
+
+            <!-- 1. KPIS ROW -->
+            <div class="caras-kpi-grid">
+                <div class="caras-kpi-card">
+                    <div class="caras-kpi-icon" style="background: #f1f5f9; color: #475569;">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <div id="kpi-total" class="caras-kpi-val">{{ stats_caras.total_jugadores }}</div>
+                        <div class="caras-kpi-lbl">Total Jugadores</div>
+                    </div>
+                </div>
+
+                <div class="caras-kpi-card">
+                    <div class="caras-kpi-icon" style="background: #dcfce7; color: #16a34a;">
+                        <i class="fa-solid fa-id-card-clip"></i>
+                    </div>
+                    <div>
+                        <div id="kpi-con-foto" class="caras-kpi-val" style="color: #16a34a;">{{ stats_caras.con_foto }}</div>
+                        <div class="caras-kpi-lbl">Con Foto Real</div>
+                    </div>
+                </div>
+
+                <div class="caras-kpi-card">
+                    <div class="caras-kpi-icon" style="background: #fef3c7; color: #d97706;">
+                        <i class="fa-solid fa-user-clock"></i>
+                    </div>
+                    <div>
+                        <div id="kpi-sin-foto" class="caras-kpi-val" style="color: #d97706;">{{ stats_caras.sin_foto }}</div>
+                        <div class="caras-kpi-lbl">Pendientes (Default)</div>
+                    </div>
+                </div>
+
+                <div class="caras-kpi-card">
+                    <div class="caras-kpi-icon" style="background: #ede9fe; color: #7c3aed;">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <div>
+                        <div id="kpi-porcentaje" class="caras-kpi-val" style="color: #7c3aed;">{{ stats_caras.porcentaje_completado }}%</div>
+                        <div class="caras-kpi-lbl">Cobertura Liga</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. CONTROL PANEL FORM -->
+            <div class="caras-control-box">
+                <div class="caras-box-title">
+                    <i class="fa-solid fa-sliders" style="color: #8b5cf6;"></i>
+                    Configuración de Búsqueda y Fuentes
+                </div>
+
+                <div class="caras-form-row">
+                    <!-- Selector de Club -->
+                    <div class="caras-form-group">
+                        <label class="caras-form-label" for="caras-select-club">
+                            <i class="fa-solid fa-shield-halved"></i> Club objetivo:
+                        </label>
+                        <select id="caras-select-club" class="caras-select">
+                            <option value="todos">🌐 Todos los clubes de 1ª y 2ª División ({{ stats_caras.total_jugadores }} jug.)</option>
+                            <optgroup label="1ª División">
+                                {% for c in stats_caras.clubes if c.division == 1 %}
+                                <option value="{{ c.id }}">{{ c.nombre }} ({{ c.con_foto }}/{{ c.total }} con foto - {{ c.porcentaje }}%)</option>
+                                {% endfor %}
+                            </optgroup>
+                            <optgroup label="2ª División">
+                                {% for c in stats_caras.clubes if c.division == 2 %}
+                                <option value="{{ c.id }}">{{ c.nombre }} ({{ c.con_foto }}/{{ c.total }} con foto - {{ c.porcentaje }}%)</option>
+                                {% endfor %}
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <!-- Límite de prueba opcional -->
+                    <div class="caras-form-group">
+                        <label class="caras-form-label" for="caras-input-limite">
+                            <i class="fa-solid fa-gauge-high"></i> Límite de jugadores (opcional):
+                        </label>
+                        <input type="number" id="caras-input-limite" class="caras-input" placeholder="Vacío = Procesar todos" min="1" max="1000">
+                    </div>
+                </div>
+
+                <!-- Fuentes Checkboxes -->
+                <div class="caras-form-group">
+                    <label class="caras-form-label">
+                        <i class="fa-solid fa-layer-group"></i> Fuentes activas a consultar (en orden de prioridad):
+                    </label>
+                    <div class="caras-fuentes-container">
+                        <label class="fuente-checkbox-label active" style="border-left: 4px solid #0284c7;">
+                            <input type="checkbox" name="caras_fuente" value="transfermarkt" checked>
+                            <span>Transfermarkt</span>
+                            <span style="font-size: 0.7rem; color: #0284c7; font-weight: 800;">Retratos Oficiales</span>
+                        </label>
+
+                        <label class="fuente-checkbox-label active" style="border-left: 4px solid #059669;">
+                            <input type="checkbox" name="caras_fuente" value="thesportsdb" checked>
+                            <span>TheSportsDB</span>
+                            <span style="font-size: 0.7rem; color: #059669; font-weight: 800;">Cutouts Transparentes</span>
+                        </label>
+
+                        <label class="fuente-checkbox-label active" style="border-left: 4px solid #6366f1;">
+                            <input type="checkbox" name="caras_fuente" value="wikipedia" checked>
+                            <span>Wikipedia (ES/EN)</span>
+                            <span style="font-size: 0.7rem; color: #6366f1; font-weight: 800;">Infobox</span>
+                        </label>
+
+                        <label class="fuente-checkbox-label active" style="border-left: 4px solid #d97706;">
+                            <input type="checkbox" name="caras_fuente" value="wikidata" checked>
+                            <span>Wikidata P18</span>
+                            <span style="font-size: 0.7rem; color: #d97706; font-weight: 800;">Entidad Futbolista</span>
+                        </label>
+
+                        <label class="fuente-checkbox-label active" style="border-left: 4px solid #e11d48;">
+                            <input type="checkbox" name="caras_fuente" value="wikimedia" checked>
+                            <span>Wikimedia Commons</span>
+                            <span style="font-size: 0.7rem; color: #e11d48; font-weight: 800;">Fototeca Libre</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Opciones y Botón Principal -->
+                <div class="caras-actions-bar">
+                    <label class="caras-options-check">
+                        <input type="checkbox" id="caras-solo-sin-foto" checked>
+                        <span>Solo jugadores sin foto (Omitir los que ya disponen de imagen)</span>
+                    </label>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" id="btn-iniciar-caras" class="caras-btn-start" onclick="iniciarDescargaCaras()">
+                            <i class="fa-solid fa-play"></i> Iniciar Búsqueda y Descarga
+                        </button>
+                        <button type="button" id="btn-detener-caras" class="caras-btn-stop" onclick="detenerDescargaCaras()" style="display: none;">
+                            <i class="fa-solid fa-stop"></i> Detener
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. BUSCADOR SUELTO INDIVIDUAL (TEST RÁPIDO) -->
+            <div class="caras-single-test-strip">
+                <i class="fa-solid fa-magnifying-glass" style="color: #64748b;"></i>
+                <span style="font-size: 0.82rem; font-weight: 700; color: #334155;">Prueba rápida con un jugador suelto:</span>
+                <input type="text" id="caras-single-player-input" placeholder="Ej: K_Mbappe, Vinicius_Jr, L_Yamal...">
+                <button type="button" class="btn btn-sm btn-dark fw-bold" onclick="descargarJugadorSuelto()" style="border-radius: 8px; padding: 7px 14px; font-size: 0.82rem; background: #1e293b; color: #ffffff; border: none; cursor: pointer;">
+                    <i class="fa-solid fa-download"></i> Buscar y Descargar
+                </button>
+            </div>
+
+            <!-- 4. PROGRESS BAR -->
+            <div class="caras-progress-box">
+                <div class="caras-progress-meta">
+                    <span id="caras-prog-title">Progreso del Proceso</span>
+                    <span id="caras-prog-percent">0%</span>
+                </div>
+                <div class="caras-bar-track">
+                    <div id="caras-bar-fill" class="caras-bar-fill"></div>
+                </div>
+                <div id="caras-status-msg" class="caras-status-msg">
+                    Esperando inicio del proceso...
+                </div>
+            </div>
+
+            <!-- 5. TERMINAL & LIVE GALLERY -->
+            <div class="caras-live-grid">
+                <!-- Terminal Log -->
+                <div class="caras-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="font-size: 0.85rem; font-weight: 800; color: #1e293b;">
+                            <i class="fa-solid fa-terminal" style="color: #64748b;"></i> Registro en Vivo
+                        </span>
+                        <button type="button" onclick="limpiarTerminalCaras()" style="background: none; border: none; color: #94a3b8; font-size: 0.75rem; cursor: pointer;">
+                            <i class="fa-solid fa-eraser"></i> Limpiar
+                        </button>
+                    </div>
+                    <div id="caras-terminal" class="caras-terminal">
+                        <div class="caras-terminal-line system">[SISTEMA] Motor multi-fuente listo. 5 proveedores deportivos integrados.</div>
+                    </div>
+                </div>
+
+                <!-- Gallery recién descargadas -->
+                <div class="caras-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="font-size: 0.85rem; font-weight: 800; color: #1e293b;">
+                            <i class="fa-solid fa-images" style="color: #8b5cf6;"></i> Fotos Descargadas en esta Sesión (<span id="caras-galeria-count">0</span>)
+                        </span>
+                        <span style="font-size: 0.72rem; color: #64748b;">256x256 PNG Square Crop</span>
+                    </div>
+                    <div id="caras-gallery-list" class="caras-gallery-list">
+                        <!-- Las tarjetas aparecerán dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ===================================================================
+     JAVASCRIPT DEL GESTOR DE CARAS MULTI-FUENTE
+     =================================================================== -->
+<script>
+let carasEventSource = null;
+let carasProcesando = false;
+let carasDescargadasSesion = 0;
+
+function abrirModalCaras() {
+    const modal = document.getElementById('modal-caras');
+    if (modal) {
+        modal.style.display = 'flex';
+        actualizarEstadisticasCaras();
+    }
+}
+
+function cerrarModalCaras() {
+    if (carasProcesando) {
+        if (!confirm("Hay una descarga masiva en curso en segundo plano. ¿Deseas cerrar la ventana? (El proceso continuará ejecutándose)")) {
+            return;
+        }
+    }
+    const modal = document.getElementById('modal-caras');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+function carasClickBackdrop(event) {
+    if (event.target.id === 'modal-caras') {
+        cerrarModalCaras();
+    }
+}
+
+// Cierre con Escape
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const modal = document.getElementById('modal-caras');
+        if (modal && modal.style.display === 'flex') {
+            cerrarModalCaras();
+        }
+    }
+});
+
+function logTerminalCaras(texto, tipo = 'info') {
+    const term = document.getElementById('caras-terminal');
+    if (!term) return;
+    const line = document.createElement('div');
+    line.className = `caras-terminal-line ${tipo}`;
+    const hora = new Date().toLocaleTimeString();
+    line.textContent = `[${hora}] ${texto}`;
+    term.appendChild(line);
+    term.scrollTop = term.scrollHeight;
+}
+
+function limpiarTerminalCaras() {
+    const term = document.getElementById('caras-terminal');
+    if (term) {
+        term.innerHTML = '<div class="caras-terminal-line system">[SISTEMA] Registro reiniciado.</div>';
+    }
+}
+
+function agregarTarjetaGaleria(jugador, club, fuente, fileUrl) {
+    const gallery = document.getElementById('caras-gallery-list');
+    if (!gallery) return;
+
+    carasDescargadasSesion++;
+    const countSpan = document.getElementById('caras-galeria-count');
+    if (countSpan) countSpan.textContent = carasDescargadasSesion;
+
+    // Colores de badge según fuente
+    const colores = {
+        'transfermarkt': '#0284c7',
+        'thesportsdb': '#059669',
+        'wikipedia': '#6366f1',
+        'wikidata': '#d97706',
+        'wikimedia': '#e11d48',
+        'local': '#475569'
+    };
+    const bColor = colores[fuente] || '#7c3aed';
+
+    const card = document.createElement('div');
+    card.className = 'caras-card-item';
+    card.innerHTML = `
+        <img class="caras-card-img" src="${fileUrl}?t=${Date.now()}" alt="${jugador}" onerror="this.src='/static/jugadores/default.png'">
+        <div class="caras-card-name" title="${jugador}">${jugador}</div>
+        <div class="caras-card-club" title="${club}">${club}</div>
+        <span class="caras-card-badge" style="background: ${bColor};">${fuente || 'web'}</span>
+    `;
+    gallery.insertBefore(card, gallery.firstChild);
+}
+
+function actualizarEstadisticasCaras() {
+    fetch('/api/admin/caras/stats')
+        .then(res => res.json())
+        .then(data => {
+            if (data.total_jugadores !== undefined) {
+                document.getElementById('kpi-total').textContent = data.total_jugadores;
+                document.getElementById('kpi-con-foto').textContent = data.con_foto;
+                document.getElementById('kpi-sin-foto').textContent = data.sin_foto;
+                document.getElementById('kpi-porcentaje').textContent = data.porcentaje_completado + '%';
+            }
+        })
+        .catch(err => console.error("Error al cargar stats:", err));
+}
+
+function obtenerFuentesSeleccionadas() {
+    const checks = document.querySelectorAll('input[name="caras_fuente"]:checked');
+    const fuentes = [];
+    checks.forEach(c => fuentes.push(c.value));
+    return fuentes.join(',');
+}
+
+function iniciarDescargaCaras() {
+    if (carasProcesando) return;
+
+    const club = document.getElementById('caras-select-club').value;
+    const soloSinFoto = document.getElementById('caras-solo-sin-foto').checked;
+    const limite = document.getElementById('caras-input-limite').value.trim();
+    const fuentes = obtenerFuentesSeleccionadas();
+
+    if (!fuentes) {
+        alert("Debes seleccionar al menos una fuente de búsqueda.");
+        return;
+    }
+
+    carasProcesando = true;
+    document.getElementById('btn-iniciar-caras').style.display = 'none';
+    document.getElementById('btn-detener-caras').style.display = 'inline-flex';
+
+    logTerminalCaras(`Iniciando proceso por lotes. Club: ${club} | Fuentes: ${fuentes}`, 'system');
+    document.getElementById('caras-status-msg').textContent = 'Conectando con el servidor...';
+    document.getElementById('caras-bar-fill').style.width = '0%';
+    document.getElementById('caras-prog-percent').textContent = '0%';
+
+    let url = `/api/admin/caras/stream?club=${encodeURIComponent(club)}&solo_sin_foto=${soloSinFoto}&fuentes=${encodeURIComponent(fuentes)}`;
+    if (limite) {
+        url += `&limite=${encodeURIComponent(limite)}`;
+    }
+
+    if (carasEventSource) {
+        carasEventSource.close();
+    }
+
+    carasEventSource = new EventSource(url);
+
+    carasEventSource.onmessage = function(event) {
+        try {
+            const data = JSON.parse(event.data);
+            const ev = data.event;
+
+            if (ev === 'start') {
+                logTerminalCaras(`Iniciada descarga de ${data.total} jugadores para [${data.club_id}].`, 'system');
+                document.getElementById('caras-status-msg').textContent = `Iniciando cola de ${data.total} futbolistas...`;
+            } else if (ev === 'progress') {
+                const idx = data.index;
+                const tot = data.total;
+                const pct = tot > 0 ? Math.round((idx / tot) * 100) : 0;
+
+                document.getElementById('caras-bar-fill').style.width = `${pct}%`;
+                document.getElementById('caras-prog-percent').textContent = `${pct}%`;
+
+                const st = data.status;
+                const p = data.player;
+                const c = data.club;
+                const f = data.fuente_nombre || data.fuente || '-';
+
+                if (st === 'success') {
+                    logTerminalCaras(`[${idx}/${tot}] ✔ ${p} (${c}) descargado desde ${f}`, 'success');
+                    document.getElementById('caras-status-msg').textContent = `Descargado: ${p} (${c}) [${f}]`;
+                    agregarTarjetaGaleria(p, c, data.fuente, data.file_url);
+                } else if (st === 'skipped') {
+                    logTerminalCaras(`[${idx}/${tot}] ⏩ ${p} (${c}) omitido (ya tiene foto)`, 'skipped');
+                    document.getElementById('caras-status-msg').textContent = `Omitido: ${p} (ya cuenta con foto)`;
+                } else {
+                    logTerminalCaras(`[${idx}/${tot}] ✖ ${p} (${c}) no encontrado en las fuentes activas`, 'not_found');
+                    document.getElementById('caras-status-msg').textContent = `No encontrado: ${p} (${c})`;
+                }
+
+            } else if (ev === 'finish') {
+                logTerminalCaras(`Proceso finalizado. Éxitos: ${data.exitos} | No encontrados: ${data.fallos} | Omitidos: ${data.omitidos}`, 'system');
+                document.getElementById('caras-status-msg').textContent = `Completado: ${data.exitos} caras descargadas.`;
+                document.getElementById('caras-bar-fill').style.width = '100%';
+                document.getElementById('caras-prog-percent').textContent = '100%';
+                finalizarEstadoDescarga();
+                actualizarEstadisticasCaras();
+            } else if (ev === 'cancelled') {
+                logTerminalCaras(`Proceso detenido por el administrador. (${data.processed}/${data.total} procesados)`, 'skipped');
+                document.getElementById('caras-status-msg').textContent = 'Proceso detenido manualmente.';
+                finalizarEstadoDescarga();
+                actualizarEstadisticasCaras();
+            }
+        } catch (e) {
+            console.error("Error al procesar mensaje SSE:", e);
+        }
+    };
+
+    carasEventSource.onerror = function(err) {
+        console.warn("Conexión SSE cerrada o con error:", err);
+        finalizarEstadoDescarga();
+    };
+}
+
+function detenerDescargaCaras() {
+    logTerminalCaras("Enviando señal de cancelación al servidor...", "system");
+    fetch('/api/admin/caras/cancelar', { method: 'POST' })
+        .then(res => res.json())
+        .then(() => {
+            logTerminalCaras("Cancelación confirmada. Cerrando stream...", "skipped");
+            finalizarEstadoDescarga();
+        })
+        .catch(err => {
+            console.error(err);
+            finalizarEstadoDescarga();
+        });
+}
+
+function finalizarEstadoDescarga() {
+    if (carasEventSource) {
+        carasEventSource.close();
+        carasEventSource = null;
+    }
+    carasProcesando = false;
+    document.getElementById('btn-iniciar-caras').style.display = 'inline-flex';
+    document.getElementById('btn-detener-caras').style.display = 'none';
+}
+
+function descargarJugadorSuelto() {
+    const input = document.getElementById('caras-single-player-input');
+    const pName = input.value.trim();
+    if (!pName) {
+        alert("Escribe el nombre del jugador (ej: K_Mbappe, Vinicius_Jr, Pedri).");
+        return;
+    }
+
+    const fuentes = obtenerFuentesSeleccionadas().split(',').filter(Boolean);
+    logTerminalCaras(`Buscando foto individual para '${pName}' en [${fuentes.join(', ')}]...`, 'info');
+
+    fetch('/api/admin/caras/descargar-jugador', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            player: pName,
+            fuentes: fuentes,
+            force: true
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            logTerminalCaras(`✔ '${pName}' guardado exitosamente desde ${data.fuente_nombre || data.fuente}!`, 'success');
+            agregarTarjetaGaleria(pName, 'Manual', data.fuente, data.file_url);
+            actualizarEstadisticasCaras();
+        } else {
+            logTerminalCaras(`✖ No se encontró imagen para '${pName}'. (${data.message || ''})`, 'not_found');
+        }
+    })
+    .catch(err => {
+        logTerminalCaras(`Error en la solicitud: ${err.message}`, 'not_found');
+    });
+}
+</script>

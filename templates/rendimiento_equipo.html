@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ site_name }} - Rendimiento {{ equipo }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+<link rel="stylesheet" href="/static/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+    :root {
+        --bg-body: #f1f5f9;
+        --surface: #ffffff;
+        --primary: #0f172a;
+        --primary-light: #1e293b;
+        --accent: #e11d48;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --club-accent: {{ color_club }};
+        --win: #10b981;
+        --win-soft: #ecfdf5;
+        --draw: #f59e0b;
+        --draw-soft: #fffbeb;
+        --loss: #ef4444;
+        --loss-soft: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        background-color: var(--bg-body);
+        color: var(--text-main);
+        line-height: 1.5;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
+
+    /* NAVBAR & TICKER */
+    .navbar { background-color: var(--primary); color: white; padding: 14px 0; }
+    .nav-container { display: flex; justify-content: space-between; align-items: center; }
+    .logo-area { display: flex; align-items: center; gap: 12px; color: white; text-decoration: none; }
+    .logo-icon {
+        background-color: var(--accent); width: 38px; height: 38px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 800;
+    }
+    .logo-text { font-size: 1.15rem; font-weight: 800; text-transform: uppercase; letter-spacing: -0.5px; margin: 0; }
+    .logo-text span { color: var(--accent); }
+
+    .teams-ticker-zone {
+        background: linear-gradient(135deg, var(--primary) 0%, #020617 100%);
+        padding: 6px 0 14px 0;
+        border-bottom: 3px solid var(--accent);
+        margin-bottom: 28px;
+    }
+    .ticker-row { display: flex; align-items: center; gap: 14px; padding: 4px 0; }
+    .ticker-row + .ticker-row { border-top: 1px dashed rgba(255,255,255,0.1); margin-top: 2px; }
+    .ticker-label {
+        font-size: 0.68rem; font-weight: 900; text-transform: uppercase; color: white;
+        background-color: var(--accent); padding: 3px 8px; border-radius: 4px; min-width: 54px; text-align: center;
+    }
+    .ticker-row.segunda-row .ticker-label { background-color: rgba(255,255,255,0.15); color: #cbd5e1; }
+    .marquee { overflow: hidden; white-space: nowrap; width: 100%; padding: 4px 0; display: flex; }
+    .marquee-content { display: inline-flex; align-items: center; animation: scrollTicker 45s linear infinite; }
+    .marquee:hover .marquee-content { animation-play-state: paused; }
+    @keyframes scrollTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .ticker-team-card {
+        display: inline-flex; align-items: center; justify-content: center;
+        margin: 0 5px; transition: transform 0.2s ease;
+    }
+    .ticker-team-card:hover { transform: scale(1.15); z-index: 10; }
+    .mini-shield {
+        width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+        padding: 3px; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2);
+    }
+    .mini-shield img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* CABECERA DEL CLUB */
+    .tm-club-header {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+        overflow: hidden;
+        margin-bottom: 24px;
+        border-top: 5px solid var(--club-accent, #1a3151);
+    }
+    .tm-club-top {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 22px 28px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-bottom: 1px solid #e2e8f0;
+        flex-wrap: wrap; gap: 20px;
+    }
+    .tm-club-identity { display: flex; align-items: center; gap: 20px; }
+    .tm-crest-box {
+        width: 84px; height: 84px; background: #fff; border-radius: 14px;
+        border: 2px solid #e2e8f0; display: flex; align-items: center; justify-content: center;
+        padding: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); flex-shrink: 0;
+    }
+    .tm-crest-box img { width: 100%; height: 100%; object-fit: contain; }
+    .tm-club-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tm-division-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #0f172a; color: #fff; font-size: 0.72rem; font-weight: 800;
+        text-transform: uppercase; padding: 4px 11px; border-radius: 6px; letter-spacing: 0.5px;
+    }
+    .tm-range-pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 6px;
+        border: 1px solid #cbd5e1; background: #fff; color: #334155;
+    }
+    .tm-club-name {
+        font-size: 1.95rem; font-weight: 900; color: #0f172a; letter-spacing: -0.6px; margin: 0; line-height: 1.1;
+    }
+    .tm-club-subtitle {
+        font-size: 0.84rem; color: #64748b; font-weight: 600; margin-top: 4px;
+    }
+
+    .tm-valuation-box {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #fff; padding: 14px 22px; border-radius: 12px; text-align: right;
+        min-width: 240px; border-left: 4px solid var(--club-accent, #38bdf8);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .tm-valuation-label {
+        font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.8px;
+        color: #94a3b8; font-weight: 700; display: block;
+    }
+    .tm-valuation-value {
+        font-size: 1.65rem; font-weight: 900; color: #38bdf8; line-height: 1.2;
+    }
+    .tm-valuation-sub { font-size: 0.76rem; color: #cbd5e1; margin-top: 2px; }
+
+    /* SUBNAVEGACIÓN DEL CLUB */
+    .tm-subnav {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 28px; background: #ffffff; flex-wrap: wrap; gap: 10px;
+    }
+    .tm-nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tm-action-btn {
+        display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px;
+        border-radius: 7px; font-size: 0.8rem; font-weight: 700; color: #334155;
+        background: #f1f5f9; border: 1px solid #cbd5e1; transition: all 0.2s ease; text-decoration: none;
+    }
+    .tm-action-btn:hover { background: #0f172a; color: #fff; border-color: #0f172a; transform: translateY(-1px); }
+    .tm-action-btn.primary-btn { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .tm-action-btn.primary-btn:hover { background: #0f172a; }
+    .tm-action-btn.active-view {
+        background: var(--accent); color: #fff; border-color: var(--accent);
+        box-shadow: 0 3px 10px rgba(225, 29, 72, 0.28);
+    }
+
+    /* PESTAÑAS PRINCIPALES DEL DASHBOARD (TAB 1 vs TAB 2) */
+    .perf-main-tabs {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px;
+    }
+    @media (max-width: 768px) { .perf-main-tabs { grid-template-columns: 1fr; } }
+
+    .perf-main-tab-btn {
+        background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px;
+        padding: 16px 22px; display: flex; align-items: center; gap: 16px;
+        cursor: pointer; transition: all 0.22s ease; text-align: left;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .perf-main-tab-btn:hover {
+        border-color: #0f172a; transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    .perf-main-tab-btn.active {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #ffffff; border-color: #0f172a;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+    }
+    .perf-tab-icon {
+        width: 48px; height: 48px; border-radius: 12px;
+        background: #f1f5f9; color: #0f172a;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.3rem; flex-shrink: 0; transition: all 0.2s;
+    }
+    .perf-main-tab-btn.active .perf-tab-icon {
+        background: var(--accent); color: #ffffff;
+        box-shadow: 0 4px 12px rgba(225, 29, 72, 0.4);
+    }
+    .perf-tab-title { font-size: 1.02rem; font-weight: 800; display: block; line-height: 1.2; }
+    .perf-tab-sub { font-size: 0.78rem; color: #64748b; font-weight: 500; margin-top: 3px; display: block; }
+    .perf-main-tab-btn.active .perf-tab-sub { color: #cbd5e1; }
+
+    /* PANELES Y CARDS */
+    .dash-panel {
+        background: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); margin-bottom: 26px; overflow: hidden;
+    }
+    .dash-panel-header {
+        background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+        color: #ffffff; padding: 15px 22px; display: flex; align-items: center;
+        justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        border-bottom: 3px solid var(--club-accent, #e11d48);
+    }
+    .dash-panel-title {
+        font-size: 1.02rem; font-weight: 800; text-transform: uppercase;
+        letter-spacing: 0.4px; margin: 0; display: flex; align-items: center; gap: 10px;
+    }
+    .dash-panel-body { padding: 22px; }
+
+    /* PÍLDORAS DE FILTRO (TODOS / LOCAL / VISITANTE / VUELTAS) */
+    .filter-pill-group { display: inline-flex; background: rgba(255,255,255,0.1); padding: 4px; border-radius: 9px; gap: 4px; flex-wrap: wrap; }
+    .filter-pill-group.light-bg { background: #f1f5f9; border: 1px solid #cbd5e1; }
+    .filter-pill-btn {
+        border: none; background: transparent; color: #cbd5e1; font-size: 0.75rem;
+        font-weight: 700; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+        transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .filter-pill-group.light-bg .filter-pill-btn { color: #475569; }
+    .filter-pill-btn:hover { color: #fff; background: rgba(255,255,255,0.12); }
+    .filter-pill-group.light-bg .filter-pill-btn:hover { color: #0f172a; background: #e2e8f0; }
+    .filter-pill-btn.active { background: var(--accent); color: #fff !important; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.3); }
+
+    /* GRID DE KPIS EJECUTIVOS */
+    .kpi-grid-8 {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px;
+    }
+    @media (max-width: 1100px) { .kpi-grid-8 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 576px) { .kpi-grid-8 { grid-template-columns: 1fr; } }
+
+    .kpi-exec-card {
+        background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+        padding: 15px 18px; position: relative; overflow: hidden;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi-exec-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15,23,42,0.06); background: #fff; }
+    .kpi-exec-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .kpi-exec-label {
+        font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+        color: #64748b; letter-spacing: 0.5px;
+    }
+    .kpi-exec-icon {
+        width: 32px; height: 32px; border-radius: 8px; display: flex;
+        align-items: center; justify-content: center; font-size: 0.9rem;
+    }
+    .kpi-exec-main { font-size: 1.6rem; font-weight: 900; color: #0f172a; line-height: 1.15; letter-spacing: -0.5px; }
+    .kpi-exec-sub { font-size: 0.75rem; color: #64748b; font-weight: 600; margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+    /* BARRA TRICOLOR V / E / D */
+    .wdl-bar {
+        height: 7px; border-radius: 4px; background: #e2e8f0; overflow: hidden;
+        display: flex; width: 100%; margin-top: 6px;
+    }
+    .wdl-seg-w { background: var(--win); height: 100%; }
+    .wdl-seg-d { background: var(--draw); height: 100%; }
+    .wdl-seg-l { background: var(--loss); height: 100%; }
+
+    /* BADGES V / E / D */
+    .res-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 26px; height: 26px; border-radius: 6px; font-weight: 800;
+        font-size: 0.75rem; color: #fff; flex-shrink: 0;
+    }
+    .res-V { background: var(--win); box-shadow: 0 2px 5px rgba(16, 185, 129, 0.3); }
+    .res-E { background: var(--draw); box-shadow: 0 2px 5px rgba(245, 158, 11, 0.3); }
+    .res-D { background: var(--loss); box-shadow: 0 2px 5px rgba(239, 68, 68, 0.3); }
+
+    /* CONTENEDOR DE GRÁFICA DE EVOLUCIÓN */
+    .chart-box {
+        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+        padding: 18px; margin-bottom: 22px;
+    }
+    .chart-header {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .chart-title { font-size: 0.92rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+    .chart-legend-pills { display: flex; align-items: center; gap: 12px; font-size: 0.75rem; font-weight: 700; color: #475569; flex-wrap: wrap; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+    /* TABLA / LOG DE PARTIDOS */
+    .match-log-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .match-log-table thead th {
+        background: #f1f5f9; color: #475569; font-size: 0.71rem; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 0.4px; padding: 10px 12px;
+        border-bottom: 2px solid #cbd5e1; white-space: nowrap;
+    }
+    .match-log-table tbody td {
+        padding: 10px 12px; border-bottom: 1px solid #edf2f7; vertical-align: middle;
+    }
+    .match-log-table tbody tr:hover { background-color: #f8fafc; }
+    .match-row-win { border-left: 4px solid var(--win); }
+    .match-row-draw { border-left: 4px solid var(--draw); }
+    .match-row-loss { border-left: 4px solid var(--loss); }
+
+    .cond-badge {
+        display: inline-flex; align-items: center; gap: 4px; font-size: 0.71rem;
+        font-weight: 700; padding: 3px 8px; border-radius: 5px;
+    }
+    .cond-local { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .cond-visit { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+
+    .score-pill {
+        display: inline-flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: 0.9rem; padding: 4px 12px; border-radius: 7px;
+        min-width: 64px; font-family: 'Inter', monospace;
+    }
+    .score-V { background: var(--win-soft); color: #047857; border: 1px solid #a7f3d0; }
+    .score-E { background: var(--draw-soft); color: #b45309; border: 1px solid #fde68a; }
+    .score-D { background: var(--loss-soft); color: #b91c1c; border: 1px solid #fecaca; }
+
+    /* TARJETAS DE COMPETICIONES (RESUMEN POR TORNEO) */
+    .comp-cards-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px; margin-bottom: 24px;
+    }
+    .comp-summary-card {
+        background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
+        padding: 16px; position: relative; transition: all 0.2s; cursor: pointer;
+    }
+    .comp-summary-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(15,23,42,0.08); }
+    .comp-summary-card.active-comp {
+        border: 2px solid #0f172a; box-shadow: 0 8px 20px rgba(15,23,42,0.12);
+    }
+
+    /* PESTAÑA 2: LÍDERES DE JUGADORES (SPOTLIGHT CARDS) */
+    .leaders-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px;
+    }
+    @media (max-width: 992px) { .leaders-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 576px) { .leaders-grid { grid-template-columns: 1fr; } }
+
+    .leader-spot-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px;
+        display: flex; align-items: center; gap: 14px; position: relative;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+    }
+    .leader-avatar {
+        width: 58px; height: 58px; border-radius: 50%; border: 3px solid #cbd5e1;
+        overflow: hidden; flex-shrink: 0; background: #f1f5f9;
+    }
+    .leader-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .leader-info { flex: 1; min-width: 0; }
+    .leader-cat {
+        font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+        letter-spacing: 0.5px; color: #64748b; display: flex; align-items: center; gap: 5px;
+    }
+    .leader-name {
+        font-size: 0.96rem; font-weight: 800; color: #0f172a;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 2px 0;
+    }
+    .leader-meta { font-size: 0.73rem; color: #64748b; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .leader-big-stat {
+        text-align: right; padding-left: 8px;
+    }
+    .leader-stat-num { font-size: 1.55rem; font-weight: 900; line-height: 1; color: #0f172a; }
+    .leader-stat-unit { font-size: 0.68rem; font-weight: 700; color: #64748b; text-transform: uppercase; display: block; margin-top: 2px; }
+
+    /* BARRAS DE RANKING DE PLANTILLA */
+    .stat-bar-row { margin-bottom: 10px; }
+    .stat-bar-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+    .stat-bar-track { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; display: flex; }
+    .stat-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+
+    /* TABLA DE JUGADORES INTERACTIVA */
+    .players-perf-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .players-perf-table thead th {
+        background: #0f172a; color: #e2e8f0; font-size: 0.7rem; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 0.4px; padding: 11px 10px;
+        cursor: pointer; user-select: none; white-space: nowrap; border-bottom: 2px solid #334155;
+        transition: background 0.15s;
+    }
+    .players-perf-table thead th:hover { background: #1e293b; color: #fff; }
+    .players-perf-table thead th.sorted-col { background: var(--accent); color: #fff; }
+    .players-perf-table tbody td {
+        padding: 9px 10px; border-bottom: 1px solid #edf2f7; vertical-align: middle;
+    }
+    .players-perf-table tbody tr:nth-child(even) { background-color: #fafbfc; }
+    .players-perf-table tbody tr:hover { background-color: #f0f7ff; }
+
+    .pos-chip-sm {
+        display: inline-block; padding: 2px 7px; border-radius: 5px;
+        font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+    }
+    .pos-gk { background: #fef3c7; color: #b45309; }
+    .pos-df { background: #dbeafe; color: #1d4ed8; }
+    .pos-dm { background: #ccfbf1; color: #0f766e; }
+    .pos-mf { background: #dcfce7; color: #15803d; }
+    .pos-am { background: #ecfccb; color: #4d7c0f; }
+    .pos-fw { background: #fee2e2; color: #b91c1c; }
+
+    .footer {
+        background-color: var(--primary); color: #94a3b8; padding: 28px 0;
+        font-size: 0.85rem; text-align: center; border-top: 1px solid #1e293b; margin-top: 50px;
+    }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <a href="/" class="logo-area">
+            <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+            <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <!-- BUSCADOR GLOBAL SPOTLIGHT (Ctrl + K) -->
+        <button type="button" class="btn-spotlight-trigger" title="Buscar en todo el sitio (Ctrl+K)">
+            <i class="fa-solid fa-magnifying-glass" style="color: #e11d48;"></i>
+            <span class="spotlight-btn-label">Buscar...</span>
+            <span class="spotlight-kbd-badge">Ctrl K</span>
+        </button>
+            <a href="/equipo/{{ equipo_id }}" class="btn btn-sm btn-outline-light fw-bold">
+                <i class="fa-solid fa-arrow-left me-1"></i> Volver a Plantilla
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- CARRUSEL DE EQUIPOS -->
+<section class="teams-ticker-zone">
+    <div class="container">
+        <div class="ticker-row primera-row">
+            <span class="ticker-label">1ª Div</span>
+            <div class="marquee row-primera">
+                <div class="marquee-content">
+                    {% for id, info in equipos.items() if info.division == 1 %}
+                    <a href="/rendimiento/{{ id }}" class="ticker-team-card" title="Rendimiento {{ info.nombre }}">
+                        <div class="mini-shield" style="background-color: {{ info.color }};">
+                            <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                        </div>
+                    </a>
+                    {% endfor %}
+                    {% for id, info in equipos.items() if info.division == 1 %}
+                    <a href="/rendimiento/{{ id }}" class="ticker-team-card" title="Rendimiento {{ info.nombre }}">
+                        <div class="mini-shield" style="background-color: {{ info.color }};">
+                            <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="ticker-row segunda-row">
+            <span class="ticker-label">2ª Div</span>
+            <div class="marquee row-segunda">
+                <div class="marquee-content">
+                    {% for id, info in equipos.items() if info.division == 2 %}
+                    <a href="/rendimiento/{{ id }}" class="ticker-team-card" title="Rendimiento {{ info.nombre }}">
+                        <div class="mini-shield" style="background-color: {{ info.color }};">
+                            <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                        </div>
+                    </a>
+                    {% endfor %}
+                    {% for id, info in equipos.items() if info.division == 2 %}
+                    <a href="/rendimiento/{{ id }}" class="ticker-team-card" title="Rendimiento {{ info.nombre }}">
+                        <div class="mini-shield" style="background-color: {{ info.color }};">
+                            <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% set k_global = rend.kpis_global_club.todos %}
+{% set k_liga = rend.kpis_liga.todos %}
+
+<main class="container mb-5">
+
+    <!-- CABECERA DEL CLUB -->
+    <section class="tm-club-header">
+        <div class="tm-club-top">
+            <div class="tm-club-identity">
+                <div class="tm-crest-box" style="border-color: {{ color_club }}44;">
+                    <img src="{{ escudo }}" alt="{{ equipo }}" onerror="this.src='https://placehold.co/80x80?text=🛡️'">
+                </div>
+                <div>
+                    <div class="tm-club-badges">
+                        <a href="{{ '/primera' if division_num == 1 else '/segunda' }}" class="tm-division-pill">
+                            <i class="fa-solid {{ 'fa-trophy text-warning' if division_num == 1 else 'fa-medal text-info' }}"></i>
+                            {{ division_nombre }}
+                        </a>
+                        <span class="tm-range-pill">
+                            Posición Liga: <strong class="text-dark">{{ rend.puesto_liga_actual }}º</strong>
+                        </span>
+                        <span class="tm-range-pill">
+                            Rango Liga: <strong style="color: {{ color_rango_liga }};">{{ rangos.liga }}</strong>
+                        </span>
+                        <span class="tm-range-pill">
+                            Rango Copas: <strong style="color: {{ color_rango_copa }};">{{ rangos.copa }}</strong>
+                        </span>
+                    </div>
+                    <h2 class="tm-club-name">{{ equipo }}</h2>
+                    <div class="tm-club-subtitle">
+                        <i class="fa-solid fa-chart-Simple text-danger me-1"></i> Centro de Inteligencia Deportiva, Evolución de Temporada y Rendimiento por Competición
+                    </div>
+                </div>
+            </div>
+
+            <div class="tm-valuation-box">
+                <span class="tm-valuation-label"><i class="fa-solid fa-globe me-1 text-info"></i> Balance Oficial Temporada (Global Club)</span>
+                <div class="tm-valuation-value">
+                    {{ k_global.pg }}V · {{ k_global.pe }}E · {{ k_global.pp }}D
+                    <small class="fs-6 fw-bold text-white-50">({{ k_global.win_rate }}% V)</small>
+                </div>
+                <div class="tm-valuation-sub">
+                    <strong>{{ k_global.pj }}</strong> Partidos Oficiales &middot; <strong>{{ k_global.gf }}</strong> GF / <strong>{{ k_global.gc }}</strong> GC ({{ "%+d"|format(k_global.dg) }})
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBNAVEGACIÓN DE GESTIÓN DEL CLUB -->
+        <div class="tm-subnav">
+            <div class="tm-nav-links">
+                <a href="/equipo/{{ equipo_id }}" class="tm-action-btn primary-btn">
+                    <i class="fa-solid fa-people-group"></i> Plantilla
+                </a>
+                <a href="/rendimiento/{{ equipo_id }}" class="tm-action-btn active-view">
+                    <i class="fa-solid fa-chart-line"></i> Rendimiento
+                </a>
+                <a href="/presupuesto/{{ equipo_id }}" class="tm-action-btn primary-btn">
+                    <i class="fa-solid fa-scale-balanced"></i> Presupuesto
+                </a>
+                <a href="/calculadora/{{ equipo_id }}" class="tm-action-btn">
+                    <i class="fa-solid fa-calculator"></i> Calculadora Salarial
+                </a>
+                <a href="/potencial_equipo/{{ equipo_id }}" class="tm-action-btn">
+                    <i class="fa-solid fa-chart-Simple"></i> Detalle Potencial
+                </a>
+                <a href="/potencial_equipoV2/{{ equipo_id }}" class="tm-action-btn">
+                    <i class="fa-solid fa-ranking-star"></i> Top 16 Potencial
+                </a>
+                <a href="/planificacion/{{ equipo_id }}" class="tm-action-btn primary-btn" style="background:#0284c7; border-color:#0284c7;" title="Planificación exhaustiva de plantilla y mercado">
+                    <i class="fa-solid fa-clipboard-list"></i> Planificación
+                </a>
+            </div>
+            <div class="tm-nav-links">
+                <a href="/comparador?eq1={{ equipo_id }}" class="tm-action-btn">
+                    <i class="fa-solid fa-code-compare"></i> Cara a Cara (H2H)
+                </a>
+                <a href="/alineaciones?equipo={{ equipo_id }}" class="tm-action-btn">
+                    <i class="fa-solid fa-clipboard-user"></i> Pizarra Táctica
+                </a>
+                <a href="/buscador" class="tm-action-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscador Global
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SELECTOR DE LAS 2 PESTAÑAS PRINCIPALES -->
+    <div class="perf-main-tabs">
+        <button type="button" class="perf-main-tab-btn active" id="btnMainTabClub" onclick="switchMainPerfTab('club')">
+            <div class="perf-tab-icon"><i class="fa-solid fa-chart-line"></i></div>
+            <div>
+                <span class="perf-tab-title">1. Rendimiento del Club y Evolución en Temporada</span>
+                <span class="perf-tab-sub">Evolución en {{ rend.comp_liga_nombre }}, gráfica de puestos por jornada, filtros Local/Visitante y métricas por competición y global</span>
+            </div>
+        </button>
+        <button type="button" class="perf-main-tab-btn" id="btnMainTabPlayers" onclick="switchMainPerfTab('jugadores')">
+            <div class="perf-tab-icon"><i class="fa-solid fa-users-viewfinder"></i></div>
+            <div>
+                <span class="perf-tab-title">2. Estadísticas de Jugadores (Por Competición y Global)</span>
+                <span class="perf-tab-sub">Líderes del vestuario, impacto ofensivo/defensivo y tabla interactiva separada por cada torneo y total del club</span>
+            </div>
+        </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: RENDIMIENTO DEL CLUB Y EVOLUCIÓN POR COMPETICIÓN           -->
+    <!-- ===================================================================== -->
+    <div id="panelMainClub">
+
+        <!-- 1.1 BLOQUE PRINCIPAL DESTACADO: RENDIMIENTO EN LIGA Y EVOLUCIÓN JORNADA A JORNADA -->
+        <section class="dash-panel">
+            <div class="dash-panel-header">
+                <h3 class="dash-panel-title">
+                    <i class="fa-solid {{ 'fa-trophy text-warning' if division_num == 1 else 'fa-medal text-info' }}"></i>
+                    Rendimiento en {{ rend.comp_liga_nombre }} — Evolución y Partidos
+                </h3>
+
+                <!-- Filtros de Condición / Vuelta para KPIs y Tabla de Liga -->
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="small fw-bold text-white-50 me-1"><i class="fa-solid fa-filter me-1"></i>Ámbito Liga:</span>
+                    <div class="filter-pill-group" id="ligaSplitFilterGroup">
+                        <button type="button" class="filter-pill-btn active" onclick="cambiarFiltroLigaSplit('todos', this)">
+                            <i class="fa-solid fa-layer-group"></i> Todos ({{ rend.kpis_liga.todos.pj }})
+                        </button>
+                        <button type="button" class="filter-pill-btn" onclick="cambiarFiltroLigaSplit('local', this)">
+                            <i class="fa-solid fa-house"></i> Local ({{ rend.kpis_liga.local.pj }})
+                        </button>
+                        <button type="button" class="filter-pill-btn" onclick="cambiarFiltroLigaSplit('visitante', this)">
+                            <i class="fa-solid fa-plane-departure"></i> Visitante ({{ rend.kpis_liga.visitante.pj }})
+                        </button>
+                        <button type="button" class="filter-pill-btn" onclick="cambiarFiltroLigaSplit('vuelta_1', this)">
+                            1ª Vuelta ({{ rend.kpis_liga.vuelta_1.pj }})
+                        </button>
+                        <button type="button" class="filter-pill-btn" onclick="cambiarFiltroLigaSplit('vuelta_2', this)">
+                            2ª Vuelta ({{ rend.kpis_liga.vuelta_2.pj }})
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dash-panel-body">
+
+                <!-- TARJETAS DE KPIS DE LIGA (DINÁMICAS SEGÚN FILTRO TODOS / LOCAL / VISITANTE / VUELTA) -->
+                <div class="kpi-grid-8">
+                    <!-- KPI 1: POSICIÓN EN LIGA -->
+                    <div class="kpi-exec-card">
+                        <div class="kpi-exec-top">
+                            <span class="kpi-exec-label">Posición en Liga</span>
+                            <div class="kpi-exec-icon" style="background: #fef3c7; color: #d97706;"><i class="fa-solid fa-ranking-star"></i></div>
+                        </div>
+                        <div class="kpi-exec-main">
+                            {{ rend.puesto_liga_actual }}º <small class="fs-6 fw-bold text-muted">/ 16</small>
+                        </div>
+                        <div class="kpi-exec-sub">
+                            <span class="text-success"><i class="fa-solid fa-arrow-trend-up"></i> Mejor: {{ rend.mejor_puesto_liga }}º</span>
+                            <span class="text-danger"><i class="fa-solid fa-arrow-trend-down"></i> Peor: {{ rend.peor_puesto_liga }}º</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2: PUNTOS Y MEDIA PPG -->
+                    <div class="kpi-exec-card">
+                        <div class="kpi-exec-top">
+                            <span class="kpi-exec-label">Puntos y Media (PPG)</span>
+                            <div class="kpi-exec-icon" style="background: #dbeafe; color: #1d4ed8;"><i class="fa-solid fa-bullseye"></i></div>
+                        </div>
+                        <div class="kpi-exec-main">
+                            <span id="ligaKpiPts">{{ k_liga.pts }}</span> <small class="fs-6 fw-bold text-muted">pts</small>
+                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 ms-1 fs-6" id="ligaKpiPpg">{{ k_liga.ppg }} pt/p</span>
+                        </div>
+                        <div class="kpi-exec-sub">
+                            <span>De <strong id="ligaKpiPtsMax">{{ k_liga.pts_max }}</strong> posibles</span>
+                            <strong class="text-primary" id="ligaKpiRend">{{ k_liga.rendimiento }}% eficacia</strong>
+                        </div>
+                    </div>
+
+                    <!-- KPI 3: BALANCE V / E / D -->
+                    <div class="kpi-exec-card">
+                        <div class="kpi-exec-top">
+                            <span class="kpi-exec-label">Balance (PJ: <span id="ligaKpiPj">{{ k_liga.pj }}</span>)</span>
+                            <div class="kpi-exec-icon" style="background: #dcfce7; color: #15803d;"><i class="fa-solid fa-chart-pie"></i></div>
+                        </div>
+                        <div class="kpi-exec-main" style="font-size: 1.35rem;">
+                            <span class="text-success" id="ligaKpiPg">{{ k_liga.pg }}V</span> ·
+                            <span class="text-warning" id="ligaKpiPe">{{ k_liga.pe }}E</span> ·
+                            <span class="text-danger" id="ligaKpiPp">{{ k_liga.pp }}D</span>
+                        </div>
+                        <div>
+                            <div class="wdl-bar">
+                                <div class="wdl-seg-w" id="ligaBarW" style="width: {{ k_liga.win_rate }}%;"></div>
+                                <div class="wdl-seg-d" id="ligaBarD" style="width: {{ k_liga.draw_rate }}%;"></div>
+                                <div class="wdl-seg-l" id="ligaBarL" style="width: {{ k_liga.loss_rate }}%;"></div>
+                            </div>
+                            <div class="kpi-exec-sub mt-1">
+                                <span>% Victorias: <strong class="text-success" id="ligaKpiWinRate">{{ k_liga.win_rate }}%</strong></span>
+                                <span>Derrotas: <strong class="text-danger" id="ligaKpiLossRate">{{ k_liga.loss_rate }}%</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 4: BALANCE GOLEADOR -->
+                    <div class="kpi-exec-card">
+                        <div class="kpi-exec-top">
+                            <span class="kpi-exec-label">Balance Goleador</span>
+                            <div class="kpi-exec-icon" style="background: #fee2e2; color: #dc2626;"><i class="fa-solid fa-futbol"></i></div>
+                        </div>
+                        <div class="kpi-exec-main">
+                            <span id="ligaKpiGf">{{ k_liga.gf }}</span> : <span id="ligaKpiGc">{{ k_liga.gc }}</span>
+                            <small class="fs-6 fw-bold ms-1 {{ 'text-success' if k_liga.dg >= 0 else 'text-danger' }}" id="ligaKpiDg">
+                                ({{ "%+d"|format(k_liga.dg) }})
+                            </small>
+                        </div>
+                        <div class="kpi-exec-sub">
+                            <span>Favor: <strong class="text-success" id="ligaKpiGfProm">{{ k_liga.gf_prom }}</strong>/p</span>
+                            <span>Contra: <strong class="text-danger" id="ligaKpiGcProm">{{ k_liga.gc_prom }}</strong>/p</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 5: PORTERÍAS A CERO -->
+                    <div class="kpi-exec-card">
+                        <div class="kpi-exec-top">
+                            <span class="kpi-exec-label">Porterías a Cero</span>
+                            <div class="kpi-exec-icon" style="background: #ccfbf1; color: #0f766e;"><i class="fa-solid fa-shield-halved"></i></div>
+                        </div>
+                        <div class="kpi-exec-main">
+                            <span id="ligaKpiClean">{{ k_liga.porterias_cero }}</span>
+                            <small class="fs-6 fw-bold text-muted">partidos</small>
+                        </div>
+                        <div class="kpi-exec-sub">
+                            <span>Imbatibilidad</span>
+                            <strong style="color:#0f766e;" id="ligaKpiCleanPct">{{ k_liga.pct_porteria_cero }}%</strong>
+                        </div>
+                    </div>
+
+                    <!-- KPI 6: EFICACIA ANOTADORA -->
+                    <div class="kpi-exec-card">
+                        <div class="kpi-exec-top">
+                            <span class="kpi-exec-label">Partidos Marcando</span>
+                            <div class="kpi-exec-icon" style="background: #f3e8ff; color: #7e22ce;"><i class="fa-solid fa-fire"></i></div>
+                        </div>
+                        <div class="kpi-exec-main">
+                            <span id="ligaKpiScoring">{{ k_liga.partidos_marcando }}</span>
+                            <small class="fs-6 fw-bold text-muted">partidos</small>
+                        </div>
+                        <div class="kpi-exec-sub">
+                            <span> Cita con el gol</span>
+                            <strong style="color:#7e22ce;" id="ligaKpiScoringPct">{{ k_liga.pct_marcando }}%</strong>
+                        </div>
+                    </div>
+
+                    <!-- KPI 7: DOMINIO Y PRODUCCIÓN MEDIA -->
+                    <div class="kpi-exec-card">
+                        <div class="kpi-exec-top">
+                            <span class="kpi-exec-label">Promedios de Juego</span>
+                            <div class="kpi-exec-icon" style="background: #e0f2fe; color: #0284c7;"><i class="fa-solid fa-gauge-high"></i></div>
+                        </div>
+                        <div class="kpi-exec-main" style="font-size: 1.35rem;">
+                            <span id="ligaKpiPosesion">{{ k_liga.posesion_media }}%</span> <small class="fs-6 fw-semibold text-muted">Pos.</small>
+                        </div>
+                        <div class="kpi-exec-sub">
+                            <span>Tiros Puerta: <strong id="ligaKpiTirosP">{{ k_liga.tiros_puerta_media }}</strong>/p</span>
+                            <span>Ocasiones: <strong id="ligaKpiOcasiones">{{ k_liga.ocasiones_media }}</strong>/p</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 8: RACHA ACTUAL -->
+                    <div class="kpi-exec-card">
+                        <div class="kpi-exec-top">
+                            <span class="kpi-exec-label">Dinámica Reciente</span>
+                            <div class="kpi-exec-icon" style="background: #fef2f2; color: #e11d48;"><i class="fa-solid fa-bolt"></i></div>
+                        </div>
+                        <div class="d-flex align-items-center gap-1 my-1">
+                            {% if k_liga.ultimos_5 %}
+                                {% for m in k_liga.ultimos_5 %}
+                                <a href="{{ m.url_reporte or '#' }}" class="res-badge res-{{ m.resultado }}" title="{{ m.etiqueta_ronda }} ({{ m.condicion }}): {{ m.local_nombre }} {{ m.marcador }} {{ m.visitante_nombre }}">
+                                    {{ m.resultado }}
+                                </a>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted small">Sin partidos disputados</span>
+                            {% endif %}
+                        </div>
+                        <div class="kpi-exec-sub">
+                            <span id="ligaKpiRacha">{{ k_liga.racha_actual_texto }}</span>
+                            {% if k_liga.invicto_count > 1 %}
+                            <span class="badge bg-success">{{ k_liga.invicto_count }} invicto</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GRÁFICA INTERACTIVA DE EVOLUCIÓN JORNADA A JORNADA EN LIGA -->
+                <div class="chart-box">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">
+                                <i class="fa-solid fa-chart-line text-danger"></i>
+                                Evolución en {{ rend.comp_liga_nombre }} Jornada a Jornada (J1 — J{{ rend.evolucion_liga|length }})
+                            </div>
+                            <div class="text-muted small">
+                                Pasa el cursor sobre cualquier jornada para ver rival, condición (Local/Visitante), resultado y puntos acumulados.
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <div class="chart-legend-pills">
+                                <span><i class="legend-dot" style="background:#10b981;"></i>Victoria</span>
+                                <span><i class="legend-dot" style="background:#f59e0b;"></i>Empate</span>
+                                <span><i class="legend-dot" style="background:#ef4444;"></i>Derrota</span>
+                            </div>
+                            <div class="filter-pill-group light-bg">
+                                <button type="button" class="filter-pill-btn active" id="btnChartModePos" onclick="switchLigaChartMode('puesto')">
+                                    <i class="fa-solid fa-list-ol"></i> Posición (1º-16º)
+                                </button>
+                                <button type="button" class="filter-pill-btn" id="btnChartModePts" onclick="switchLigaChartMode('pts')">
+                                    <i class="fa-solid fa-chart-area"></i> Puntos Acumulados
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if rend.evolucion_liga %}
+                    <div style="position: relative; height: 310px; width: 100%;">
+                        <canvas id="ligaEvolutionChart"></canvas>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fa-solid fa-calendar-xmark fs-3 mb-2 d-block"></i>
+                        Aún no se han disputado jornadas de {{ rend.comp_liga_nombre }} en esta temporada.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- COMPARATIVA RÁPIDA CASA VS FUERA EN LIGA -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="kpi-exec-icon" style="background:#dbeafe; color:#1d4ed8; width:40px; height:40px; font-size:1.1rem;">
+                                    <i class="fa-solid fa-house"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">Rendimiento como Local (En Casa)</div>
+                                    <div class="small text-muted">
+                                        <strong>{{ rend.kpis_liga.local.pj }}</strong> PJ &middot;
+                                        <span class="text-success fw-bold">{{ rend.kpis_liga.local.pg }}V</span> -
+                                        <span class="text-warning fw-bold">{{ rend.kpis_liga.local.pe }}E</span> -
+                                        <span class="text-danger fw-bold">{{ rend.kpis_liga.local.pp }}D</span> &middot;
+                                        Goles: <strong>{{ rend.kpis_liga.local.gf }}:{{ rend.kpis_liga.local.gc }}</strong> ({{ "%+d"|format(rend.kpis_liga.local.dg) }})
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="fs-5 fw-black text-primary">{{ rend.kpis_liga.local.pts }} pts</span>
+                                <span class="d-block small text-muted fw-semibold">{{ rend.kpis_liga.local.ppg }} pt/p ({{ rend.kpis_liga.local.win_rate }}% V)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="kpi-exec-icon" style="background:#f5f3ff; color:#6d28d9; width:40px; height:40px; font-size:1.1rem;">
+                                    <i class="fa-solid fa-plane-departure"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">Rendimiento como Visitante (Fuera)</div>
+                                    <div class="small text-muted">
+                                        <strong>{{ rend.kpis_liga.visitante.pj }}</strong> PJ &middot;
+                                        <span class="text-success fw-bold">{{ rend.kpis_liga.visitante.pg }}V</span> -
+                                        <span class="text-warning fw-bold">{{ rend.kpis_liga.visitante.pe }}E</span> -
+                                        <span class="text-danger fw-bold">{{ rend.kpis_liga.visitante.pp }}D</span> &middot;
+                                        Goles: <strong>{{ rend.kpis_liga.visitante.gf }}:{{ rend.kpis_liga.visitante.gc }}</strong> ({{ "%+d"|format(rend.kpis_liga.visitante.dg) }})
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="fs-5 fw-black" style="color:#6d28d9;">{{ rend.kpis_liga.visitante.pts }} pts</span>
+                                <span class="d-block small text-muted fw-semibold">{{ rend.kpis_liga.visitante.ppg }} pt/p ({{ rend.kpis_liga.visitante.win_rate }}% V)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CABECERA Y FILTROS DE TODOS LOS PARTIDOS JUGADOS EN LIGA -->
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                    <h4 class="fs-6 fw-bold text-uppercase m-0 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-list-check text-primary"></i>
+                        Todos los Partidos Disputados en {{ rend.comp_liga_nombre }}
+                        <span class="badge bg-secondary" id="ligaMatchCountBadge">{{ rend.partidos_liga|length }}</span>
+                    </h4>
+
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <!-- Filtro por Resultado -->
+                        <div class="filter-pill-group light-bg" id="ligaResFilterGroup">
+                            <button type="button" class="filter-pill-btn active" onclick="cambiarFiltroLigaResultado('ALL', this)">Todos Res.</button>
+                            <button type="button" class="filter-pill-btn" onclick="cambiarFiltroLigaResultado('V', this)">
+                                <span class="legend-dot" style="background:var(--win);"></span>Victorias
+                            </button>
+                            <button type="button" class="filter-pill-btn" onclick="cambiarFiltroLigaResultado('E', this)">
+                                <span class="legend-dot" style="background:var(--draw);"></span>Empates
+                            </button>
+                            <button type="button" class="filter-pill-btn" onclick="cambiarFiltroLigaResultado('D', this)">
+                                <span class="legend-dot" style="background:var(--loss);"></span>Derrotas
+                            </button>
+                        </div>
+                        <input type="text" id="ligaRivalSearch" class="form-control form-control-sm" style="width: 190px;" placeholder="Buscar rival o goleador..." onkeyup="aplicarFiltrosTablaLiga()">
+                    </div>
+                </div>
+
+                <div class="table-responsive border rounded-3">
+                    <table class="match-log-table" id="tablaPartidosLiga">
+                        <thead>
+                            <tr>
+                                <th style="width: 95px;">Jornada</th>
+                                <th style="width: 105px;" class="text-center">Condición</th>
+                                <th>Rival</th>
+                                <th class="text-center" style="width: 120px;">Marcador</th>
+                                <th class="text-center" style="width: 65px;">Res.</th>
+                                <th class="text-center" style="width: 85px;" title="Posición y Puntos tras la jornada">Pos. / Pts</th>
+                                <th class="text-center" style="width: 90px;">Táctica</th>
+                                <th class="text-center" style="width: 125px;" title="Posesión y Tiros a Puerta">Posesión / Tiros</th>
+                                <th>Goleadores de {{ equipo }}</th>
+                                <th class="text-end" style="width: 105px;">Acta / Vivo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in rend.partidos_liga %}
+                            <tr class="liga-match-row match-row-{{ 'win' if m.resultado == 'V' else ('draw' if m.resultado == 'E' else 'loss') }}"
+                                data-condicion="{{ m.condicion|lower }}"
+                                data-vuelta="{{ m.vuelta }}"
+                                data-resultado="{{ m.resultado }}"
+                                data-search="{{ m.rival_nombre|lower }} {{ m.etiqueta_ronda|lower }} {{ m.goleadores|join(' ')|lower }}">
+                                <td class="fw-bold text-dark">
+                                    {{ m.etiqueta_ronda }}
+                                    {% if m.vuelta > 0 %}
+                                    <small class="d-block text-muted fw-normal" style="font-size:0.68rem;">{{ m.vuelta }}ª Vuelta</small>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if m.es_local %}
+                                    <span class="cond-badge cond-local"><i class="fa-solid fa-house"></i> Local</span>
+                                    {% else %}
+                                    <span class="cond-badge cond-visit"><i class="fa-solid fa-plane"></i> Visitante</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="/equipo/{{ m.rival_id }}" class="d-inline-flex align-items-center gap-2 fw-bold text-dark text-decoration-none">
+                                        <img src="{{ m.rival_escudo }}" alt="{{ m.rival_nombre }}" style="width:24px; height:24px; object-fit:contain;" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                        <span>{{ m.rival_nombre }}</span>
+                                    </a>
+                                </td>
+                                <td class="text-center">
+                                    <span class="score-pill score-{{ m.resultado }}" title="{{ m.local_nombre }} {{ m.marcador }} {{ m.visitante_nombre }}">
+                                        {{ m.goles_local }} - {{ m.goles_visitante }}
+                                    </span>
+                                    {% if not m.es_local %}
+                                    <small class="d-block text-muted" style="font-size:0.65rem;">({{ m.local_id|upper }} - {{ m.visitante_id|upper }})</small>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <span class="res-badge res-{{ m.resultado }}">{{ m.resultado }}</span>
+                                </td>
+                                <td class="text-center">
+                                    {% if m.puesto_jornada is defined %}
+                                    <span class="fw-bold text-dark">{{ m.puesto_jornada }}º</span>
+                                    <small class="d-block text-muted">{{ m.pts_acumulados }} pts</small>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if m.tactica %}
+                                    <span class="badge bg-dark bg-opacity-10 text-dark border fw-bold">{{ m.tactica }}</span>
+                                    {% else %}
+                                    <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center small">
+                                    {% if m.tiene_stats_reporte %}
+                                    <span class="fw-bold text-primary">{{ m.posesion }}%</span> pos.
+                                    <small class="d-block text-muted">{{ m.tiros_puerta }} ({{ m.ocasiones }}) tiros</small>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small">
+                                    {% if m.goleadores %}
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% for g in m.goleadores %}
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 fw-semibold">
+                                                <i class="fa-regular fa-futbol me-1"></i>{{ g }}
+                                            </span>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                    {% if m.mvp_es_nuestro and m.mvp_nombre %}
+                                        <span class="badge bg-warning bg-opacity-25 text-dark border border-warning ms-1" title="MVP del Partido">
+                                            <i class="fa-solid fa-star text-warning"></i> MVP: {{ m.mvp_nombre }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if m.url_reporte %}
+                                    <a href="{{ m.url_reporte }}" class="btn btn-sm btn-outline-dark fw-bold py-1 px-2" style="font-size:0.75rem;">
+                                        <i class="fa-solid fa-tv me-1 text-danger"></i> Reporte
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted small">Sin acta</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 1.2 BLOQUE GLOBAL DEL CLUB Y COMPARATIVA ENTRE TODAS LAS COMPETICIONES -->
+        <section class="dash-panel">
+            <div class="dash-panel-header">
+                <h3 class="dash-panel-title">
+                    <i class="fa-solid fa-earth-europe text-info"></i>
+                    Resumen Global del Club y Desglose por Competición
+                </h3>
+                <div class="filter-pill-group" id="globalSplitFilterGroup">
+                    <button type="button" class="filter-pill-btn active" onclick="cambiarFiltroGlobalSplit('todos', this)">
+                        Global Todos ({{ rend.kpis_global_club.todos.pj }})
+                    </button>
+                    <button type="button" class="filter-pill-btn" onclick="cambiarFiltroGlobalSplit('local', this)">
+                        Global Local ({{ rend.kpis_global_club.local.pj }})
+                    </button>
+                    <button type="button" class="filter-pill-btn" onclick="cambiarFiltroGlobalSplit('visitante', this)">
+                        Global Visitante ({{ rend.kpis_global_club.visitante.pj }})
+                    </button>
+                </div>
+            </div>
+
+            <div class="dash-panel-body">
+
+                <!-- KPIs GLOBALES DEL CLUB (TODAS LAS COMPETICIONES COMBINADAS) -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="kpi-exec-card">
+                            <span class="kpi-exec-label">Partidos Oficiales Totales</span>
+                            <div class="kpi-exec-main mt-1">
+                                <span id="globKpiPj">{{ k_global.pj }}</span> <small class="fs-6 text-muted">PJ</small>
+                            </div>
+                            <div class="kpi-exec-sub">
+                                <span class="text-success fw-bold" id="globKpiPg">{{ k_global.pg }}V</span> &middot;
+                                <span class="text-warning fw-bold" id="globKpiPe">{{ k_global.pe }}E</span> &middot;
+                                <span class="text-danger fw-bold" id="globKpiPp">{{ k_global.pp }}D</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="kpi-exec-card">
+                            <span class="kpi-exec-label">% Victorias y Rendimiento Global</span>
+                            <div class="kpi-exec-main mt-1 text-success" id="globKpiWinRate">{{ k_global.win_rate }}%</div>
+                            <div class="kpi-exec-sub">
+                                <span>Media equiv.: <strong id="globKpiPpg">{{ k_global.ppg }}</strong> pt/p</span>
+                                <span id="globKpiRend">{{ k_global.rendimiento }}% pts</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="kpi-exec-card">
+                            <span class="kpi-exec-label">Producción Goleadora Total</span>
+                            <div class="kpi-exec-main mt-1">
+                                <span id="globKpiGf">{{ k_global.gf }}</span> : <span id="globKpiGc">{{ k_global.gc }}</span>
+                                <small class="fs-6 fw-bold" id="globKpiDg">({{ "%+d"|format(k_global.dg) }})</small>
+                            </div>
+                            <div class="kpi-exec-sub">
+                                <span>GF/p: <strong id="globKpiGfProm">{{ k_global.gf_prom }}</strong></span>
+                                <span>GC/p: <strong id="globKpiGcProm">{{ k_global.gc_prom }}</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="kpi-exec-card">
+                            <span class="kpi-exec-label">Porterías a Cero / Marcando</span>
+                            <div class="kpi-exec-main mt-1">
+                                <span id="globKpiClean">{{ k_global.porterias_cero }}</span> <small class="fs-6 text-muted">imbatido</small>
+                            </div>
+                            <div class="kpi-exec-sub">
+                                <span><strong id="globKpiCleanPct">{{ k_global.pct_porteria_cero }}%</strong> portería a 0</span>
+                                <span><strong id="globKpiScoringPct">{{ k_global.pct_marcando }}%</strong> anotando</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABLA COMPARATIVA DE TODAS LAS COMPETICIONES DISPUTADAS -->
+                <h4 class="fs-6 fw-bold text-uppercase mb-3 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-primary"></i>
+                    Comparativa de Rendimiento por Competición
+                </h4>
+
+                <div class="table-responsive border rounded-3 mb-4">
+                    <table class="match-log-table">
+                        <thead>
+                            <tr>
+                                <th>Competición</th>
+                                <th class="text-center">Estado / Fase</th>
+                                <th class="text-center">PJ</th>
+                                <th class="text-center">PG</th>
+                                <th class="text-center">PE</th>
+                                <th class="text-center">PP</th>
+                                <th class="text-center">% Vict.</th>
+                                <th class="text-center">GF : GC</th>
+                                <th class="text-center">DG</th>
+                                <th class="text-center">GF/p · GC/p</th>
+                                <th class="text-center">Port. a 0</th>
+                                <th class="text-center">Últimos 5</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for comp in rend.competiciones_detalle if comp.participa %}
+                            {% set ck = comp.kpis.todos %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="kpi-exec-icon" style="background: {{ comp.bg_soft }}; color: {{ comp.color }}; width:30px; height:30px;">
+                                            <i class="fa-solid {{ comp.icono }}"></i>
+                                        </span>
+                                        <div>
+                                            <a href="{{ comp.url }}" class="fw-bold text-dark text-decoration-none">{{ comp.nombre }}</a>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-dark bg-opacity-10 text-dark border fw-bold">{{ comp.estado_actual }}</span>
+                                </td>
+                                <td class="text-center fw-bold">{{ ck.pj }}</td>
+                                <td class="text-center fw-bold text-success">{{ ck.pg }}</td>
+                                <td class="text-center fw-bold text-warning">{{ ck.pe }}</td>
+                                <td class="text-center fw-bold text-danger">{{ ck.pp }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 fw-bold">{{ ck.win_rate }}%</span>
+                                </td>
+                                <td class="text-center fw-bold">{{ ck.gf }} : {{ ck.gc }}</td>
+                                <td class="text-center fw-bold {{ 'text-success' if ck.dg >= 0 else 'text-danger' }}">{{ "%+d"|format(ck.dg) }}</td>
+                                <td class="text-center small text-muted">{{ ck.gf_prom }} / {{ ck.gc_prom }}</td>
+                                <td class="text-center">{{ ck.porterias_cero }} <small class="text-muted">({{ ck.pct_porteria_cero }}%)</small></td>
+                                <td class="text-center">
+                                    <div class="d-inline-flex gap-1">
+                                        {% for m in ck.ultimos_5 %}
+                                        <a href="{{ m.url_reporte or '#' }}" class="res-badge res-{{ m.resultado }}" style="width:22px; height:22px; font-size:0.68rem;" title="{{ m.etiqueta_ronda }}: {{ m.local_nombre }} {{ m.marcador }} {{ m.visitante_nombre }}">{{ m.resultado }}</a>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            <!-- FILA TOTAL GLOBAL DEL CLUB -->
+                            <tr style="background: #f1f5f9; border-top: 2px solid #94a3b8;">
+                                <td class="fw-black text-dark">
+                                    <i class="fa-solid fa-globe text-primary me-2"></i>TOTAL GLOBAL DEL CLUB
+                                </td>
+                                <td class="text-center"><span class="badge bg-primary">Todas las Competiciones</span></td>
+                                <td class="text-center fw-black">{{ k_global.pj }}</td>
+                                <td class="text-center fw-black text-success">{{ k_global.pg }}</td>
+                                <td class="text-center fw-black text-warning">{{ k_global.pe }}</td>
+                                <td class="text-center fw-black text-danger">{{ k_global.pp }}</td>
+                                <td class="text-center"><span class="badge bg-primary fw-bold">{{ k_global.win_rate }}%</span></td>
+                                <td class="text-center fw-black">{{ k_global.gf }} : {{ k_global.gc }}</td>
+                                <td class="text-center fw-black {{ 'text-success' if k_global.dg >= 0 else 'text-danger' }}">{{ "%+d"|format(k_global.dg) }}</td>
+                                <td class="text-center small fw-bold">{{ k_global.gf_prom }} / {{ k_global.gc_prom }}</td>
+                                <td class="text-center fw-bold">{{ k_global.porterias_cero }} ({{ k_global.pct_porteria_cero }}%)</td>
+                                <td class="text-center">
+                                    <div class="d-inline-flex gap-1">
+                                        {% for m in k_global.ultimos_5 %}
+                                        <a href="{{ m.url_reporte or '#' }}" class="res-badge res-{{ m.resultado }}" style="width:22px; height:22px; font-size:0.68rem;" title="{{ m.comp_nombre }} ({{ m.etiqueta_ronda }}): {{ m.local_nombre }} {{ m.marcador }} {{ m.visitante_nombre }}">{{ m.resultado }}</a>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 1.3 DESGLOSE DE PARTIDOS EN COPAS (FEDERACIÓN, REY, REGIONAL, SUPERCOPA) -->
+                {% set copas_participadas = rend.competiciones_detalle | selectattr("key", "ne", "liga") | selectattr("participa") | list %}
+                {% if copas_participadas %}
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                    <h4 class="fs-6 fw-bold text-uppercase m-0 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-trophy text-warning"></i>
+                        Trayectoria y Partidos en Competiciones de Copa
+                    </h4>
+                    <div class="filter-pill-group light-bg">
+                        {% for comp in copas_participadas %}
+                        <button type="button" class="filter-pill-btn {% if loop.first %}active{% endif %}" onclick="mostrarBloqueCopa('{{ comp.key }}', this)">
+                            <i class="fa-solid {{ comp.icono }}"></i> {{ comp.nombre }} ({{ comp.partidos|length }})
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% for comp in copas_participadas %}
+                {% set ck = comp.kpis.todos %}
+                <div class="copa-detalle-pane" id="copaPane_{{ comp.key }}" style="{% if not loop.first %}display:none;{% endif %}">
+                    <div class="p-3 rounded-3 border bg-light mb-3 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="kpi-exec-icon" style="background:{{ comp.bg_soft }}; color:{{ comp.color }}; width:42px; height:42px; font-size:1.2rem;">
+                                <i class="fa-solid {{ comp.icono }}"></i>
+                            </div>
+                            <div>
+                                <div class="fw-black text-dark fs-6">{{ comp.nombre }} &mdash; <span style="color:{{ comp.color }};">{{ comp.estado_actual }}</span></div>
+                                <div class="small text-muted">
+                                    <strong>{{ ck.pj }}</strong> PJ ({{ ck.pg }}V · {{ ck.pe }}E · {{ ck.pp }}D) &middot;
+                                    Goles: <strong>{{ ck.gf }}:{{ ck.gc }}</strong> ({{ "%+d"|format(ck.dg) }}) &middot;
+                                    Casa: <strong>{{ comp.kpis.local.pg }}V-{{ comp.kpis.local.pe }}E-{{ comp.kpis.local.pp }}D</strong> &middot;
+                                    Fuera: <strong>{{ comp.kpis.visitante.pg }}V-{{ comp.kpis.visitante.pe }}E-{{ comp.kpis.visitante.pp }}D</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="{{ comp.url }}" class="btn btn-sm btn-outline-dark fw-bold">
+                            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Ir a {{ comp.nombre }}
+                        </a>
+                    </div>
+
+                    <div class="table-responsive border rounded-3">
+                        <table class="match-log-table">
+                            <thead>
+                                <tr>
+                                    <th>Ronda / Fase</th>
+                                    <th class="text-center">Condición</th>
+                                    <th>Rival</th>
+                                    <th class="text-center">Marcador</th>
+                                    <th class="text-center">Res.</th>
+                                    <th class="text-center">Posesión / Tiros</th>
+                                    <th>Goleadores de {{ equipo }}</th>
+                                    <th class="text-end">Reporte</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for m in comp.partidos %}
+                                <tr class="match-row-{{ 'win' if m.resultado == 'V' else ('draw' if m.resultado == 'E' else 'loss') }}">
+                                    <td class="fw-bold">{{ m.etiqueta_ronda }}</td>
+                                    <td class="text-center">
+                                        {% if m.es_local %}
+                                        <span class="cond-badge cond-local"><i class="fa-solid fa-house"></i> Local</span>
+                                        {% else %}
+                                        <span class="cond-badge cond-visit"><i class="fa-solid fa-plane"></i> Visitante</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="/equipo/{{ m.rival_id }}" class="d-inline-flex align-items-center gap-2 fw-bold text-dark">
+                                            <img src="{{ m.rival_escudo }}" alt="{{ m.rival_nombre }}" style="width:22px; height:22px; object-fit:contain;" onerror="this.src='https://placehold.co/22x22?text=🛡️'">
+                                            <span>{{ m.rival_nombre }}</span>
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="score-pill score-{{ m.resultado }}">{{ m.goles_local }} - {{ m.goles_visitante }}</span>
+                                    </td>
+                                    <td class="text-center"><span class="res-badge res-{{ m.resultado }}">{{ m.resultado }}</span></td>
+                                    <td class="text-center small">
+                                        {% if m.tiene_stats_reporte %}
+                                        <strong>{{ m.posesion }}%</strong> &middot; {{ m.tiros_puerta }} tiros
+                                        {% else %}-{% endif %}
+                                    </td>
+                                    <td class="small">
+                                        {% if m.goleadores %}
+                                            {% for g in m.goleadores %}
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 me-1">{{ g }}</span>
+                                            {% endfor %}
+                                        {% else %}<span class="text-muted">—</span>{% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        {% if m.url_reporte %}
+                                        <a href="{{ m.url_reporte }}" class="btn btn-sm btn-outline-dark fw-bold py-1 px-2" style="font-size:0.75rem;">
+                                            <i class="fa-solid fa-tv me-1 text-danger"></i> Reporte
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: ESTADÍSTICAS DE JUGADORES (POR COMPETICIÓN Y GLOBAL)       -->
+    <!-- ===================================================================== -->
+    <div id="panelMainJugadores" style="display: none;">
+
+        <section class="dash-panel">
+            <div class="dash-panel-header">
+                <h3 class="dash-panel-title">
+                    <i class="fa-solid fa-users-viewfinder text-warning"></i>
+                    Dashboard de Rendimiento Individual — {{ equipo }}
+                </h3>
+
+                <!-- Selector de Competición / Global para las Estadísticas de Jugadores -->
+                <div class="filter-pill-group" id="playerScopeButtons">
+                    <button type="button" class="filter-pill-btn active" onclick="cambiarAmbitoJugadores('global', 'Global Club (Todas las Competiciones)', this)">
+                        <i class="fa-solid fa-globe"></i> Global Club ({{ rend.kpis_global_club.todos.pj }} PJ)
+                    </button>
+                    {% for comp in rend.competiciones_detalle if comp.participa or comp.key == 'liga' %}
+                    <button type="button" class="filter-pill-btn" onclick="cambiarAmbitoJugadores('{{ comp.key }}', '{{ comp.nombre }}', this)">
+                        <i class="fa-solid {{ comp.icono }}"></i> {{ comp.nombre_corto }} ({{ comp.partidos|length }} PJ)
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="dash-panel-body">
+
+                <!-- TÍTULO DEL ÁMBITO ACTIVO Y RESUMEN DE TOTALES -->
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
+                    <div>
+                        <span class="text-muted small fw-bold text-uppercase">Viendo estadísticas de plantilla en:</span>
+                        <h4 class="fw-black text-dark m-0" id="activePlayerScopeTitle">Global Club (Todas las Competiciones)</h4>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 flex-wrap small fw-bold">
+                        <span class="px-3 py-1 rounded bg-light border">Jugadores Utilizados: <strong class="text-primary" id="pTotUsed">0</strong></span>
+                        <span class="px-3 py-1 rounded bg-light border">Goles Plantilla: <strong class="text-success" id="pTotGoals">0</strong></span>
+                        <span class="px-3 py-1 rounded bg-light border">Asistencias: <strong class="text-info" id="pTotAss">0</strong></span>
+                        <span class="px-3 py-1 rounded bg-light border">Pases Clave: <strong class="text-dark" id="pTotKps">0</strong></span>
+                        <span class="px-3 py-1 rounded bg-light border">Entradas: <strong class="text-dark" id="pTotKtk">0</strong></span>
+                        <span class="px-3 py-1 rounded bg-light border">MVPs: <strong class="text-warning" id="pTotMvp">0</strong></span>
+                    </div>
+                </div>
+
+                <!-- 6 TARJETAS SPOTLIGHT DE LÍDERES DEL EQUIPO EN LA COMPETICIÓN SELECCIONADA -->
+                <div class="leaders-grid" id="playerLeadersGrid"></div>
+
+                <!-- GRÁFICOS DE BARRAS DE IMPACTO OFENSIVO Y DEFENSIVO/CREATIVO -->
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <div class="p-3 rounded-3 border bg-white h-100">
+                            <h5 class="fs-6 fw-bold text-uppercase mb-3 d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-fire-flame-curved text-danger"></i>
+                                Top Contribución Ofensiva (Goles + Asistencias)
+                            </h5>
+                            <div id="barsTopContrib"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="p-3 rounded-3 border bg-white h-100">
+                            <h5 class="fs-6 fw-bold text-uppercase mb-3 d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-compass-drafting text-primary"></i>
+                                Top Generadores de Juego (Pases Clave) y Muros (Entradas)
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <div class="small fw-bold text-muted text-uppercase mb-2">Pases Clave (Kps)</div>
+                                    <div id="barsTopCreativos"></div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="small fw-bold text-muted text-uppercase mb-2">Entradas Ganadas (Ktk)</div>
+                                    <div id="barsTopDefensivos"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTROLES DE FILTRADO DE LA TABLA DE JUGADORES -->
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                    <div class="filter-pill-group light-bg" id="playerPosFilterGroup">
+                        <button type="button" class="filter-pill-btn active" onclick="filtrarPosicionJugadores('ALL', this)">Todos</button>
+                        <button type="button" class="filter-pill-btn" onclick="filtrarPosicionJugadores('GK', this)">GK</button>
+                        <button type="button" class="filter-pill-btn" onclick="filtrarPosicionJugadores('DF', this)">DF</button>
+                        <button type="button" class="filter-pill-btn" onclick="filtrarPosicionJugadores('DM', this)">DM</button>
+                        <button type="button" class="filter-pill-btn" onclick="filtrarPosicionJugadores('MF', this)">MF</button>
+                        <button type="button" class="filter-pill-btn" onclick="filtrarPosicionJugadores('AM', this)">AM</button>
+                        <button type="button" class="filter-pill-btn" onclick="filtrarPosicionJugadores('FW', this)">FW</button>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" id="chkSoloConMinutos" onchange="renderizarTablaJugadores()">
+                            <label class="form-check-label small fw-bold text-muted" for="chkSoloConMinutos">Solo con minutos disputados</label>
+                        </div>
+                        <input type="text" id="inputBuscarJugadorPerf" class="form-control form-control-sm" style="width: 210px;" placeholder="Buscar jugador..." onkeyup="renderizarTablaJugadores()">
+                    </div>
+                </div>
+
+                <!-- TABLA COMPLETA ORDENABLE DE ESTADÍSTICAS DE JUGADORES -->
+                <div class="table-responsive border rounded-3">
+                    <table class="players-perf-table" id="tablaPerfJugadores">
+                        <thead>
+                            <tr>
+                                <th style="width: 38px;" class="text-center">#</th>
+                                <th onclick="ordenarTablaJugadores('nombre_limpio')">Jugador <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('orden_pos')">Pos. <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('potencial')" title="Potencial actual">Pot. <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('pj')" title="Partidos Jugados (Titular + Suplente)">PJ (Tit.) <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center sorted-col" onclick="ordenarTablaJugadores('minutos')" data-col="minutos">Min. <i class="fa-solid fa-sort ms-1"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('goles')" data-col="goles">Goles <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('asistencias')" data-col="asistencias">Asist. <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('contribucion')" data-col="contribucion" title="Goles + Asistencias">G+A <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('contrib_por_90')" data-col="contrib_por_90" title="Goles + Asistencias por cada 90 minutos">G+A/90' <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('tiros')" data-col="tiros" title="Tiros totales (% efectividad)">Tiros <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('pases_clave')" data-col="pases_clave" title="Pases Clave (Kps)">Kps <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('entradas')" data-col="entradas" title="Entradas Ganadas (Ktk)">Ktk <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('paradas')" data-col="paradas" title="Paradas (Porteros)">Paradas <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('mvp')" data-col="mvp" title="Veces MVP del Partido">MVP <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('amarillas')" data-col="amarillas" title="Tarjetas Amarillas / Rojas">TA / TR <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                <th class="text-center" onclick="ordenarTablaJugadores('exp_total')" data-col="exp_total" title="Experiencia acumulada en el ámbito (KAb+TAb+PAb+SAb)">Exp. <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyPerfJugadores"></tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <p class="m-0">{{ site_footer }} &mdash; Centro de Rendimiento Deportivo ({{ equipo }}).</p>
+    </div>
+</footer>
+
+<script>
+    // Datos inyectados desde el servidor
+    const EQUIPO_ID = {{ equipo_id | tojson }};
+    const COLOR_CLUB = {{ color_club | tojson }};
+    const EVOLUCION_LIGA = {{ rend.evolucion_liga | tojson }};
+    const KPIS_LIGA_SPLITS = {{ rend.kpis_liga | tojson }};
+    const KPIS_GLOBAL_SPLITS = {{ rend.kpis_global_club | tojson }};
+    const JUGADORES_POR_AMBITO = {{ rend.jugadores_por_ambito | tojson }};
+
+    // ---------------------------------------------------------------
+    // 1. CAMBIO ENTRE LAS 2 PESTAÑAS PRINCIPALES
+    // ---------------------------------------------------------------
+    function switchMainPerfTab(tab) {
+        const panelClub = document.getElementById('panelMainClub');
+        const panelJug = document.getElementById('panelMainJugadores');
+        const btnClub = document.getElementById('btnMainTabClub');
+        const btnJug = document.getElementById('btnMainTabPlayers');
+
+        if (tab === 'jugadores') {
+            panelClub.style.display = 'none';
+            panelJug.style.display = 'block';
+            btnClub.classList.remove('active');
+            btnJug.classList.add('active');
+        } else {
+            panelClub.style.display = 'block';
+            panelJug.style.display = 'none';
+            btnClub.classList.add('active');
+            btnJug.classList.remove('active');
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // 2. FILTROS DE LIGA (TODOS / LOCAL / VISITANTE / 1ªV / 2ªV + RESULTADO)
+    // ---------------------------------------------------------------
+    let filtroLigaSplitActual = 'todos';
+    let filtroLigaResActual = 'ALL';
+
+    function cambiarFiltroLigaSplit(splitKey, btn) {
+        filtroLigaSplitActual = splitKey;
+        document.querySelectorAll('#ligaSplitFilterGroup .filter-pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const k = KPIS_LIGA_SPLITS[splitKey] || KPIS_LIGA_SPLITS.todos;
+        document.getElementById('ligaKpiPts').textContent = k.pts;
+        document.getElementById('ligaKpiPpg').textContent = k.ppg + ' pt/p';
+        document.getElementById('ligaKpiPtsMax').textContent = k.pts_max;
+        document.getElementById('ligaKpiRend').textContent = k.rendimiento + '% eficacia';
+        document.getElementById('ligaKpiPj').textContent = k.pj;
+        document.getElementById('ligaKpiPg').textContent = k.pg + 'V';
+        document.getElementById('ligaKpiPe').textContent = k.pe + 'E';
+        document.getElementById('ligaKpiPp').textContent = k.pp + 'D';
+        document.getElementById('ligaBarW').style.width = k.win_rate + '%';
+        document.getElementById('ligaBarD').style.width = k.draw_rate + '%';
+        document.getElementById('ligaBarL').style.width = k.loss_rate + '%';
+        document.getElementById('ligaKpiWinRate').textContent = k.win_rate + '%';
+        document.getElementById('ligaKpiLossRate').textContent = k.loss_rate + '%';
+        document.getElementById('ligaKpiGf').textContent = k.gf;
+        document.getElementById('ligaKpiGc').textContent = k.gc;
+        const dgEl = document.getElementById('ligaKpiDg');
+        dgEl.textContent = '(' + (k.dg >= 0 ? '+' + k.dg : k.dg) + ')';
+        dgEl.className = 'fs-6 fw-bold ms-1 ' + (k.dg >= 0 ? 'text-success' : 'text-danger');
+        document.getElementById('ligaKpiGfProm').textContent = k.gf_prom;
+        document.getElementById('ligaKpiGcProm').textContent = k.gc_prom;
+        document.getElementById('ligaKpiClean').textContent = k.porterias_cero;
+        document.getElementById('ligaKpiCleanPct').textContent = k.pct_porteria_cero + '%';
+        document.getElementById('ligaKpiScoring').textContent = k.partidos_marcando;
+        document.getElementById('ligaKpiScoringPct').textContent = k.pct_marcando + '%';
+        document.getElementById('ligaKpiPosesion').textContent = k.posesion_media + '%';
+        document.getElementById('ligaKpiTirosP').textContent = k.tiros_puerta_media;
+        document.getElementById('ligaKpiOcasiones').textContent = k.ocasiones_media;
+        document.getElementById('ligaKpiRacha').textContent = k.racha_actual_texto;
+
+        aplicarFiltrosTablaLiga();
+    }
+
+    function cambiarFiltroLigaResultado(resKey, btn) {
+        filtroLigaResActual = resKey;
+        document.querySelectorAll('#ligaResFilterGroup .filter-pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        aplicarFiltrosTablaLiga();
+    }
+
+    function aplicarFiltrosTablaLiga() {
+        const query = (document.getElementById('ligaRivalSearch').value || '').toLowerCase().trim();
+        const rows = document.querySelectorAll('.liga-match-row');
+        let visibles = 0;
+
+        rows.forEach(row => {
+            const cond = row.getAttribute('data-condicion');
+            const vuelta = row.getAttribute('data-vuelta');
+            const res = row.getAttribute('data-resultado');
+            const searchTxt = row.getAttribute('data-search') || '';
+
+            let okSplit = true;
+            if (filtroLigaSplitActual === 'local') okSplit = (cond === 'local');
+            else if (filtroLigaSplitActual === 'visitante') okSplit = (cond === 'visitante');
+            else if (filtroLigaSplitActual === 'vuelta_1') okSplit = (vuelta === '1');
+            else if (filtroLigaSplitActual === 'vuelta_2') okSplit = (vuelta === '2');
+
+            let okRes = (filtroLigaResActual === 'ALL' || res === filtroLigaResActual);
+            let okText = (!query || searchTxt.includes(query));
+
+            if (okSplit && okRes && okText) {
+                row.style.display = '';
+                visibles++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        document.getElementById('ligaMatchCountBadge').textContent = visibles;
+    }
+
+    // ---------------------------------------------------------------
+    // 3. FILTRO GLOBAL DEL CLUB (TODOS / LOCAL / VISITANTE)
+    // ---------------------------------------------------------------
+    function cambiarFiltroGlobalSplit(splitKey, btn) {
+        document.querySelectorAll('#globalSplitFilterGroup .filter-pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const k = KPIS_GLOBAL_SPLITS[splitKey] || KPIS_GLOBAL_SPLITS.todos;
+        document.getElementById('globKpiPj').textContent = k.pj;
+        document.getElementById('globKpiPg').textContent = k.pg + 'V';
+        document.getElementById('globKpiPe').textContent = k.pe + 'E';
+        document.getElementById('globKpiPp').textContent = k.pp + 'D';
+        document.getElementById('globKpiWinRate').textContent = k.win_rate + '%';
+        document.getElementById('globKpiPpg').textContent = k.ppg;
+        document.getElementById('globKpiRend').textContent = k.rendimiento + '% pts';
+        document.getElementById('globKpiGf').textContent = k.gf;
+        document.getElementById('globKpiGc').textContent = k.gc;
+        document.getElementById('globKpiDg').textContent = '(' + (k.dg >= 0 ? '+' + k.dg : k.dg) + ')';
+        document.getElementById('globKpiGfProm').textContent = k.gf_prom;
+        document.getElementById('globKpiGcProm').textContent = k.gc_prom;
+        document.getElementById('globKpiClean').textContent = k.porterias_cero;
+        document.getElementById('globKpiCleanPct').textContent = k.pct_porteria_cero + '%';
+        document.getElementById('globKpiScoringPct').textContent = k.pct_marcando + '%';
+    }
+
+    function mostrarBloqueCopa(compKey, btn) {
+        document.querySelectorAll('.copa-detalle-pane').forEach(el => el.style.display = 'none');
+        const target = document.getElementById('copaPane_' + compKey);
+        if (target) target.style.display = 'block';
+        btn.parentElement.querySelectorAll('.filter-pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    // ---------------------------------------------------------------
+    // 4. GRÁFICA DE EVOLUCIÓN DE POSICIÓN JORNADA A JORNADA (CHART.JS)
+    // ---------------------------------------------------------------
+    let ligaChartInstance = null;
+    let currentChartMode = 'puesto';
+
+    function initLigaEvolutionChart() {
+        const canvas = document.getElementById('ligaEvolutionChart');
+        if (!canvas || !EVOLUCION_LIGA || EVOLUCION_LIGA.length === 0) return;
+
+        const labels = EVOLUCION_LIGA.map(e => e.etiqueta);
+        const pointColors = EVOLUCION_LIGA.map(e => {
+            if (e.resultado === 'V') return '#10b981';
+            if (e.resultado === 'E') return '#f59e0b';
+            if (e.resultado === 'D') return '#ef4444';
+            return '#64748b';
+        });
+
+        const dataValues = currentChartMode === 'puesto'
+            ? EVOLUCION_LIGA.map(e => e.puesto)
+            : EVOLUCION_LIGA.map(e => e.pts);
+
+        if (ligaChartInstance) {
+            ligaChartInstance.destroy();
+        }
+
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(225, 29, 72, 0.22)');
+        gradient.addColorStop(1, 'rgba(225, 29, 72, 0.01)');
+
+        ligaChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: currentChartMode === 'puesto' ? 'Posición en Liga' : 'Puntos Acumulados',
+                    data: dataValues,
+                    borderColor: '#0f172a',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    tension: 0.28,
+                    fill: true,
+                    pointBackgroundColor: pointColors,
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        titleFont: { size: 13, weight: 'bold' },
+                        bodyFont: { size: 12 },
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            title: function(items) {
+                                const idx = items[0].dataIndex;
+                                const ev = EVOLUCION_LIGA[idx];
+                                return `Jornada ${ev.jornada} — Puesto: ${ev.puesto}º (${ev.pts} pts)`;
+                            },
+                            label: function(item) {
+                                const ev = EVOLUCION_LIGA[item.dataIndex];
+                                const resTexto = ev.resultado === 'V' ? 'Victoria' : (ev.resultado === 'E' ? 'Empate' : (ev.resultado === 'D' ? 'Derrota' : 'Sin partido'));
+                                return [
+                                    `Partido (${ev.condicion}): vs ${ev.rival} [${ev.marcador}] (${resTexto})`,
+                                    `Balance Acumulado: ${ev.gf} GF / ${ev.gc} GC (DG: ${ev.dif >= 0 ? '+' + ev.dif : ev.dif})`
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: currentChartMode === 'puesto' ? {
+                        reverse: true,
+                        min: 1,
+                        max: 16,
+                        ticks: {
+                            stepSize: 1,
+                            callback: function(val) { return val + 'º'; },
+                            font: { weight: '700', size: 11 }
+                        },
+                        grid: { color: '#e2e8f0' }
+                    } : {
+                        beginAtZero: true,
+                        ticks: {
+                            font: { weight: '700', size: 11 },
+                            callback: function(val) { return val + ' pts'; }
+                        },
+                        grid: { color: '#e2e8f0' }
+                    },
+                    x: {
+                        ticks: { font: { weight: '700', size: 11 } },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    function switchLigaChartMode(mode) {
+        currentChartMode = mode;
+        document.getElementById('btnChartModePos').classList.toggle('active', mode === 'puesto');
+        document.getElementById('btnChartModePts').classList.toggle('active', mode === 'pts');
+        initLigaEvolutionChart();
+    }
+
+    // ---------------------------------------------------------------
+    // 5. PESTAÑA 2: DASHBOARD DE ESTADÍSTICAS DE JUGADORES
+    // ---------------------------------------------------------------
+    let ambitoJugadoresActual = 'global';
+    let filtroPosJugadorActual = 'ALL';
+    let colOrdenJugadores = 'minutos';
+    let ordenAscendente = false;
+
+    function cambiarAmbitoJugadores(ambitoKey, titulo, btn) {
+        ambitoJugadoresActual = ambitoKey;
+        document.getElementById('activePlayerScopeTitle').textContent = titulo;
+        document.querySelectorAll('#playerScopeButtons .filter-pill-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        actualizarVistaJugadores();
+    }
+
+    function filtrarPosicionJugadores(posKey, btn) {
+        filtroPosJugadorActual = posKey;
+        document.querySelectorAll('#playerPosFilterGroup .filter-pill-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        renderizarTablaJugadores();
+    }
+
+    function ordenarTablaJugadores(columna) {
+        if (colOrdenJugadores === columna) {
+            ordenAscendente = !ordenAscendente;
+        } else {
+            colOrdenJugadores = columna;
+            ordenAscendente = (columna === 'nombre_limpio' || columna === 'orden_pos');
+        }
+        document.querySelectorAll('#tablaPerfJugadores thead th').forEach(th => {
+            th.classList.toggle('sorted-col', th.getAttribute('data-col') === columna);
+        });
+        renderizarTablaJugadores();
+    }
+
+    function _renderLeaderCard(icono, colorHex, bgHex, categoria, jug, valorPpal, unidadPpal, subTexto) {
+        if (!jug) {
+            return `
+                <div class="leader-spot-card">
+                    <div class="leader-avatar d-flex align-items-center justify-content-center text-muted">
+                        <i class="fa-solid ${icono} fs-4"></i>
+                    </div>
+                    <div class="leader-info">
+                        <div class="leader-cat"><i class="fa-solid ${icono}" style="color:${colorHex};"></i> ${categoria}</div>
+                        <div class="leader-name text-muted">Sin registros</div>
+                        <div class="leader-meta">Aún sin datos en este torneo</div>
+                    </div>
+                </div>
+            `;
+        }
+        return `
+            <div class="leader-spot-card">
+                <div class="leader-avatar" style="border-color:${colorHex};">
+                    <img src="${jug.foto}" alt="${jug.nombre_limpio}" onerror="this.src='/static/jugadores/default.png'">
+                </div>
+                <div class="leader-info">
+                    <div class="leader-cat"><i class="fa-solid ${icono}" style="color:${colorHex};"></i> ${categoria}</div>
+                    <a href="/jugador/${EQUIPO_ID}/${jug.nombre}" class="leader-name d-block text-decoration-none">${jug.nombre_limpio}</a>
+                    <div class="leader-meta">
+                        <span class="pos-chip-sm pos-${jug.posicion.toLowerCase()}">${jug.posicion}</span>
+                        <span>${subTexto}</span>
+                    </div>
+                </div>
+                <div class="leader-big-stat">
+                    <div class="leader-stat-num" style="color:${colorHex};">${valorPpal}</div>
+                    <span class="leader-stat-unit">${unidadPpal}</span>
+                </div>
+            </div>
+        `;
+    }
+
+    function actualizarVistaJugadores() {
+        const datos = JUGADORES_POR_AMBITO[ambitoJugadoresActual] || JUGADORES_POR_AMBITO.global;
+        if (!datos) return;
+
+        // Totales
+        document.getElementById('pTotUsed').textContent = datos.jugadores_utilizados;
+        document.getElementById('pTotGoals').textContent = datos.totales.goles;
+        document.getElementById('pTotAss').textContent = datos.totales.asistencias;
+        document.getElementById('pTotKps').textContent = datos.totales.pases_clave;
+        document.getElementById('pTotKtk').textContent = datos.totales.entradas;
+        document.getElementById('pTotMvp').textContent = datos.totales.mvp;
+
+        // 6 Tarjetas de Líderes
+        const L = datos.lideres;
+        const cardsHtml = [
+            _renderLeaderCard('fa-futbol', '#10b981', '#ecfdf5', 'Máximo Goleador', L.goleador, L.goleador ? L.goleador.goles : 0, 'Goles', L.goleador ? `${L.goleador.pj} PJ · ${L.goleador.goles_por_90} G/90'` : ''),
+            _renderLeaderCard('fa-handshake-angle', '#0284c7', '#e0f2fe', 'Máximo Asistente', L.asistente, L.asistente ? L.asistente.asistencias : 0, 'Asist.', L.asistente ? `${L.asistente.pases_clave} Kps · ${L.asistente.pj} PJ` : ''),
+            _renderLeaderCard('fa-fire', '#e11d48', '#ffe4e6', 'Líder Ofensivo (G+A)', L.contribucion, L.contribucion ? L.contribucion.contribucion : 0, 'G + A', L.contribucion ? `${L.contribucion.goles}G + ${L.contribucion.asistencias}A (${L.contribucion.contrib_por_90}/90')` : ''),
+            _renderLeaderCard('fa-star', '#d97706', '#fef3c7', 'Líder en MVPs', L.mvp, L.mvp ? L.mvp.mvp : 0, 'MVPs', L.mvp ? `${L.mvp.pj} PJ · ${L.mvp.minutos} min` : ''),
+            _renderLeaderCard('fa-shield-halved', '#4f46e5', '#e0e7ff', 'Muro Defensivo (Ktk)', L.defensa, L.defensa ? L.defensa.entradas : 0, 'Entradas', L.defensa ? `${L.defensa.pj} PJ · ${L.defensa.minutos} min` : ''),
+            _renderLeaderCard('fa-hands-catching', '#0d9488', '#ccfbf1', 'Guante del Club (GK)', L.portero, L.portero ? L.portero.paradas : 0, 'Paradas', L.portero ? `${L.portero.porterias_cero} Port. a 0 · ${L.portero.minutos} min` : '')
+        ].join('');
+        document.getElementById('playerLeadersGrid').innerHTML = cardsHtml;
+
+        // Barras de Contribución Ofensiva
+        const topC = datos.rankings.contribucion || [];
+        const maxC = topC.length > 0 ? Math.max(...topC.map(x => x.contribucion), 1) : 1;
+        document.getElementById('barsTopContrib').innerHTML = topC.length > 0 ? topC.map(j => {
+            const pctG = Math.round((j.goles / maxC) * 100);
+            const pctA = Math.round((j.asistencias / maxC) * 100);
+            return `
+                <div class="stat-bar-row">
+                    <div class="stat-bar-top">
+                        <span>
+                            <span class="pos-chip-sm pos-${j.posicion.toLowerCase()} me-1">${j.posicion}</span>
+                            <a href="/jugador/${EQUIPO_ID}/${j.nombre}" class="text-dark text-decoration-none">${j.nombre_limpio}</a>
+                        </span>
+                        <span>
+                            <strong class="text-success">${j.goles}G</strong> +
+                            <strong class="text-primary">${j.asistencias}A</strong> =
+                            <strong class="text-dark">${j.contribucion}</strong>
+                        </span>
+                    </div>
+                    <div class="stat-bar-track">
+                        <div class="stat-bar-fill" style="width:${pctG}%; background:#10b981;" title="${j.goles} Goles"></div>
+                        <div class="stat-bar-fill" style="width:${pctA}%; background:#0284c7;" title="${j.asistencias} Asistencias"></div>
+                    </div>
+                </div>
+            `;
+        }).join('') : '<div class="text-muted small py-3 text-center">Sin goles ni asistencias registrados en este ámbito.</div>';
+
+        // Barras Creativos (Kps) y Defensivos (Ktk)
+        const topKps = datos.rankings.creativos || [];
+        const maxKps = topKps.length > 0 ? Math.max(...topKps.map(x => x.pases_clave), 1) : 1;
+        document.getElementById('barsTopCreativos').innerHTML = topKps.length > 0 ? topKps.map(j => {
+            const pct = Math.round((j.pases_clave / maxKps) * 100);
+            return `
+                <div class="stat-bar-row">
+                    <div class="stat-bar-top">
+                        <span class="text-truncate" style="max-width:130px;">${j.nombre_limpio}</span>
+                        <strong class="text-primary">${j.pases_clave}</strong>
+                    </div>
+                    <div class="stat-bar-track">
+                        <div class="stat-bar-fill" style="width:${pct}%; background:#0284c7;"></div>
+                    </div>
+                </div>
+            `;
+        }).join('') : '<div class="text-muted small">Sin registros</div>';
+
+        const topKtk = datos.rankings.defensivos || [];
+        const maxKtk = topKtk.length > 0 ? Math.max(...topKtk.map(x => x.entradas), 1) : 1;
+        document.getElementById('barsTopDefensivos').innerHTML = topKtk.length > 0 ? topKtk.map(j => {
+            const pct = Math.round((j.entradas / maxKtk) * 100);
+            return `
+                <div class="stat-bar-row">
+                    <div class="stat-bar-top">
+                        <span class="text-truncate" style="max-width:130px;">${j.nombre_limpio}</span>
+                        <strong style="color:#4f46e5;">${j.entradas}</strong>
+                    </div>
+                    <div class="stat-bar-track">
+                        <div class="stat-bar-fill" style="width:${pct}%; background:#4f46e5;"></div>
+                    </div>
+                </div>
+            `;
+        }).join('') : '<div class="text-muted small">Sin registros</div>';
+
+        renderizarTablaJugadores();
+    }
+
+    function renderizarTablaJugadores() {
+        const datos = JUGADORES_POR_AMBITO[ambitoJugadoresActual] || JUGADORES_POR_AMBITO.global;
+        if (!datos) return;
+
+        const soloMinutos = document.getElementById('chkSoloConMinutos').checked;
+        const query = (document.getElementById('inputBuscarJugadorPerf').value || '').toLowerCase().trim();
+
+        let lista = datos.jugadores.filter(j => {
+            if (filtroPosJugadorActual !== 'ALL' && j.posicion !== filtroPosJugadorActual) return false;
+            if (soloMinutos && j.minutos <= 0 && j.pj <= 0) return false;
+            if (query && !j.nombre_limpio.toLowerCase().includes(query) && !j.posicion.toLowerCase().includes(query)) return false;
+            return true;
+        });
+
+        lista.sort((a, b) => {
+            let va = a[colOrdenJugadores];
+            let vb = b[colOrdenJugadores];
+            if (typeof va === 'string') {
+                return ordenAscendente ? va.localeCompare(vb) : vb.localeCompare(va);
+            }
+            if (va !== vb) {
+                return ordenAscendente ? (va - vb) : (vb - va);
+            }
+            return b.minutos - a.minutos;
+        });
+
+        const tbody = document.getElementById('tbodyPerfJugadores');
+        tbody.innerHTML = lista.map((j, idx) => {
+            const flagHtml = j.flag ? `<img src="${j.flag}" alt="${j.nat}" style="width:16px; height:12px; object-fit:cover; border-radius:2px;" class="me-1">` : '';
+            const golesBadge = j.goles > 0
+                ? `<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 fw-bold">${j.goles}</span>`
+                : `<span class="text-muted">0</span>`;
+            const asistBadge = j.asistencias > 0
+                ? `<span class="badge bg-info bg-opacity-10 text-primary border border-info border-opacity-25 fw-bold">${j.asistencias}</span>`
+                : `<span class="text-muted">0</span>`;
+            const contribBadge = j.contribucion > 0
+                ? `<strong class="text-dark">${j.contribucion}</strong>`
+                : `<span class="text-muted">0</span>`;
+            const mvpBadge = j.mvp > 0
+                ? `<span class="badge bg-warning bg-opacity-25 text-dark border border-warning fw-bold"><i class="fa-solid fa-star text-warning me-1"></i>${j.mvp}</span>`
+                : `<span class="text-muted">-</span>`;
+
+            return `
+                <tr>
+                    <td class="text-center text-muted fw-bold small">${idx + 1}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="${j.foto}" alt="${j.nombre_limpio}" style="width:34px; height:34px; border-radius:50%; object-fit:cover; border:1px solid #cbd5e1;" onerror="this.src='/static/jugadores/default.png'">
+                            <div>
+                                <a href="/jugador/${EQUIPO_ID}/${j.nombre}" class="fw-bold text-dark text-decoration-none">${j.nombre_limpio}</a>
+                                <div class="small text-muted d-flex align-items-center gap-1" style="font-size:0.71rem;">
+                                    ${flagHtml} <span>${j.edad ? j.edad + ' años' : ''}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-center"><span class="pos-chip-sm pos-${j.posicion.toLowerCase()}">${j.posicion}</span></td>
+                    <td class="text-center"><span class="badge bg-light text-dark border fw-bold">${j.potencial.toFixed(2)}</span></td>
+                    <td class="text-center">
+                        <strong class="text-dark">${j.pj}</strong>
+                        <small class="text-muted">(${j.titular})</small>
+                    </td>
+                    <td class="text-center fw-bold">${j.minutos}'</td>
+                    <td class="text-center">${golesBadge}</td>
+                    <td class="text-center">${asistBadge}</td>
+                    <td class="text-center">${contribBadge}</td>
+                    <td class="text-center small fw-semibold text-muted">${j.contrib_por_90}</td>
+                    <td class="text-center">
+                        <span class="fw-semibold">${j.tiros}</span>
+                        ${j.tiros > 0 ? `<small class="text-muted d-block" style="font-size:0.66rem;">${j.efectividad_tiro}%</small>` : ''}
+                    </td>
+                    <td class="text-center fw-semibold text-primary">${j.pases_clave}</td>
+                    <td class="text-center fw-semibold" style="color:#4f46e5;">${j.entradas}</td>
+                    <td class="text-center fw-semibold" style="color:#0d9488;">
+                        ${j.posicion === 'GK' ? `${j.paradas} <small class="text-muted">(${j.porterias_cero} P0)</small>` : j.paradas}
+                    </td>
+                    <td class="text-center">${mvpBadge}</td>
+                    <td class="text-center">
+                        <span class="badge" style="background:#fef3c7; color:#b45309;">${j.amarillas}</span>
+                        <span class="badge" style="background:#fee2e2; color:#b91c1c;">${j.rojas}</span>
+                    </td>
+                    <td class="text-center small fw-bold ${j.exp_total >= 0 ? 'text-success' : 'text-danger'}">
+                        ${j.exp_total > 0 ? '+' + j.exp_total : j.exp_total}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initLigaEvolutionChart();
+        actualizarVistaJugadores();
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% include '_footer.html' %}
+</body>
+</html>
+

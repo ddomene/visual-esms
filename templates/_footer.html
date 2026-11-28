@@ -1,0 +1,40 @@
+<style>
+/* =========================================================
+   Visual ESMS - ESTILOS GLOBALES DE PIE DE PÁGINA
+   ========================================================= */
+.footer {
+    background-color: #0f172a !important;
+    color: #94a3b8 !important;
+    padding: 32px 0 !important;
+    font-size: 0.85rem !important;
+    text-align: center !important;
+    border-top: 1px solid #1e293b !important;
+    margin-top: 60px !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    width: 100% !important;
+    clear: both !important;
+    position: relative !important;
+    z-index: 10 !important;
+}
+
+.footer .container {
+    max-width: 1280px !important;
+    margin: 0 auto !important;
+    padding: 0 24px !important;
+    text-align: center !important;
+}
+
+.footer p {
+    margin: 0 !important;
+    line-height: 1.6 !important;
+}
+</style>
+
+<footer class="footer">
+    <div class="container">
+        <p>{{ site_footer }}</p>
+    </div>
+</footer>
+
+{% include '_spotlight.html' %}
+

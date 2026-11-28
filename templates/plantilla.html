@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ site_name }} - {{ equipo }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+<link rel="stylesheet" href="/static/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/static/css/equipo.css?v=1.0">
+<style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a; /* Azul noche profundo de la cabecera */
+            --primary-light: #1e293b;
+            --accent: #e11d48; /* Rojo deportivo / Crimson */
+            --accent-hover: #be123c;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #d97706;
+            --primary-navy: #0f2e51;
+            --accent-red: #dc3545;
+            --accent-gold: #ffc107;
+            --light-grey: #e9ecef;
+            --border-grey: #dee2e6;
+            --white: #fff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* BARRA DE NAVEGACIÓN SUPERIOR */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .nav-badge {
+            background-color: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .teams-ticker-zone {
+            background-color: var(--primary); /* Mismo fondo exacto que la cabecera */
+            padding: 4px 0 16px 0; /* Ajuste de espaciado */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+        
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1); /* Línea divisoria sutil en oscuro */
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--accent); /* Rojo para destacar Primera */
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15); /* Gris integrado para Segunda */
+            color: #cbd5e1;
+        }
+
+        .ticker-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        .ticker-team-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            text-decoration: none;
+        }
+
+        .ticker-team-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background-color: rgba(225, 29, 72, 0.15); /* Resplandor rojo carmesí */
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        /* Marcador de posición para el escudo mini */
+        .mini-shield {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Adaptación móvil inteligente */
+        @media (max-width: 1200px) {
+            .ticker-grid {
+                display: flex;
+                overflow-x: auto;
+                scroll-behavior: smooth;
+                white-space: nowrap;
+                padding-bottom: 4px;
+            }
+            .ticker-team-card {
+                min-width: 60px;
+                flex-shrink: 0;
+            }
+            .ticker-grid::-webkit-scrollbar {
+                height: 4px;
+            }
+            .ticker-grid::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 10px;
+            }
+        }
+
+        /* HERO BANNER PRINCIPAL */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #020617 100%);
+            color: white;
+            padding: 50px 0;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-image: radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.12) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 700px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background-color: rgba(225, 29, 72, 0.2);
+            color: #fda4af;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(225, 29, 72, 0.3);
+        }
+
+        .hero-title {
+            font-size: 2.3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+       
+        .main-grid {
+            display: grid;
+            grid-template-columns: 8fr 4fr;
+            gap: 32px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 992px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* PIE DE PÁGINA */
+        .footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            padding: 32px 0;
+            font-size: 0.85rem;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            margin-top: 60px;
+        }
+
+        /* Contenedor maestro del doble Ticker */
+        .ticker-container {
+            width: 100%;
+            background: #ffffff;
+            border-bottom: 2px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Base común para ambas marquesinas */
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+        }
+
+       
+        /* Animación y contenido del carrusel */
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite; /* 45s para que se desplace de forma suave y legible */
+        }
+
+        /* Tarjeta individual del equipo */
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        /* Círculo contenedor con el color del club */
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+
+        /* Bordes distintivos opacionales según la categoría */
+        .mini-shield.div-1 { border: 2px solid #fbbf24; } /* Borde Oro */
+        .mini-shield.div-2 { border: 2px solid #94a3b8; } /* Borde Plata */
+
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        /* Animación infinita */
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+</style>
+</head>
+<body>
+<nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+        <!-- BUSCADOR GLOBAL SPOTLIGHT (Ctrl + K) -->
+        <button type="button" class="btn-spotlight-trigger" title="Buscar en todo el sitio (Ctrl+K)">
+            <i class="fa-solid fa-magnifying-glass" style="color: #e11d48;"></i>
+            <span class="spotlight-btn-label">Buscar...</span>
+            <span class="spotlight-kbd-badge">Ctrl K</span>
+        </button>
+        </div>
+    </nav>
+
+    <section class="teams-ticker-zone, hero">
+        <div class="container">
+            
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+{% set liga = telemetria.liga %}
+{% set mgr = liga.manager %}
+{% set total_jug = jugadores|length %}
+{% set nacionales = total_jug - extranjeros %}
+{% set pos_chips = {'GK': 'pos-gk', 'DF': 'pos-df', 'DM': 'pos-dm', 'MF': 'pos-mf', 'AM': 'pos-am', 'FW': 'pos-fw'} %}
+
+<main class="equipo-main" style="--club-accent: {{ color_club }};">
+
+    <!-- 1. HERO DEL CLUB -->
+    <section class="eh-club-card">
+        <div class="eh-banner">
+            <img src="{{ escudo }}" alt="" class="eh-banner-watermark" onerror="this.style.display='none'">
+
+            <div class="eh-identity">
+                <div class="eh-crest-box">
+                    <img src="{{ escudo }}" alt="{{ equipo }}" onerror="this.src='https://placehold.co/80x80?text=🛡️'">
+                </div>
+                <div class="eh-title-group">
+                    <div class="eh-badges-row">
+                        <a href="{{ '/primera' if division_num == 1 else '/segunda' }}" class="eh-pill-div">
+                            <i class="fa-solid {{ 'fa-trophy text-warning' if division_num == 1 else 'fa-medal text-info' }}"></i>
+                            {{ division_nombre }}
+                        </a>
+                        {% if liga.pos %}
+                        <a href="{{ liga.url_tabla }}" class="eh-pill-pos num-mono" title="Ver clasificación oficial ({{ liga.pg }}V {{ liga.pe }}E {{ liga.pp }}D · DG {{ '%+d'|format(liga.dif) }})">
+                            <i class="fa-solid fa-ranking-star"></i>
+                            {{ liga.pos }}º · {{ liga.pts }} pts · {{ liga.pj }} PJ
+                        </a>
+                        {% endif %}
+                        <span class="eh-pill-range">
+                            <span class="eh-range-dot" style="color: {{ color_rango_liga }}; background: {{ color_rango_liga }};"></span>
+                            Rango Liga: <strong>{{ rangos.liga }}</strong>
+                        </span>
+                        <span class="eh-pill-range">
+                            <span class="eh-range-dot" style="color: {{ color_rango_copa }}; background: {{ color_rango_copa }};"></span>
+                            Rango Copas: <strong>{{ rangos.copa }}</strong>
+                        </span>
+                    </div>
+
+                    <h2 class="eh-club-name">{{ equipo }}</h2>
+
+                    <div class="eh-club-meta">
+                        {% if telemetria.estadio %}
+                        <span class="eh-meta-item">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span>{{ telemetria.estadio }}</span>
+                        </span>
+                        {% endif %}
+
+                        {% if mgr.conocido %}
+                        <span class="eh-meta-item">
+                            <i class="fa-solid fa-user-tie"></i>
+                            {% if mgr.libre %}
+                            <span class="eh-mgr-free">Libre (Sin mánager)</span>
+                            {% else %}
+                            <strong>{{ mgr.nombre }}</strong>
+                            {% endif %}
+                        </span>
+                        {% endif %}
+
+                        {% if liga.racha %}
+                        <span class="eh-meta-item">
+                            <span>Racha:</span>
+                            <span class="eh-form-strip">
+                                {% for item in liga.racha %}
+                                <a href="{{ item.url }}" class="eh-form-chip eh-form-{{ item.res }}" title="{{ item.detalle }}">{{ item.res }}</a>
+                                {% endfor %}
+                            </span>
+                        </span>
+                        {% endif %}
+
+                        {% if not trofeos_equipo %}
+                        <span class="eh-empty-honours-tag" title="Palmarés histórico {{ site_name }}">
+                            <i class="fa-solid fa-medal"></i> Sin títulos oficiales aún
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="eh-overview-cluster">
+                <div class="eh-power-box">
+                    <div class="eh-power-grid">
+                        <div>
+                            <span class="eh-power-label"><i class="fa-solid fa-bolt text-warning me-1"></i>Potencial Total</span>
+                            <div class="eh-power-val num-mono">{{ "%.2f"|format(potencial_total) }} <small>pts</small></div>
+                        </div>
+                        <div class="eh-power-divider"></div>
+                        <div>
+                            <span class="eh-power-label"><i class="fa-solid fa-ranking-star text-info me-1"></i>Top 16 Oficial</span>
+                            <div class="eh-power-val top16 num-mono">{{ "%.2f"|format(telemetria.potencial_top16) }} <small>pts</small></div>
+                        </div>
+                    </div>
+                    <div class="eh-power-sub">
+                        <span>Media plantilla: <strong class="text-white num-mono">{{ "%.2f"|format(telemetria.potencial_medio) }}</strong></span>
+                        <span>Top {{ telemetria.top16_count }} activo</span>
+                    </div>
+                </div>
+
+                {% if trofeos_equipo %}
+                <aside class="eh-honours-box" aria-label="Palmarés oficial del equipo">
+                    <div class="eh-honours-head">
+                        <span><i class="fa-solid fa-trophy text-warning me-1"></i> Vitrina Oficial</span>
+                        <span class="eh-honours-badge">{{ total_titulos }} {{ 'título' if total_titulos == 1 else 'títulos' }}</span>
+                    </div>
+                    <div class="eh-honours-list">
+                        {% for trofeo in trofeos_equipo %}
+                        <div class="eh-honour-item" title="{{ trofeo.nombre }}: {{ trofeo.cantidad }} {{ 'título' if trofeo.cantidad == 1 else 'títulos' }}">
+                            <span class="eh-honour-img-wrap">
+                                <img class="eh-honour-img" src="{{ trofeo.imagen }}" alt="{{ trofeo.nombre }}" loading="lazy">
+                                <span class="eh-honour-count" style="--honour-color: {{ trofeo.color }};">{{ trofeo.cantidad }}</span>
+                            </span>
+                            <span class="eh-honour-name">{{ trofeo.nombre }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </aside>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 5 KPIs ÚNICOS SIN REDUNDANCIAS -->
+        <div class="eh-kpi-strip">
+            <div class="eh-kpi-item">
+                <div class="eh-kpi-icon slate"><i class="fa-solid fa-users"></i></div>
+                <div class="eh-kpi-meta">
+                    <span class="eh-kpi-label">Plantilla &amp; Estado</span>
+                    <span class="eh-kpi-val num-mono">{{ total_jug }} efectivos</span>
+                    <span class="eh-kpi-sub">
+                        {{ telemetria.disponibles_count }} aptos
+                        {% if telemetria.bajas_count > 0 %}
+                        · <span class="text-danger fw-bold">{{ telemetria.bajas_count }} {{ 'baja' if telemetria.bajas_count == 1 else 'bajas' }}</span>
+                        {% else %}
+                        · Sin bajas
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="eh-kpi-item">
+                <div class="eh-kpi-icon sky"><i class="fa-solid fa-cake-candles"></i></div>
+                <div class="eh-kpi-meta">
+                    <span class="eh-kpi-label">Edad Media</span>
+                    <span class="eh-kpi-val num-mono">{{ edad_media }} años</span>
+                    <span class="eh-kpi-sub">{{ telemetria.sub23_count }} Sub-23 ({{ telemetria.pct_sub23 }}%)</span>
+                </div>
+            </div>
+
+            <div class="eh-kpi-item">
+                <div class="eh-kpi-icon teal"><i class="fa-solid fa-earth-americas"></i></div>
+                <div class="eh-kpi-meta">
+                    <span class="eh-kpi-label">Extranjeros</span>
+                    <span class="eh-kpi-val num-mono">{{ extranjeros }} ({{ pct_extranjeros }}%)</span>
+                    <span class="eh-kpi-sub">{{ nacionales }} nacionales</span>
+                </div>
+            </div>
+
+            <div class="eh-kpi-item">
+                <div class="eh-kpi-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
+                <div class="eh-kpi-meta">
+                    <span class="eh-kpi-label">Masa Salarial</span>
+                    <span class="eh-kpi-val num-mono text-success">{{ "%.2f"|format(masa_salarial) }} M€</span>
+                    <span class="eh-kpi-sub">1/2 Temp · ~{{ "%.2f"|format(telemetria.salario_medio) }} M€/jug</span>
+                </div>
+            </div>
+
+            {% if mvp %}
+            <div class="eh-kpi-item">
+                <div class="eh-kpi-avatar">
+                    <img src="{{ mvp[27] }}" alt="{{ mvp[0].replace('_', ' ') }}" onerror="this.src='/static/jugadores/default.png'">
+                </div>
+                <div class="eh-kpi-meta">
+                    <span class="eh-kpi-label">Jugador Franquicia</span>
+                    <span class="eh-kpi-val">
+                        <a href="/jugador/{{ equipo_id }}/{{ mvp[0].replace(' ', '_') }}">{{ mvp[0].replace('_', ' ') }}</a>
+                    </span>
+                    <span class="eh-kpi-sub num-mono">{{ "%.2f"|format(mvp[30]) }} pts · {{ mvp[29] }}</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- SUBNAVEGACIÓN JERÁRQUICA DEL CLUB -->
+        <nav class="eh-subnav" aria-label="Navegación interna del club">
+            <div class="eh-tabs">
+                <a href="/equipo/{{ equipo_id }}" class="eh-tab-btn active">
+                    <i class="fa-solid fa-people-group"></i> Plantilla
+                </a>
+                <a href="/rendimiento/{{ equipo_id }}" class="eh-tab-btn">
+                    <i class="fa-solid fa-chart-line"></i> Rendimiento
+                </a>
+                <a href="/planificacion/{{ equipo_id }}" class="eh-tab-btn">
+                    <i class="fa-solid fa-clipboard-list"></i> Planificación
+                </a>
+                <a href="/presupuesto/{{ equipo_id }}" class="eh-tab-btn">
+                    <i class="fa-solid fa-scale-balanced"></i> Presupuesto
+                </a>
+                <a href="/alineaciones/{{ equipo_id }}" class="eh-tab-btn">
+                    <i class="fa-solid fa-chalkboard-user"></i> Pizarra Táctica
+                </a>
+                <a href="/cantera/{{ equipo_id }}" class="eh-tab-btn">
+                    <i class="fa-solid fa-seedling"></i> Cantera
+                </a>
+            </div>
+
+            <div class="eh-tools">
+                <a href="/potencial_equipo/{{ equipo_id }}" class="eh-tool-btn">
+                    <i class="fa-solid fa-chart-simple"></i> Detalle Potencial
+                </a>
+                <a href="/potencial_equipoV2/{{ equipo_id }}" class="eh-tool-btn">
+                    <i class="fa-solid fa-ranking-star"></i> Top 16
+                </a>
+                <a href="/calculadora/{{ equipo_id }}" class="eh-tool-btn">
+                    <i class="fa-solid fa-calculator"></i> Calculadora
+                </a>
+                <a href="/comparador?eq1={{ equipo_id }}" class="eh-tool-btn">
+                    <i class="fa-solid fa-code-compare"></i> H2H
+                </a>
+                <a href="/totales" class="eh-tool-btn">
+                    <i class="fa-solid fa-coins"></i> Masas
+                </a>
+                <a href="/buscador" class="eh-tool-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscador
+                </a>
+            </div>
+        </nav>
+    </section>
+
+    <!-- 2. STRIP EJECUTIVO DE PRÓXIMO COMPROMISO + HOJA DE RUTA COLAPSADA POR DEFECTO -->
+    {% if hoja_ruta_data and proximo_compromiso %}
+    <section class="eh-fixture-card" id="calendario-hoja-ruta">
+        <div class="eh-nf-bar">
+            <div class="eh-nf-left">
+                <div class="eh-nf-crest">
+                    <img src="{{ proximo_compromiso.rival_escudo }}" alt="{{ proximo_compromiso.rival_nombre }}" onerror="this.src='https://placehold.co/48x48?text=🛡️'">
+                </div>
+                <div class="eh-nf-info">
+                    <div class="eh-nf-top-line">
+                        <span><i class="fa-solid fa-calendar-day me-1"></i>Próximo Compromiso</span>
+                        <span class="eh-comp-pill" style="background: {{ proximo_compromiso.competicion_bg }}; color: {{ proximo_compromiso.competicion_color }};">
+                            {% if proximo_compromiso.tipo == 'copa' %}
+                            <img src="{{ proximo_compromiso.competicion_icono }}" style="width: 13px; height: 13px; object-fit: contain;" onerror="this.style.display='none'">
+                            {% else %}
+                            <i class="fa-solid fa-trophy" style="font-size: 0.68rem;"></i>
+                            {% endif %}
+                            {{ proximo_compromiso.competicion_nombre }}
+                        </span>
+                    </div>
+
+                    <div class="eh-nf-match-title">
+                        vs <a href="/equipo/{{ proximo_compromiso.rival_id }}">{{ proximo_compromiso.rival_nombre }}</a>
+                        <span class="eh-nf-sub">
+                            · {{ proximo_compromiso.ronda_titulo }}
+                            {% if proximo_compromiso.estadio %} · {{ proximo_compromiso.estadio }}{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="eh-nf-pills">
+                        {% if proximo_compromiso.fecha_corta %}
+                        <span class="eh-mini-pill" title="{{ proximo_compromiso.fecha_texto }}">
+                            <i class="fa-regular fa-calendar-days text-primary"></i> {{ proximo_compromiso.fecha_corta }}
+                        </span>
+                        {% endif %}
+                        {% if proximo_compromiso.rival_posicion %}
+                        <span class="eh-mini-pill num-mono">
+                            <i class="fa-solid fa-ranking-star text-primary"></i> {{ proximo_compromiso.rival_posicion }}º ({{ proximo_compromiso.rival_puntos }} pts)
+                        </span>
+                        {% endif %}
+                        <span class="eh-mini-pill diff-{{ proximo_compromiso.dificultad }}">
+                            <i class="fa-solid {{ proximo_compromiso.dificultad_icono }}"></i> {{ proximo_compromiso.dificultad_badge }}
+                        </span>
+                        <span class="eh-mini-pill {{ 'sede-casa' if proximo_compromiso.es_local else 'sede-fuera' }}">
+                            <i class="fa-solid {{ 'fa-house' if proximo_compromiso.es_local else 'fa-plane-departure' }}"></i> {{ proximo_compromiso.sede_texto }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="eh-nf-actions">
+                <a href="{{ proximo_compromiso.url_h2h }}" class="eh-btn" title="Comparar cara a cara con {{ proximo_compromiso.rival_nombre }}">
+                    <i class="fa-solid fa-code-compare text-secondary"></i> H2H
+                </a>
+                <a href="{{ proximo_compromiso.url_simulador }}" class="eh-btn primary" title="Simular previa del partido">
+                    <i class="fa-solid fa-gamepad"></i> Simular Previa
+                </a>
+                <button type="button" class="eh-btn dark" id="btnToggleRoadmap" onclick="toggleRoadmap()" aria-expanded="false" title="Desplegar u ocultar calendario restante">
+                    <i class="fa-solid fa-route"></i> Hoja de Ruta ({{ hoja_ruta_data.total_partidos }} PJ)
+                    <i class="fa-solid fa-chevron-down" id="iconToggleRoadmap"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="eh-roadmap-collapse" id="tmRoadmapContent" style="display: none;">
+            <div class="tm-roadmap-meta-bar">
+                <div class="tm-roadmap-heading">
+                    <i class="fa-solid fa-flag-checkered text-primary"></i>
+                    <span><strong>Hoja de Ruta Restante</strong>: Calendario oficial intercalado</span>
+                </div>
+                <div class="tm-roadmap-stats-badges">
+                    <span><strong>{{ hoja_ruta_data.total_partidos }} partidos</strong> ({{ hoja_ruta_data.total_liga }} Liga{% if hoja_ruta_data.total_copa > 0 %} + {{ hoja_ruta_data.total_copa }} Copas{% endif %})</span>
+                    <span>•</span>
+                    <span><i class="fa-solid fa-house text-info"></i> {{ hoja_ruta_data.total_casa }} en casa</span>
+                    <span>•</span>
+                    <span><i class="fa-solid fa-plane text-secondary"></i> {{ hoja_ruta_data.total_fuera }} a domicilio</span>
+                    <span>•</span>
+                    <div class="tm-roadmap-legend" title="Semáforo de dificultad de rivales">
+                        <span title="Top 4 / Aspirantes directos"><span class="traffic-dot dot-alta"></span> {{ hoja_ruta_data.conteo_dificultad.alta }} Alta</span>
+                        <span title="Zona Media"><span class="traffic-dot dot-media"></span> {{ hoja_ruta_data.conteo_dificultad.media }} Media</span>
+                        <span title="Tabla Baja"><span class="traffic-dot dot-baja"></span> {{ hoja_ruta_data.conteo_dificultad.baja }} Baja</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="runin-fixtures-grid" id="runinFixturesGrid">
+                {% for fix in hoja_ruta_data.hoja_ruta %}
+                <div class="runin-match-card runin-item"
+                     data-index="{{ loop.index0 }}"
+                     style="{% if fix.tipo == 'copa' %}border-top: 3px solid {{ fix.competicion_color }};{% endif %}"
+                     title="{{ fix.ronda_titulo }}: {{ 'vs' if fix.es_local else '@' }} {{ fix.rival_nombre }} ({{ fix.sede_texto }} en {{ fix.estadio }})">
+                    <div class="runin-card-header">
+                        {% if fix.tipo == 'copa' %}
+                        <span class="runin-comp-badge" style="background: {{ fix.competicion_bg }}; color: {{ fix.competicion_color }};">
+                            <img src="{{ fix.competicion_icono }}" alt="{{ fix.competicion_nombre }}" class="runin-comp-mini" onerror="this.style.display='none'">
+                            {{ fix.competicion_badge }}
+                        </span>
+                        {% else %}
+                        <span class="runin-jornada">J{{ fix.jornada }}</span>
+                        {% endif %}
+                        <span class="runin-venue {{ 'venue-home' if fix.es_local else 'venue-away' }}">{{ fix.sede_tag }}</span>
+                    </div>
+
+                    {% if fix.fecha_corta %}
+                    <div class="runin-date-row">
+                        <span class="runin-card-date" title="{{ fix.fecha_texto }}">
+                            <i class="fa-regular fa-calendar"></i> {{ fix.fecha_corta }}
+                        </span>
+                    </div>
+                    {% endif %}
+
+                    <div class="runin-card-body">
+                        <a href="/equipo/{{ fix.rival_id }}" class="text-decoration-none">
+                            <img src="{{ fix.rival_escudo }}" alt="{{ fix.rival_nombre }}" class="runin-rival-crest" onerror="this.src='https://placehold.co/40x40?text=🛡️'">
+                        </a>
+                        <a href="/equipo/{{ fix.rival_id }}" class="runin-rival-name" title="{{ fix.rival_nombre }}">
+                            {{ fix.rival_nombre }}
+                        </a>
+                        {% if fix.rival_posicion %}
+                        <span class="runin-rival-rank num-mono">{{ fix.rival_posicion }}º • {{ fix.rival_puntos }} pts</span>
+                        {% else %}
+                        <span class="runin-rival-rank text-muted">{{ fix.competicion_nombre if fix.tipo == 'copa' else '-' }}</span>
+                        {% endif %}
+                        <span class="runin-stadium" title="{{ fix.estadio }}">
+                            <i class="fa-solid fa-location-dot"></i> {{ fix.estadio }}
+                        </span>
+                    </div>
+
+                    <div class="runin-card-footer diff-footer-{{ fix.dificultad }}">
+                        <span class="traffic-dot dot-{{ fix.dificultad }}"></span>
+                        <span>{{ fix.dificultad_badge }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="runin-pagination-bar" id="runinPaginationBar">
+                <div class="runin-page-info">
+                    <i class="fa-solid fa-list-ol text-primary"></i>
+                    <span id="runinPageCounter">Mostrando 1-6 de {{ hoja_ruta_data.total_partidos }} partidos</span>
+                </div>
+                <div class="runin-page-controls">
+                    <button type="button" class="runin-page-btn" id="runinPrevBtn" onclick="cambiarPaginaRunin(-1)" disabled>
+                        <i class="fa-solid fa-chevron-left"></i> Anterior
+                    </button>
+                    <div class="runin-page-pills" id="runinPagePills"></div>
+                    <button type="button" class="runin-page-btn" id="runinNextBtn" onclick="cambiarPaginaRunin(1)">
+                        Siguiente <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- 3. RADIOGRAFÍA DE PLANTILLA & LÍDERES DEL VESTUARIO -->
+    <section class="eh-insights-grid" aria-label="Resumen táctico y líderes del vestuario">
+        <div class="eh-insight-card wide">
+            <div class="eh-insight-head">
+                <span class="eh-insight-title"><i class="fa-solid fa-layer-group text-primary"></i> Radiografía por Líneas</span>
+                <span class="eh-insight-sub">Pulsa una línea para filtrar</span>
+            </div>
+            <div class="eh-depth-bar" role="presentation">
+                {% for lin in telemetria.radiografia_lineas %}
+                    {% if lin.cantidad > 0 %}
+                    <div class="eh-depth-seg" style="width: {{ lin.pct }}%; background: {{ lin.color }};" title="{{ lin.titulo }}: {{ lin.cantidad }} ({{ lin.pct }}%) · Pot. medio {{ '%.2f'|format(lin.pot_medio) }}"></div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div class="eh-depth-pills">
+                {% for lin in telemetria.radiografia_lineas %}
+                <button type="button" class="eh-depth-pill"
+                        {% if lin.cantidad > 0 %}onclick="filtrarLinea('{{ lin.codigo }}')"{% else %}disabled style="opacity:0.45; cursor:default;"{% endif %}
+                        title="{% if lin.cantidad > 0 %}Filtrar {{ lin.titulo }} (Edad media {{ lin.edad_media }}){% else %}Sin efectivos en {{ lin.titulo }}{% endif %}">
+                    <span class="eh-depth-code"><span class="eh-depth-dot" style="background: {{ lin.color }};"></span>{{ lin.codigo }}</span>
+                    <span class="eh-depth-count num-mono">{{ lin.cantidad }}</span>
+                    <span class="eh-depth-pot num-mono">{% if lin.cantidad > 0 %}Ø {{ "%.2f"|format(lin.pot_medio) }}{% else %}-{% endif %}</span>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="eh-insight-card">
+            <div class="eh-insight-head">
+                <span class="eh-insight-title"><i class="fa-solid fa-fire text-danger"></i> Pólvora Ofensiva</span>
+                <span class="eh-insight-sub">Temporada</span>
+            </div>
+            <div class="eh-leader-stack">
+                {% if telemetria.lideres.pichichi %}
+                {% set pic = telemetria.lideres.pichichi %}
+                <a href="{{ pic.url }}" class="eh-leader-row">
+                    <div class="eh-leader-left">
+                        <img src="{{ pic.foto }}" alt="{{ pic.nombre }}" class="eh-leader-avatar" onerror="this.src='/static/jugadores/default.png'">
+                        <div class="min-w-0">
+                            <div class="eh-leader-name">{{ pic.nombre }}</div>
+                            <div class="eh-leader-role">Máximo goleador · {{ pic.pos }}</div>
+                        </div>
+                    </div>
+                    <span class="eh-leader-stat num-mono">⚽ {{ pic.valor }}</span>
+                </a>
+                {% endif %}
+
+                {% if telemetria.lideres.asistente %}
+                {% set asi = telemetria.lideres.asistente %}
+                <a href="{{ asi.url }}" class="eh-leader-row">
+                    <div class="eh-leader-left">
+                        <img src="{{ asi.foto }}" alt="{{ asi.nombre }}" class="eh-leader-avatar" onerror="this.src='/static/jugadores/default.png'">
+                        <div class="min-w-0">
+                            <div class="eh-leader-name">{{ asi.nombre }}</div>
+                            <div class="eh-leader-role">Máximo asistente · {{ asi.pos }}</div>
+                        </div>
+                    </div>
+                    <span class="eh-leader-stat num-mono">🎯 {{ asi.valor }}</span>
+                </a>
+                {% endif %}
+
+                {% if not telemetria.lideres.pichichi and not telemetria.lideres.asistente %}
+                <div class="text-muted small py-3 text-center">Sin goles ni asistencias registrados aún.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="eh-insight-card">
+            <div class="eh-insight-head">
+                <span class="eh-insight-title"><i class="fa-solid fa-heart-pulse text-success"></i> Motor &amp; Estado Físico</span>
+                <span class="eh-insight-sub num-mono">{{ telemetria.lesionados_count }} les. · {{ telemetria.sancionados_count }} sanc.</span>
+            </div>
+            <div class="eh-leader-stack">
+                {% if telemetria.lideres.motor %}
+                {% set mot = telemetria.lideres.motor %}
+                <a href="{{ mot.url }}" class="eh-leader-row">
+                    <div class="eh-leader-left">
+                        <img src="{{ mot.foto }}" alt="{{ mot.nombre }}" class="eh-leader-avatar" onerror="this.src='/static/jugadores/default.png'">
+                        <div class="min-w-0">
+                            <div class="eh-leader-name">{{ mot.nombre }}</div>
+                            <div class="eh-leader-role">Más minutos · {{ mot.pos }}</div>
+                        </div>
+                    </div>
+                    <span class="eh-leader-stat num-mono">{{ mot.valor }}'</span>
+                </a>
+                {% else %}
+                <div class="text-muted small py-1 text-center">Sin minutos oficiales disputados aún.</div>
+                {% endif %}
+
+                <div class="eh-fitness-meter">
+                    <div class="eh-fitness-top">
+                        <span>Fitness Medio Plantilla</span>
+                        <span class="num-mono">{{ telemetria.fit_medio }}%</span>
+                    </div>
+                    <div class="eh-fitness-track">
+                        <div class="eh-fitness-bar" style="width: {{ telemetria.fit_medio }}%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. BARRA DE FILTRADO COMBINABLE, CHIPS RÁPIDOS Y CONMUTADOR DE VISTA -->
+    <div class="eh-controls-bar">
+        <div class="eh-filter-pills" role="group" aria-label="Filtrar por demarcación">
+            <button type="button" class="eh-filter-pill active" data-pos-pill="ALL" onclick="filtrarLinea('ALL')">
+                Todos <span class="eh-filter-count">{{ total_jug }}</span>
+            </button>
+            <button type="button" class="eh-filter-pill" data-pos-pill="GK" onclick="filtrarLinea('GK')">
+                Porteros <span class="eh-filter-count">{{ porteros|length }}</span>
+            </button>
+            <button type="button" class="eh-filter-pill" data-pos-pill="DF" onclick="filtrarLinea('DF')">
+                Defensas <span class="eh-filter-count">{{ defensas|length }}</span>
+            </button>
+            <button type="button" class="eh-filter-pill" data-pos-pill="DM" onclick="filtrarLinea('DM')">
+                Med. Def <span class="eh-filter-count">{{ mdef|length }}</span>
+            </button>
+            <button type="button" class="eh-filter-pill" data-pos-pill="MF" onclick="filtrarLinea('MF')">
+                Medios <span class="eh-filter-count">{{ medios|length }}</span>
+            </button>
+            <button type="button" class="eh-filter-pill" data-pos-pill="AM" onclick="filtrarLinea('AM')">
+                Med. Of <span class="eh-filter-count">{{ mofi|length }}</span>
+            </button>
+            <button type="button" class="eh-filter-pill" data-pos-pill="FW" onclick="filtrarLinea('FW')">
+                Delanteros <span class="eh-filter-count">{{ delanteros|length }}</span>
+            </button>
+        </div>
+
+        <div class="eh-controls-right">
+            <div class="eh-quick-chips" role="group" aria-label="Filtros rápidos">
+                <button type="button" class="eh-chip-btn" data-quick="fit" onclick="toggleQuickChip('fit', this)" title="Ocultar lesionados y sancionados">
+                    <i class="fa-solid fa-check-double"></i> Solo Aptos
+                </button>
+                <button type="button" class="eh-chip-btn" data-quick="ga" onclick="toggleQuickChip('ga', this)" title="Jugadores con goles o asistencias">
+                    <i class="fa-solid fa-futbol"></i> Con G/A
+                </button>
+                <button type="button" class="eh-chip-btn" data-quick="u23" onclick="toggleQuickChip('u23', this)" title="Jugadores de 23 años o menos">
+                    <i class="fa-solid fa-seedling"></i> Sub-23
+                </button>
+            </div>
+
+            <div class="eh-view-switch" role="group" aria-label="Modo de visualización de plantilla">
+                <button type="button" class="eh-view-btn active" data-view="grouped" onclick="cambiarVistaPlantilla('grouped', this)">
+                    <i class="fa-solid fa-layer-group"></i> Por Líneas
+                </button>
+                <button type="button" class="eh-view-btn" data-view="unified" onclick="cambiarVistaPlantilla('unified', this)">
+                    <i class="fa-solid fa-table-list"></i> Tabla Única
+                </button>
+            </div>
+
+            <div class="eh-search-box">
+                <i class="fa-solid fa-magnifying-glass search-ico"></i>
+                <input type="text" id="playerSearchInput" class="eh-search-input" placeholder="Buscar jugador o país..." oninput="aplicarFiltrosPlantilla()">
+                <button type="button" id="clearSearchBtn" class="eh-clear-search" onclick="limpiarBusqueda()" title="Borrar búsqueda">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {% macro render_fila_jugador(j, idx, codigo_pos, clase_chip) %}
+    {% set tm = j[32] %}
+    {% set fit_val = tm.fit %}
+    {% set inj_val = tm.inj %}
+    {% set sus_val = tm.sus %}
+    {% set pot_val = j[30] %}
+    {% set tier_cls = 'tier-elite' if pot_val >= 4.5 else ('tier-high' if pot_val >= 3.8 else '') %}
+    <tr class="eh-player-row"
+        data-pos="{{ codigo_pos }}"
+        data-disponible="{{ 1 if tm.disponible else 0 }}"
+        data-ga="{{ tm.ga }}"
+        data-edad="{{ tm.edad }}"
+        data-search="{{ j[0].replace('_', ' ')|lower }} {{ j[2].text|lower }} {{ codigo_pos|lower }} {{ j[29]|lower }}">
+        <td class="text-center text-muted fw-bold small num-mono" data-val="{{ idx }}">{{ idx }}</td>
+        <td data-val="{{ j[0].replace('_', ' ')|lower }}">
+            <div class="eh-player-cell">
+                <div class="eh-avatar">
+                    <img src="{{ j[27] }}" alt="{{ j[0].replace('_', ' ') }}" onerror="this.src='/static/jugadores/default.png'">
+                </div>
+                <div class="eh-player-info">
+                    <a href="/jugador/{{ equipo_id }}/{{ j[0].replace(' ', '_') }}" class="eh-player-link">
+                        {{ j[0].replace('_', ' ') }}
+                    </a>
+                    <div class="eh-player-sub">
+                        <span>{{ j[29] }}</span>
+                        {% if inj_val > 0 %}
+                        <span class="eh-status-pill eh-status-inj" title="Lesionado ({{ inj_val }} sem.)">
+                            <i class="fa-solid fa-kit-medical"></i> {{ inj_val }}
+                        </span>
+                        {% endif %}
+                        {% if sus_val > 0 %}
+                        <span class="eh-status-pill eh-status-sus" title="Sancionado ({{ sus_val }} part.)">
+                            <i class="fa-solid fa-square text-danger"></i> {{ sus_val }}
+                        </span>
+                        {% endif %}
+                        {% if tm.dp >= 5 %}
+                        <span class="eh-status-pill eh-status-dp" title="Riesgo disciplinario: {{ tm.dp }} DP acumulados">
+                            DP {{ tm.dp }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </td>
+        <td class="text-center" data-val="{{ codigo_pos }}">
+            <span class="eh-pos-chip {{ clase_chip }}">{{ codigo_pos }}</span>
+        </td>
+        <td class="text-center" data-val="{{ j[2].text }}">
+            <div class="d-inline-flex align-items-center gap-1" title="{{ j[2].text }}">
+                {% if j[2].flag %}
+                <img src="{{ j[2].flag }}" alt="{{ j[2].text }}" class="nat-flag">
+                {% endif %}
+                <span class="text-muted small fw-semibold">{{ j[2].text }}</span>
+            </div>
+        </td>
+        <td class="text-center fw-semibold num-mono" data-val="{{ tm.edad }}">{{ j[1] }}</td>
+
+        <td class="text-center num-mono" data-val="{{ j[3] }}">
+            <div class="eh-skill-cell">
+                <span class="eh-skill-pill {% if codigo_pos == 'GK' %}primary{% endif %}">{{ j[3] }}</span>
+                {% if codigo_pos == 'GK' %}
+                <span class="eh-ab-track" title="{{ tm.ab_label }}: {{ tm.ab_val }}/1000 ({{ tm.ab_pct }}%)"><span class="eh-ab-fill d-block" style="width: {{ tm.ab_pct }}%;"></span></span>
+                {% endif %}
+            </div>
+        </td>
+        <td class="text-center num-mono" data-val="{{ j[4] }}">
+            <div class="eh-skill-cell">
+                <span class="eh-skill-pill {% if codigo_pos in ['DF', 'DM'] %}primary{% endif %}">{{ j[4] }}</span>
+                {% if codigo_pos in ['DF', 'DM'] %}
+                <span class="eh-ab-track" title="{{ tm.ab_label }}: {{ tm.ab_val }}/1000 ({{ tm.ab_pct }}%)"><span class="eh-ab-fill d-block" style="width: {{ tm.ab_pct }}%;"></span></span>
+                {% endif %}
+            </div>
+        </td>
+        <td class="text-center num-mono" data-val="{{ j[5] }}">
+            <div class="eh-skill-cell">
+                <span class="eh-skill-pill {% if codigo_pos in ['DM', 'MF', 'AM'] %}primary{% endif %}">{{ j[5] }}</span>
+                {% if codigo_pos in ['DM', 'MF', 'AM'] %}
+                <span class="eh-ab-track" title="{{ tm.ab_label }}: {{ tm.ab_val }}/1000 ({{ tm.ab_pct }}%)"><span class="eh-ab-fill d-block" style="width: {{ tm.ab_pct }}%;"></span></span>
+                {% endif %}
+            </div>
+        </td>
+        <td class="text-center num-mono" data-val="{{ j[6] }}">
+            <div class="eh-skill-cell">
+                <span class="eh-skill-pill {% if codigo_pos in ['AM', 'FW'] %}primary{% endif %}">{{ j[6] }}</span>
+                {% if codigo_pos in ['AM', 'FW'] %}
+                <span class="eh-ab-track" title="{{ tm.ab_label }}: {{ tm.ab_val }}/1000 ({{ tm.ab_pct }}%)"><span class="eh-ab-fill d-block" style="width: {{ tm.ab_pct }}%;"></span></span>
+                {% endif %}
+            </div>
+        </td>
+
+        <td class="text-center text-muted num-mono" data-val="{{ tm.pj_total }}">
+            <strong class="text-dark">{{ j[12] }}</strong>{% if tm.sub > 0 %}<small class="text-muted">({{ j[13] }})</small>{% endif %}
+        </td>
+        <td class="text-center text-muted small num-mono" data-val="{{ tm.minutos }}">
+            {% if tm.minutos > 0 %}{{ tm.minutos }}'{% else %}-{% endif %}
+        </td>
+
+        {% if codigo_pos == 'GK' %}
+        <td class="text-center fw-semibold text-primary num-mono" data-val="{{ tm.sav }}">{{ j[16] }}</td>
+        <td class="text-center fw-semibold text-danger num-mono" data-val="{{ tm.con }}">{{ j[17] }}</td>
+        {% else %}
+        <td class="text-center num-mono" data-val="{{ tm.gls }}">
+            {% if tm.gls > 0 %}<span class="eh-stat-badge eh-stat-gls">{{ tm.gls }}</span>{% else %}<span class="text-muted">-</span>{% endif %}
+        </td>
+        <td class="text-center num-mono" data-val="{{ tm.ass }}">
+            {% if tm.ass > 0 %}<span class="eh-stat-badge eh-stat-ass">{{ tm.ass }}</span>{% else %}<span class="text-muted">-</span>{% endif %}
+        </td>
+        <td class="text-center text-muted small num-mono" data-val="{{ tm.ktk + tm.kps }}">
+            {{ j[18] }} / {{ j[19] }}
+        </td>
+        {% endif %}
+
+        <td class="text-center num-mono" data-val="{{ tm.mom }}">
+            {% if tm.mom > 0 %}<span class="eh-stat-badge eh-stat-mvp" title="{{ tm.mom }} veces MVP">★ {{ tm.mom }}</span>{% else %}<span class="text-muted">-</span>{% endif %}
+        </td>
+        <td class="text-center num-mono" data-val="{{ fit_val }}">
+            <div class="eh-fit-wrap">
+                <div class="eh-fit-bar">
+                    <div class="eh-fit-fill" style="width: {{ fit_val }}%; background-color: {{ '#16a34a' if fit_val >= 90 else ('#f59e0b' if fit_val >= 75 else '#dc2626') }};"></div>
+                </div>
+                <span class="small fw-bold" style="color: {{ '#16a34a' if fit_val >= 90 else ('#d97706' if fit_val >= 75 else '#dc2626') }};">{{ fit_val }}%</span>
+            </div>
+        </td>
+        <td class="text-end num-mono" data-val="{{ j[31] }}">
+            <span class="eh-salary-text">{{ "%.2f"|format(j[31]) }} M€</span>
+        </td>
+        <td class="text-end num-mono" data-val="{{ pot_val }}">
+            <span class="eh-val-badge {{ tier_cls }}">{{ "%.2f"|format(pot_val) }}</span>
+        </td>
+    </tr>
+    {% endmacro %}
+
+    {% macro render_bloque_posicion(titulo, codigo_pos, clase_header, clase_chip, icono, lista_jugadores) %}
+    {% if lista_jugadores %}
+    {% set n_jug = lista_jugadores|length %}
+    {% set pot_med_lin = (lista_jugadores|sum(attribute=30) / n_jug) if n_jug else 0 %}
+    <section class="eh-squad-section" data-pos-group="{{ codigo_pos }}">
+        <div class="eh-section-header {{ clase_header }}">
+            <div class="eh-section-left">
+                <span class="eh-section-ico"><i class="fa-solid {{ icono }}"></i></span>
+                <h3 class="eh-section-title">{{ titulo }}</h3>
+            </div>
+            <div class="eh-section-meta">
+                <span class="eh-sec-chip num-mono">{{ n_jug }} {{ 'jugador' if n_jug == 1 else 'jugadores' }}</span>
+                <span class="eh-sec-chip num-mono">Pot. medio: {{ "%.2f"|format(pot_med_lin) }}</span>
+            </div>
+        </div>
+        <div class="eh-table-wrap">
+            <table class="eh-table sortable-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;" class="text-center">#</th>
+                        <th data-sort="text">Jugador <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center">Pos.</th>
+                        <th class="text-center" data-sort="text">Nac. <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">Edad <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num" title="Goalkeeping (Portería)">ST <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num" title="Tackling (Defensa)">TK <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num" title="Passing (Pase)">PS <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num" title="Shooting (Tiro)">SH <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num" title="Partidos Jugados (Suplente)">PJ <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num" title="Minutos disputados">Min <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        {% if codigo_pos == 'GK' %}
+                        <th class="text-center" data-sort="num" title="Paradas realizadas">Par. <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num" title="Goles encajados">Enc. <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        {% else %}
+                        <th class="text-center" data-sort="num" title="Goles anotados">Goles <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num" title="Asistencias">Asist. <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num" title="Entradas clave / Pases clave">Ktk/Kps <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        {% endif %}
+                        <th class="text-center" data-sort="num" title="Man of the Match (MVP)">MVP <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num" title="Estado físico (Fitness)">Fit <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-end" data-sort="num" title="Salario por media temporada">Salario <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-end" data-sort="num" title="Potencial del jugador">Potencial <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for j in lista_jugadores %}
+                    {{ render_fila_jugador(j, loop.index, codigo_pos, clase_chip) }}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+    {% endmacro %}
+
+    <!-- 5A. VISTA POR LÍNEAS -->
+    {{ render_bloque_posicion('Porteros', 'GK', 'header-gk', 'pos-gk', 'fa-hands-catching', porteros) }}
+    {{ render_bloque_posicion('Defensas', 'DF', 'header-df', 'pos-df', 'fa-shield-halved', defensas) }}
+    {{ render_bloque_posicion('Medios Defensivos', 'DM', 'header-dm', 'pos-dm', 'fa-compass', mdef) }}
+    {{ render_bloque_posicion('Centrocampistas', 'MF', 'header-mf', 'pos-mf', 'fa-futbol', medios) }}
+    {{ render_bloque_posicion('Medios Ofensivos', 'AM', 'header-am', 'pos-am', 'fa-wand-magic-sparkles', mofi) }}
+    {{ render_bloque_posicion('Delanteros', 'FW', 'header-fw', 'pos-fw', 'fa-crosshairs', delanteros) }}
+
+    <!-- 5B. VISTA TABLA ÚNICA ORDENABLE -->
+    <section class="eh-squad-section" id="unifiedSquadSection" style="display: none;">
+        <div class="eh-section-header header-all">
+            <div class="eh-section-left">
+                <span class="eh-section-ico"><i class="fa-solid fa-table-list"></i></span>
+                <h3 class="eh-section-title">Plantilla Completa</h3>
+            </div>
+            <div class="eh-section-meta">
+                <span class="eh-sec-chip num-mono" id="unifiedCountBadge">{{ total_jug }} jugadores visibles</span>
+            </div>
+        </div>
+        <div class="eh-table-wrap">
+            <table class="eh-table sortable-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;" class="text-center">#</th>
+                        <th data-sort="text">Jugador <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="text">Pos. <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="text">Nac. <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">Edad <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">ST <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">TK <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">PS <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">SH <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">PJ <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">Min <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">Goles <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">Asist. <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">MVP <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-center" data-sort="num">Fit <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-end" data-sort="num">Salario <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                        <th class="text-end" data-sort="num">Potencial <i class="fa-solid fa-sort eh-sort-icon"></i></th>
+                    </tr>
+                </thead>
+                <tbody id="unifiedSquadBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="eh-empty-state" id="squadEmptyState" style="display: none;">
+        <i class="fa-solid fa-filter-circle-xmark"></i>
+        <p class="fw-bold text-dark mb-1">Ningún jugador coincide con los filtros activos</p>
+        <p class="small mb-3">Prueba a cambiar la demarcación, el filtro rápido o el término de búsqueda.</p>
+        <button type="button" class="eh-btn dark" onclick="resetFiltrosPlantilla()">
+            <i class="fa-solid fa-rotate-left"></i> Restablecer filtros
+        </button>
+    </div>
+
+</main>
+
+<script>
+    /* ==========================================================
+       1. PAGINACIÓN Y ACORDEÓN DE HOJA DE RUTA RESTANTE
+       ========================================================== */
+    const RUNIN_PER_PAGE = 6;
+    let runinCurrentPage = 1;
+
+    function initRuninPagination() {
+        const items = document.querySelectorAll('.runin-item');
+        if (!items || items.length === 0) return;
+
+        const totalItems = items.length;
+        const totalPages = Math.ceil(totalItems / RUNIN_PER_PAGE) || 1;
+        const pillsContainer = document.getElementById('runinPagePills');
+
+        if (pillsContainer) {
+            pillsContainer.innerHTML = '';
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'runin-pill-btn' + (i === 1 ? ' active' : '');
+                btn.setAttribute('data-page', i);
+                btn.textContent = i;
+                btn.onclick = function() { irAPaginaRunin(i); };
+                pillsContainer.appendChild(btn);
+            }
+        }
+        irAPaginaRunin(1);
+    }
+
+    function irAPaginaRunin(page) {
+        const items = document.querySelectorAll('.runin-item');
+        if (!items || items.length === 0) return;
+
+        const totalItems = items.length;
+        const totalPages = Math.ceil(totalItems / RUNIN_PER_PAGE) || 1;
+
+        if (page < 1) page = 1;
+        if (page > totalPages) page = totalPages;
+        runinCurrentPage = page;
+
+        const start = (page - 1) * RUNIN_PER_PAGE;
+        const end = start + RUNIN_PER_PAGE;
+
+        items.forEach((item, idx) => {
+            item.style.display = (idx >= start && idx < end) ? 'flex' : 'none';
+        });
+
+        const prevBtn = document.getElementById('runinPrevBtn');
+        const nextBtn = document.getElementById('runinNextBtn');
+        if (prevBtn) prevBtn.disabled = (runinCurrentPage === 1);
+        if (nextBtn) nextBtn.disabled = (runinCurrentPage === totalPages);
+
+        const counter = document.getElementById('runinPageCounter');
+        if (counter) {
+            const showingStart = Math.min(start + 1, totalItems);
+            const showingEnd = Math.min(end, totalItems);
+            counter.textContent = `Mostrando ${showingStart}-${showingEnd} de ${totalItems} partidos • Página ${runinCurrentPage} de ${totalPages}`;
+        }
+
+        document.querySelectorAll('.runin-pill-btn').forEach(btn => {
+            const pNum = parseInt(btn.getAttribute('data-page'), 10);
+            btn.classList.toggle('active', pNum === runinCurrentPage);
+        });
+    }
+
+    function cambiarPaginaRunin(delta) {
+        irAPaginaRunin(runinCurrentPage + delta);
+    }
+
+    function toggleRoadmap() {
+        const content = document.getElementById('tmRoadmapContent');
+        const icon = document.getElementById('iconToggleRoadmap');
+        const btn = document.getElementById('btnToggleRoadmap');
+        if (!content) return;
+
+        const estaOculto = (content.style.display === 'none' || getComputedStyle(content).display === 'none');
+        if (estaOculto) {
+            content.style.display = 'block';
+            if (icon) {
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            }
+            if (btn) btn.setAttribute('aria-expanded', 'true');
+        } else {
+            content.style.display = 'none';
+            if (icon) {
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    /* ==========================================================
+       2. FILTROS COMBINADOS, CONMUTADOR DE VISTA Y ORDENACIÓN
+       ========================================================== */
+    const squadState = {
+        pos: 'ALL',
+        quick: 'none',
+        view: 'grouped'
+    };
+
+    function filaCumpleFiltros(row, query) {
+        const rPos = row.getAttribute('data-pos') || '';
+        if (squadState.pos !== 'ALL' && rPos !== squadState.pos) return false;
+
+        if (squadState.quick === 'fit' && row.getAttribute('data-disponible') !== '1') return false;
+        if (squadState.quick === 'ga' && parseInt(row.getAttribute('data-ga') || '0', 10) <= 0) return false;
+        if (squadState.quick === 'u23' && parseInt(row.getAttribute('data-edad') || '99', 10) > 23) return false;
+
+        if (query) {
+            const haystack = row.getAttribute('data-search') || '';
+            if (!haystack.includes(query)) return false;
+        }
+        return true;
+    }
+
+    function aplicarFiltrosPlantilla() {
+        const input = document.getElementById('playerSearchInput');
+        const clearBtn = document.getElementById('clearSearchBtn');
+        const query = (input ? input.value : '').toLowerCase().trim();
+        if (clearBtn) clearBtn.classList.toggle('visible', query.length > 0);
+
+        const unifiedSec = document.getElementById('unifiedSquadSection');
+        const groupedSecs = document.querySelectorAll('.eh-squad-section[data-pos-group]');
+        let totalVisibles = 0;
+
+        if (squadState.view === 'unified') {
+            groupedSecs.forEach(sec => { sec.style.display = 'none'; });
+            let uCount = 0;
+            if (unifiedSec) {
+                unifiedSec.querySelectorAll('.eh-unified-row').forEach(row => {
+                    const ok = filaCumpleFiltros(row, query);
+                    row.style.display = ok ? '' : 'none';
+                    if (ok) uCount++;
+                });
+                unifiedSec.style.display = uCount > 0 ? '' : 'none';
+                const badge = document.getElementById('unifiedCountBadge');
+                if (badge) badge.textContent = `${uCount} ${uCount === 1 ? 'jugador visible' : 'jugadores visibles'}`;
+            }
+            totalVisibles = uCount;
+        } else {
+            if (unifiedSec) unifiedSec.style.display = 'none';
+            groupedSecs.forEach(sec => {
+                const posGroup = sec.getAttribute('data-pos-group');
+                if (squadState.pos !== 'ALL' && posGroup !== squadState.pos) {
+                    sec.style.display = 'none';
+                    return;
+                }
+                let secVis = 0;
+                sec.querySelectorAll('.eh-player-row').forEach(row => {
+                    const ok = filaCumpleFiltros(row, query);
+                    row.style.display = ok ? '' : 'none';
+                    if (ok) secVis++;
+                });
+                sec.style.display = secVis > 0 ? '' : 'none';
+                totalVisibles += secVis;
+            });
+        }
+
+        const emptyState = document.getElementById('squadEmptyState');
+        if (emptyState) emptyState.style.display = totalVisibles === 0 ? 'block' : 'none';
+    }
+
+    function filtrarLinea(posCode) {
+        squadState.pos = posCode;
+        document.querySelectorAll('[data-pos-pill]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-pos-pill') === posCode);
+        });
+        aplicarFiltrosPlantilla();
+    }
+
+    function toggleQuickChip(chipKey, btn) {
+        squadState.quick = (squadState.quick === chipKey) ? 'none' : chipKey;
+        document.querySelectorAll('.eh-chip-btn[data-quick]').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-quick') === squadState.quick);
+        });
+        aplicarFiltrosPlantilla();
+    }
+
+    function poblarTablaUnificada() {
+        const tbody = document.getElementById('unifiedSquadBody');
+        if (!tbody || tbody.dataset.built === '1') return;
+
+        const clonedRows = [];
+        document.querySelectorAll('.eh-squad-section[data-pos-group] .eh-player-row').forEach(srcRow => {
+            const clone = srcRow.cloneNode(true);
+            clone.classList.add('eh-unified-row');
+            const pos = clone.getAttribute('data-pos') || '';
+            if (pos === 'GK') {
+                // Reemplazar Par. (11) y Enc. (12) por celdas neutrales '-' para alinear con Goles/Asist.
+                [11, 12].forEach(idx => {
+                    if (clone.children[idx]) {
+                        clone.children[idx].className = 'text-center num-mono';
+                        clone.children[idx].setAttribute('data-val', '0');
+                        clone.children[idx].innerHTML = '<span class="text-muted">-</span>';
+                    }
+                });
+            } else if (clone.children[13]) {
+                // Eliminar Ktk/Kps (13) para alinear con las 17 columnas unificadas
+                clone.children[13].remove();
+            }
+            clonedRows.push(clone);
+        });
+
+        clonedRows.sort((a, b) => {
+            const pA = parseFloat(a.lastElementChild?.getAttribute('data-val') || '0') || 0;
+            const pB = parseFloat(b.lastElementChild?.getAttribute('data-val') || '0') || 0;
+            return pB - pA;
+        });
+
+        clonedRows.forEach((row, idx) => {
+            if (row.firstElementChild) row.firstElementChild.textContent = idx + 1;
+            tbody.appendChild(row);
+        });
+        tbody.dataset.built = '1';
+    }
+
+    function cambiarVistaPlantilla(mode, btn) {
+        squadState.view = mode;
+        if (mode === 'unified') poblarTablaUnificada();
+        document.querySelectorAll('.eh-view-btn[data-view]').forEach(b => {
+            b.classList.toggle('active', b === btn);
+        });
+        aplicarFiltrosPlantilla();
+    }
+
+    function limpiarBusqueda() {
+        const input = document.getElementById('playerSearchInput');
+        if (input) {
+            input.value = '';
+            input.focus();
+        }
+        aplicarFiltrosPlantilla();
+    }
+
+    function resetFiltrosPlantilla() {
+        squadState.pos = 'ALL';
+        squadState.quick = 'none';
+        const input = document.getElementById('playerSearchInput');
+        if (input) input.value = '';
+        document.querySelectorAll('[data-pos-pill]').forEach(b => b.classList.toggle('active', b.getAttribute('data-pos-pill') === 'ALL'));
+        document.querySelectorAll('.eh-chip-btn[data-quick]').forEach(b => b.classList.remove('active'));
+        aplicarFiltrosPlantilla();
+    }
+
+    function initTableSorting() {
+        document.querySelectorAll('.sortable-table thead th[data-sort]').forEach(th => {
+            th.addEventListener('click', () => {
+                const table = th.closest('table');
+                const tbody = table.querySelector('tbody');
+                const colIdx = th.cellIndex;
+                const sortType = th.getAttribute('data-sort') || 'text';
+                const currentDir = th.classList.contains('sort-desc') ? 'desc' : (th.classList.contains('sort-asc') ? 'asc' : null);
+                const nextDir = currentDir ? (currentDir === 'desc' ? 'asc' : 'desc') : (sortType === 'num' ? 'desc' : 'asc');
+
+                table.querySelectorAll('thead th').forEach(h => {
+                    h.classList.remove('sort-asc', 'sort-desc');
+                    const ico = h.querySelector('.eh-sort-icon');
+                    if (ico) ico.className = 'fa-solid fa-sort eh-sort-icon';
+                });
+
+                th.classList.add(nextDir === 'asc' ? 'sort-asc' : 'sort-desc');
+                const activeIco = th.querySelector('.eh-sort-icon');
+                if (activeIco) activeIco.className = `fa-solid fa-sort-${nextDir === 'asc' ? 'up' : 'down'} eh-sort-icon`;
+
+                const rows = Array.from(tbody.querySelectorAll('tr'));
+                rows.sort((a, b) => {
+                    const tdA = a.children[colIdx];
+                    const tdB = b.children[colIdx];
+                    const valA = (tdA ? (tdA.getAttribute('data-val') ?? tdA.textContent) : '').trim();
+                    const valB = (tdB ? (tdB.getAttribute('data-val') ?? tdB.textContent) : '').trim();
+                    if (sortType === 'num') {
+                        const nA = parseFloat(valA) || 0;
+                        const nB = parseFloat(valB) || 0;
+                        return nextDir === 'asc' ? nA - nB : nB - nA;
+                    }
+                    return nextDir === 'asc'
+                        ? valA.localeCompare(valB, 'es', { sensitivity: 'base' })
+                        : valB.localeCompare(valA, 'es', { sensitivity: 'base' });
+                });
+
+                rows.forEach((row, idx) => {
+                    if (row.firstElementChild) row.firstElementChild.textContent = idx + 1;
+                    tbody.appendChild(row);
+                });
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        initRuninPagination();
+        initTableSorting();
+    });
+</script>
+
+  {% include '_footer.html' %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

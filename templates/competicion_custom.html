@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ comp.nombre }} — Sitio Oficial de la Competición | {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/competicion_custom.css') }}">
+    <script defer src="{{ url_for('static', filename='competicion_custom.js') }}"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+    {% include '_header_nav.html' %}
+
+    <main class="cc-workspace" style="--cc-color: {{ comp.paleta.color }}; --cc-dark: {{ comp.paleta.dark }}; --cc-bg: {{ comp.paleta.bg }};">
+
+        <!-- HERO TEMÁTICO DE LA COMPETICIÓN -->
+        <section class="cc-hero">
+            <div class="cc-hero-top">
+                <div class="cc-hero-identity">
+                    <div class="cc-hero-trophy">
+                        <img src="{{ comp.trofeo }}" alt="{{ comp.nombre }}">
+                    </div>
+                    <div>
+                        <div class="cc-eyebrow">
+                            <i class="fa-solid fa-trophy"></i>
+                            {{ temporada_actual.nombre }} • {{ comp.categoria_label or comp.resumen.tag_corta }}
+                        </div>
+                        <h1 class="cc-hero-title">{{ comp.nombre }}</h1>
+                        <p class="cc-hero-desc">{{ comp.descripcion }}</p>
+                    </div>
+                </div>
+
+                <div class="cc-hero-actions">
+                    <a href="/competiciones" class="cc-hero-btn">
+                        <i class="fa-solid fa-arrow-left"></i> Competiciones
+                    </a>
+                    {% if session.get('is_admin') %}
+                    <a href="/admin/competiciones" class="cc-hero-btn">
+                        <i class="fa-solid fa-sliders"></i> Gestionar en Admin
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="cc-kpi-strip">
+                <div class="cc-kpi">
+                    <div class="cc-kpi-val">{{ comp.formato.num_equipos }} Clubes</div>
+                    <div class="cc-kpi-lbl">Participantes Oficiales</div>
+                </div>
+                <div class="cc-kpi">
+                    <div class="cc-kpi-val">{{ comp.resumen.tag_corta }}</div>
+                    <div class="cc-kpi-lbl">{{ comp.resumen.meta_strip }}</div>
+                </div>
+                <div class="cc-kpi">
+                    <div class="cc-kpi-val">{{ vista.partidos_jugados }}</div>
+                    <div class="cc-kpi-lbl">Partidos Disputados</div>
+                </div>
+                <div class="cc-kpi">
+                    <div class="cc-kpi-val">
+                        {% if comp.tipo == 'copa' and vista.campeon_ko %}
+                            {{ vista.campeon_ko.nombre }}
+                        {% else %}
+                            {{ vista.media_goles }} goles/p
+                        {% endif %}
+                    </div>
+                    <div class="cc-kpi-lbl">
+                        {% if comp.tipo == 'copa' and vista.campeon_ko %}Campeón Oficial{% else %}Promedio Goleador ({{ vista.goles_totales }} goles){% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BARRA DE PESTAÑAS -->
+        <div class="cc-tabs" role="tablist">
+            {% if comp.tipo == 'liga' %}
+                <button type="button" class="cc-tab is-active" data-cc-tab="clasificacion" role="tab" aria-selected="true">
+                    <i class="fa-solid fa-table-list"></i> Clasificación y Zonas
+                </button>
+                <button type="button" class="cc-tab" data-cc-tab="calendario" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-calendar-days"></i> Calendario y Jornadas ({{ vista.jornadas|length }})
+                </button>
+            {% else %}
+                {% if comp.formato.subtipo_copa == 'grupos_eliminatoria' %}
+                <button type="button" class="cc-tab is-active" data-cc-tab="grupos" role="tab" aria-selected="true">
+                    <i class="fa-solid fa-layer-group"></i> Fase de Grupos
+                </button>
+                <button type="button" class="cc-tab" data-cc-tab="cuadro" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-diagram-project"></i> Cuadro Eliminatorio
+                </button>
+                {% else %}
+                <button type="button" class="cc-tab is-active" data-cc-tab="cuadro" role="tab" aria-selected="true">
+                    <i class="fa-solid fa-diagram-project"></i> Cuadro Eliminatorio
+                </button>
+                {% endif %}
+                {% if vista.jornadas %}
+                <button type="button" class="cc-tab" data-cc-tab="calendario" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-calendar-days"></i> Jornadas de Grupos ({{ vista.jornadas|length }})
+                </button>
+                {% endif %}
+            {% endif %}
+            <button type="button" class="cc-tab" data-cc-tab="formato" role="tab" aria-selected="false">
+                <i class="fa-solid fa-circle-info"></i> Formato y Reglas Oficiales
+            </button>
+        </div>
+
+        <!-- ===============================================================
+             MODO LIGA: CLASIFICACIÓN + PLAYOFFS PROYECTADOS
+             =============================================================== -->
+        {% if comp.tipo == 'liga' %}
+        <section data-cc-panel="clasificacion">
+            <div class="cc-card">
+                <div class="cc-card-head">
+                    <h2 class="cc-card-title">
+                        <i class="fa-solid fa-ranking-star" style="color: var(--cc-color);"></i>
+                        Tabla Oficial — {{ comp.nombre }}
+                    </h2>
+                    <span style="font-size: 0.8rem; font-weight: 700; color: var(--cc-muted);">
+                        {{ comp.resumen.formato_humano }}
+                    </span>
+                </div>
+
+                <div class="cc-table-wrap">
+                    <table class="cc-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th class="is-left">Club</th>
+                                <th>PJ</th>
+                                <th>PG</th>
+                                <th>PE</th>
+                                <th>PP</th>
+                                <th>GF</th>
+                                <th>GC</th>
+                                <th>DG</th>
+                                <th>Pts</th>
+                                <th>Racha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in vista.tabla %}
+                            <tr class="{{ row.zona_clase }}" title="{{ row.zona_label }}">
+                                <td style="font-weight: 900;">{{ row.pos }}</td>
+                                <td class="is-left">
+                                    <a href="/equipo/{{ row.id }}" class="cc-team-cell">
+                                        <img src="{{ row.escudo }}" alt="{{ row.nombre }}">
+                                        <span>{{ row.nombre }}</span>
+                                    </a>
+                                </td>
+                                <td>{{ row.pj }}</td>
+                                <td>{{ row.pg }}</td>
+                                <td>{{ row.pe }}</td>
+                                <td>{{ row.pp }}</td>
+                                <td>{{ row.gf }}</td>
+                                <td>{{ row.gc }}</td>
+                                <td style="font-weight: 700;">{{ '+' if row.dg > 0 else '' }}{{ row.dg }}</td>
+                                <td><span class="cc-pts-badge">{{ row.pts }}</span></td>
+                                <td>
+                                    <div class="cc-form-dots">
+                                        {% for r in row.racha %}
+                                            <span class="cc-dot is-{{ r }}">{{ 'V' if r == 'W' else ('E' if r == 'D' else 'D') }}</span>
+                                        {% else %}
+                                            <span style="color: #94a3b8; font-size: 0.75rem;">—</span>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if vista.leyenda_zonas %}
+                <div class="cc-legend">
+                    {% for lz in vista.leyenda_zonas %}
+                    <span class="cc-legend-item">
+                        <span class="cc-legend-swatch {{ lz.clase }}"></span>
+                        {{ lz.label }}
+                    </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if vista.proyecciones.ascenso_libran or vista.proyecciones.ascenso_primera_fase or vista.proyecciones.playout %}
+            <div class="cc-card">
+                <div class="cc-card-head">
+                    <h2 class="cc-card-title">
+                        <i class="fa-solid fa-diagram-project" style="color: var(--cc-color);"></i>
+                        Proyección Actual de Playoffs y Promoción
+                    </h2>
+                </div>
+                <div class="cc-proj-grid">
+                    {% if vista.proyecciones.ascenso_libran %}
+                    <div class="cc-proj-box">
+                        <div class="cc-proj-title">Libran 1ª Fase Playoff Ascenso</div>
+                        {% for t in vista.proyecciones.ascenso_libran %}
+                        <div style="display:flex; align-items:center; gap:8px; padding:6px 0; font-weight:800; font-size:0.86rem;">
+                            <span style="color:#2563eb;">{{ t.pos }}º</span>
+                            <img src="{{ t.escudo }}" alt="" style="width:22px; height:22px; object-fit:contain;">
+                            <span>{{ t.nombre }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if vista.proyecciones.ascenso_primera_fase %}
+                    <div class="cc-proj-box">
+                        <div class="cc-proj-title">Cruces 1ª Fase Playoff Ascenso</div>
+                        {% for cr in vista.proyecciones.ascenso_primera_fase %}
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid #e2e8f0; font-weight:800; font-size:0.83rem;">
+                            <span>{{ cr.local.pos }}º {{ cr.local.nombre }}</span>
+                            <span style="color:#64748b;">vs</span>
+                            <span>{{ cr.visitante.pos }}º {{ cr.visitante.nombre }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if vista.proyecciones.playout %}
+                    <div class="cc-proj-box">
+                        <div class="cc-proj-title">Playoff de Permanencia (Playout)</div>
+                        {% for cr in vista.proyecciones.playout %}
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid #e2e8f0; font-weight:800; font-size:0.83rem;">
+                            <span>{{ cr.local.pos }}º {{ cr.local.nombre }}</span>
+                            <span style="color:#ea580c;">vs</span>
+                            <span>{{ cr.visitante.pos }}º {{ cr.visitante.nombre }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <!-- ===============================================================
+             MODO COPA: FASE DE GRUPOS (si aplica)
+             =============================================================== -->
+        {% if comp.tipo == 'copa' and comp.formato.subtipo_copa == 'grupos_eliminatoria' %}
+        <section data-cc-panel="grupos">
+            {% if vista.grupos_tablas %}
+            <div class="cc-groups-grid">
+                {% for g in vista.grupos_tablas %}
+                <div class="cc-card">
+                    <div class="cc-card-head">
+                        <h2 class="cc-card-title">
+                            <i class="fa-solid fa-layer-group" style="color: var(--cc-color);"></i>
+                            {{ g.nombre }}
+                        </h2>
+                        <span style="font-size:0.75rem; font-weight:800; color:#059669;">Clasifican Top {{ g.clasifican }}</span>
+                    </div>
+                    <div class="cc-table-wrap">
+                        <table class="cc-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th class="is-left">Club</th>
+                                    <th>PJ</th>
+                                    <th>PG</th>
+                                    <th>PE</th>
+                                    <th>PP</th>
+                                    <th>DG</th>
+                                    <th>Pts</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in g.tabla %}
+                                <tr class="{{ 'is-qualifies' if row.clasifica else '' }}">
+                                    <td style="font-weight:900;">{{ row.pos }}</td>
+                                    <td class="is-left">
+                                        <a href="/equipo/{{ row.id }}" class="cc-team-cell">
+                                            <img src="{{ row.escudo }}" alt="">
+                                            <span>{{ row.nombre }}</span>
+                                        </a>
+                                    </td>
+                                    <td>{{ row.pj }}</td>
+                                    <td>{{ row.pg }}</td>
+                                    <td>{{ row.pe }}</td>
+                                    <td>{{ row.pp }}</td>
+                                    <td>{{ '+' if row.dg > 0 else '' }}{{ row.dg }}</td>
+                                    <td><span class="cc-pts-badge">{{ row.pts }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="cc-card">
+                <div class="cc-empty-state">
+                    <i class="fa-solid fa-dice" style="font-size:2.2rem; color:var(--cc-color); margin-bottom:10px;"></i>
+                    <h3 style="margin-bottom:6px; color:var(--cc-ink);">Fase de Grupos pendiente de sorteo</h3>
+                    <p>El sorteo de grupos todavía no se ha ejecutado. El administrador puede realizarlo de forma automática o manual desde Gestión de Competiciones.</p>
+                </div>
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <!-- ===============================================================
+             MODO COPA: CUADRO ELIMINATORIO (BRACKET VISUAL)
+             =============================================================== -->
+        {% if comp.tipo == 'copa' %}
+        <section data-cc-panel="cuadro" {% if comp.formato.subtipo_copa == 'grupos_eliminatoria' %}hidden{% endif %}>
+            <div class="cc-card">
+                <div class="cc-card-head">
+                    <h2 class="cc-card-title">
+                        <i class="fa-solid fa-diagram-project" style="color: var(--cc-color);"></i>
+                        Cuadro Eliminatorio — {{ comp.nombre }}
+                    </h2>
+                    <span style="font-size:0.8rem; font-weight:700; color:var(--cc-muted);">
+                        {{ 'Cruces Prefijados' if comp.formato.eliminatorias.determinacion_cruces == 'prefijado' else 'Sorteo Puro' }} •
+                        {{ 'Ida y Vuelta' if comp.formato.eliminatorias.formato_partido == 'ida_vuelta' else 'Partido Único' }}
+                    </span>
+                </div>
+
+                <div class="cc-bracket-scroll">
+                    <div class="cc-bracket">
+                        {% for ronda in vista.rondas_ko_lista %}
+                        <div class="cc-bracket-col">
+                            <div class="cc-bracket-head">{{ ronda.nombre }}</div>
+                            {% if ronda.eliminatorias %}
+                                {% for tie in ronda.eliminatorias %}
+                                <div class="cc-tie-card">
+                                    <div class="cc-tie-row {{ 'is-winner' if tie.ganador_id == tie.equipo_a.id else '' }}">
+                                        <span class="cc-tie-team">
+                                            <img src="{{ tie.equipo_a.escudo }}" alt="">
+                                            <span>{{ tie.equipo_a.nombre }}</span>
+                                        </span>
+                                        <span class="cc-tie-score">{{ tie.goles_a if tie.goles_a is not none else '–' }}</span>
+                                    </div>
+                                    <div class="cc-tie-row {{ 'is-winner' if tie.ganador_id == tie.equipo_b.id else '' }}">
+                                        <span class="cc-tie-team">
+                                            <img src="{{ tie.equipo_b.escudo }}" alt="">
+                                            <span>{{ tie.equipo_b.nombre }}</span>
+                                        </span>
+                                        <span class="cc-tie-score">{{ tie.goles_b if tie.goles_b is not none else '–' }}</span>
+                                    </div>
+                                    {% if tie.doble_partido or tie.penaltis or tie.reporte_url %}
+                                    <div class="cc-tie-meta">
+                                        <span>
+                                            {% if tie.doble_partido %}Ida {{ tie.ida }} • Vta {{ tie.vuelta }}{% elif tie.penaltis %}{{ tie.penaltis }}{% else %}Eliminatoria{% endif %}
+                                        </span>
+                                        {% if tie.reporte_url %}
+                                        <a href="{{ tie.reporte_url }}" style="color:var(--cc-color); text-decoration:none;">Ver Acta &rarr;</a>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            {% elif loop.first and comp.llaves_prefijadas and comp.formato.eliminatorias.determinacion_cruces == 'prefijado' %}
+                                {% for sl in comp.llaves_prefijadas %}
+                                <div class="cc-tie-card">
+                                    <div class="cc-tie-row"><span>{{ sl.local_slot }}</span><span class="cc-tie-score">–</span></div>
+                                    <div class="cc-tie-row"><span>{{ sl.visitante_slot }}</span><span class="cc-tie-score">–</span></div>
+                                    <div class="cc-tie-meta"><span>{{ sl.llave }} (Prefijada)</span></div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="cc-tie-card" style="padding:18px 12px; text-align:center; color:var(--cc-muted); font-size:0.8rem; font-weight:700;">
+                                    Pendiente de sorteo
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- ===============================================================
+             CALENDARIO Y JORNADAS (LIGA O GRUPOS DE COPA)
+             =============================================================== -->
+        <section data-cc-panel="calendario" hidden>
+            <div class="cc-card">
+                <div class="cc-card-head">
+                    <h2 class="cc-card-title">
+                        <i class="fa-solid fa-calendar-days" style="color: var(--cc-color);"></i>
+                        Calendario Oficial de Jornadas
+                    </h2>
+                </div>
+
+                {% if vista.jornadas %}
+                <div class="cc-round-pills">
+                    {% for j in vista.jornadas %}
+                    <button type="button" class="cc-round-pill {{ 'is-active' if loop.first else '' }}" data-round-target="{{ j.nombre }}">
+                        {{ j.nombre }}
+                    </button>
+                    {% endfor %}
+                </div>
+
+                {% for j in vista.jornadas %}
+                <div class="cc-matches-grid" data-round-panel="{{ j.nombre }}" {% if not loop.first %}hidden{% endif %}>
+                    {% for m in j.partidos %}
+                    <div class="cc-match-card">
+                        <div class="cc-match-team is-right">
+                            <span>{{ m.local_info.nombre }}</span>
+                            <img src="{{ m.local_info.escudo }}" alt="">
+                        </div>
+                        {% if m.goles_local is not none and m.goles_visitante is not none %}
+                            {% if m.reporte_url %}
+                            <a href="{{ m.reporte_url }}" class="cc-score-pill">{{ m.goles_local }} – {{ m.goles_visitante }}</a>
+                            {% else %}
+                            <span class="cc-score-pill">{{ m.goles_local }} – {{ m.goles_visitante }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="cc-score-pill is-pending">VS</span>
+                        {% endif %}
+                        <div class="cc-match-team">
+                            <img src="{{ m.visitante_info.escudo }}" alt="">
+                            <span>{{ m.visitante_info.nombre }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="cc-empty-state">
+                    <i class="fa-solid fa-calendar-xmark" style="font-size:2.2rem; color:var(--cc-color); margin-bottom:10px;"></i>
+                    <h3 style="margin-bottom:6px; color:var(--cc-ink);">Calendario todavía no generado</h3>
+                    <p>El calendario oficial se generará desde el Panel de Administración antes del inicio del torneo.</p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             FORMATO Y REGLAS OFICIALES
+             =============================================================== -->
+        <section data-cc-panel="formato" hidden>
+            <div class="cc-card">
+                <div class="cc-card-head">
+                    <h2 class="cc-card-title">
+                        <i class="fa-solid fa-book-open" style="color: var(--cc-color);"></i>
+                        Reglamento y Formato Oficial
+                    </h2>
+                </div>
+                <div class="cc-format-grid">
+                    <div class="cc-spec-tile">
+                        <div class="cc-spec-k">Tipo de Competición</div>
+                        <div class="cc-spec-v">{{ 'Campeonato de Liga' if comp.tipo == 'liga' else 'Torneo de Copa' }}</div>
+                    </div>
+                    <div class="cc-spec-tile">
+                        <div class="cc-spec-k">Número de Clubes</div>
+                        <div class="cc-spec-v">{{ comp.formato.num_equipos }} equipos oficiales</div>
+                    </div>
+                    <div class="cc-spec-tile">
+                        <div class="cc-spec-k">Resumen del Sistema</div>
+                        <div class="cc-spec-v">{{ comp.resumen.formato_humano }}</div>
+                    </div>
+                    {% if comp.tipo == 'liga' %}
+                        <div class="cc-spec-tile">
+                            <div class="cc-spec-k">Vueltas</div>
+                            <div class="cc-spec-v">{{ 'Ida y Vuelta' if comp.formato.vueltas == 'ida_vuelta' else 'Solo Ida' }} ({{ comp.formato.total_jornadas }} jornadas)</div>
+                        </div>
+                        <div class="cc-spec-tile">
+                            <div class="cc-spec-k">Sistema de Descensos</div>
+                            <div class="cc-spec-v">
+                                {% if comp.formato.tiene_descensos %}
+                                    Directo: {{ comp.formato.descensos.directos_posiciones|join(', ') if comp.formato.descensos.directos_posiciones else 'No' }}
+                                    {% if comp.formato.descensos.tiene_playout %} • Playout: {{ comp.formato.descensos.playout_posiciones|join(', ') }}{% endif %}
+                                {% else %}Sin descensos{% endif %}
+                            </div>
+                        </div>
+                        <div class="cc-spec-tile">
+                            <div class="cc-spec-k">Sistema de Ascensos</div>
+                            <div class="cc-spec-v">
+                                {% if comp.formato.tiene_ascensos %}
+                                    Directo: {{ comp.formato.ascensos.directos_posiciones|join(', ') if comp.formato.ascensos.directos_posiciones else 'No' }}
+                                    {% if comp.formato.ascensos.tiene_playoff %}
+                                        • Playoff (Libran: {{ comp.formato.ascensos.playoff_libran_primera_fase|join(', ') or 'Ninguno' }} | 1ª Fase: {{ comp.formato.ascensos.playoff_juegan_primera_fase|join(', ') }})
+                                    {% endif %}
+                                {% else %}Sin ascensos{% endif %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="cc-spec-tile">
+                            <div class="cc-spec-k">Rondas Eliminatorias</div>
+                            <div class="cc-spec-v">{{ comp.formato.eliminatorias.rondas|join(' → ') }}</div>
+                        </div>
+                        <div class="cc-spec-tile">
+                            <div class="cc-spec-k">Criterio de Cruces</div>
+                            <div class="cc-spec-v">{{ 'Prefijados (Estilo Mundial / Llave fija)' if comp.formato.eliminatorias.determinacion_cruces == 'prefijado' else 'Sorteo Puro' }}</div>
+                        </div>
+                        <div class="cc-spec-tile">
+                            <div class="cc-spec-k">Eliminatorias</div>
+                            <div class="cc-spec-v">{{ 'Ida y Vuelta' if comp.formato.eliminatorias.formato_partido == 'ida_vuelta' else 'Partido Único' }}</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    {% include '_footer.html' %}
+</body>
+</html>

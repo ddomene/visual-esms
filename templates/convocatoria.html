@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convocatorias de Selecciones • {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --crimson: #e11d48;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* HERO DE CONVOCATORIAS */
+        .convocatoria-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            border-radius: var(--radius-lg);
+            padding: 32px 36px;
+            margin: 24px 0 28px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .convocatoria-hero::after {
+            content: '';
+            position: absolute;
+            right: -40px;
+            bottom: -40px;
+            width: 240px;
+            height: 240px;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.25) 0%, rgba(37, 99, 235, 0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(37, 99, 235, 0.2);
+            color: #60a5fa;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(37, 99, 235, 0.35);
+        }
+
+        .hero-title {
+            font-size: 2.1rem;
+            font-weight: 900;
+            line-height: 1.15;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-title span {
+            color: #60a5fa;
+        }
+
+        .hero-subtitle {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            margin: 0;
+            line-height: 1.5;
+            max-width: 720px;
+        }
+
+        /* 1. SELECTOR DE CONTINENTE Y PAIS */
+        .country-selector-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03);
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        @media (max-width: 992px) {
+            .country-selector-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .selector-box-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .selector-select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        .selector-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* TARJETA VISUAL DEL PAÍS SELECCIONADO */
+        .selected-country-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .country-flag-large {
+            width: 58px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            border: 1px solid rgba(0,0,0,0.08);
+            flex-shrink: 0;
+        }
+
+        .country-meta-name {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--text-main);
+            line-height: 1.1;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .country-code-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .country-meta-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        /* ÁREA DE TRABAJO EN 2 COLUMNAS (DISPONIBLES Y CONVOCATORIA) */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.05fr;
+            gap: 24px;
+            margin-bottom: 48px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* COLUMNA 1: JUGADORES DISPONIBLES */
+        .panel-available {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03);
+            display: flex;
+            flex-direction: column;
+            max-height: 840px;
+        }
+
+        .panel-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .available-count-pill {
+            font-size: 0.78rem;
+            font-weight: 800;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        /* FILTROS RÁPIDOS */
+        .available-filters-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .search-player-input {
+            flex: 1;
+            min-width: 180px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 0.88rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-player-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+        }
+
+        .pos-filter-btn {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .pos-filter-btn:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .pos-filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* LISTA SCROLLABLE DE DISPONIBLES */
+        .available-players-list {
+            overflow-y: auto;
+            max-height: 680px;
+            padding-right: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            scrollbar-width: thin;
+        }
+
+        /* TARJETA DE JUGADOR DISPONIBLE */
+        .player-card-available {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: all 0.2s ease;
+            cursor: grab;
+            position: relative;
+        }
+
+        .player-card-available:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+        }
+
+        .player-card-available:active {
+            cursor: grabbing;
+        }
+
+        .player-card-available.in-squad {
+            opacity: 0.35;
+            pointer-events: none;
+            background: #f8fafc;
+            border-style: dashed;
+        }
+
+        .player-card-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .player-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .player-info-wrap {
+            min-width: 0;
+        }
+
+        .player-name-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .player-name-text {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .badge-pos {
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .pos-gk { background: #fef3c7; color: #b45309; }
+        .pos-df { background: #dbeafe; color: #1d4ed8; }
+        .pos-mf { background: #d1fae5; color: #047857; }
+        .pos-fw { background: #fee2e2; color: #be123c; }
+
+        .player-meta-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .club-shield-mini {
+            width: 14px;
+            height: 14px;
+            object-fit: contain;
+        }
+
+        .player-stats-mini {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        .stat-tag {
+            padding: 1px 4px;
+            border-radius: 3px;
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .btn-add-player {
+            background: #eff6ff;
+            color: var(--accent);
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .btn-add-player:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* COLUMNA 2: CONVOCATORIA OFICIAL */
+        .panel-squad {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03);
+            display: flex;
+            flex-direction: column;
+            border-top: 4px solid var(--accent);
+        }
+
+        .squad-rules-bar {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: center;
+        }
+
+        .rule-counter-val {
+            font-size: 1.45rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        .rule-counter-lbl {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.4px;
+        }
+
+        .counter-normal { color: #0f172a; }
+        .counter-max { color: #10b981; }
+        .counter-alert { color: #e11d48; }
+
+        /* ZONA DE DROP */
+        .squad-drop-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 12px;
+            min-height: 480px;
+            max-height: 580px;
+            overflow-y: auto;
+            background: #fafafa;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            scrollbar-width: thin;
+        }
+
+        .squad-drop-zone.drag-over {
+            border-color: var(--accent);
+            background: #eff6ff;
+        }
+
+        .drop-empty-prompt {
+            margin: auto;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 30px 20px;
+        }
+
+        .drop-empty-prompt i {
+            font-size: 2.8rem;
+            color: #cbd5e1;
+            margin-bottom: 12px;
+        }
+
+        /* TARJETA DE JUGADOR DENTRO DE LA CONVOCATORIA */
+        .squad-item-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            animation: fadeInItem 0.2s ease;
+        }
+
+        @keyframes fadeInItem {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .squad-item-card.is-gk {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .squad-item-card.is-df {
+            border-left: 4px solid #2563eb;
+        }
+
+        .squad-item-card.is-mf {
+            border-left: 4px solid #059669;
+        }
+
+        .squad-item-card.is-fw {
+            border-left: 4px solid #e11d48;
+        }
+
+        .squad-num-badge {
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: #94a3b8;
+            width: 20px;
+            text-align: center;
+        }
+
+        .btn-remove-squad {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .btn-remove-squad:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* BARRA INFERIOR DE ACCIONES (DESCARGAR TXT) */
+        .squad-action-bar {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .btn-download-txt {
+            flex: 1;
+            min-width: 220px;
+            background: #059669;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .btn-download-txt:hover:not(:disabled) {
+            background: #047857;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(5, 150, 105, 0.35);
+        }
+
+        .btn-download-txt:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-sec-action {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 18px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-sec-action:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        /* TOAST ALERT */
+        .toast-banner {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #0f172a;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px -3px rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            z-index: 10000;
+        }
+
+        .toast-banner.show {
+            display: flex;
+            animation: slideInToast 0.25s ease-out;
+        }
+
+        @keyframes slideInToast {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CABECERA Y TICKER GLOBAL Visual ESMS -->
+    {% include '_header_nav.html' %}
+
+    <main class="container">
+
+        <!-- HERO DE CONVOCATORIAS -->
+        <section class="convocatoria-hero">
+            <div>
+                <div class="hero-eyebrow">
+                    <i class="fa-solid fa-earth-americas"></i> Fútbol Internacional • Temporada Oficial ({{ temporada_actual.nombre }})
+                </div>
+                <h1 class="hero-title">
+                    Convocatorias de <span>Selecciones Nacionales</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Selecciona continente y país para convocar tu lista oficial de <strong>25 jugadores</strong> (máximo <strong>3 porteros</strong>), arrastra o pulsa convocar y descarga la plantilla en formato oficial <strong>.txt</strong> para ESMS con todas las estadísticas a 0.
+                </p>
+            </div>
+        </section>
+
+        <!-- 1. SELECTOR CONTINENTE Y PAÍS -->
+        <section class="country-selector-panel">
+            <div class="selector-box-group">
+                <label for="selectContinente"><i class="fa-solid fa-globe"></i> 1. Selecciona Continente</label>
+                <select id="selectContinente" class="selector-select" onchange="alCambiarContinente(this.value)">
+                    {% for c in continentes %}
+                    <option value="{{ c.id }}" {% if c.id == info_pais.continente_id or (info_pais.codigo == 'esp' and c.id == 'europa') %}selected{% endif %}>
+                        {{ c.nombre }} ({{ c.total_jugadores }} jug.)
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="selector-box-group">
+                <label for="selectPais"><i class="fa-solid fa-flag"></i> 2. Selecciona País</label>
+                <select id="selectPais" class="selector-select" onchange="alCambiarPais(this.value)">
+                    <!-- Se rellena dinámicamente según el continente -->
+                </select>
+            </div>
+
+            <!-- TARJETA VISUAL DE LA SELECCIÓN ACTIVA -->
+            <div class="selected-country-card" id="cardPaisActivo">
+                <img id="flagHero" src="{{ info_pais.bandera }}" alt="{{ info_pais.nombre }}" class="country-flag-large" onerror="this.src='https://flagcdn.com/es.svg'">
+                <div>
+                    <h3 class="country-meta-name">
+                        <span id="txtPaisNombre">{{ info_pais.nombre }}</span>
+                        <span id="txtPaisCod" class="country-code-badge">{{ info_pais.codigo|upper }}</span>
+                    </h3>
+                    <div class="country-meta-sub">
+                        <span id="txtContinenteNombre">{{ info_pais.continente_nombre }}</span> • <span id="txtTotalJugadores">{{ jugadores_disponibles|length }} futbolistas en {{ site_name }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ÁREA DE TRABAJO: DISPONIBLES VS CONVOCATORIA -->
+        <div class="workspace-grid">
+
+            <!-- PANEL IZQUIERDO: JUGADORES DISPONIBLES (ORDENADOS IGUAL QUE EN EL BUSCADOR) -->
+            <section class="panel-available">
+                <div class="panel-header-top">
+                    <h2 class="panel-title">
+                        <i class="fa-solid fa-users" style="color: var(--accent);"></i>
+                        Jugadores Disponibles
+                        <span id="badgeDisponiblesCount" class="available-count-pill">{{ jugadores_disponibles|length }}</span>
+                    </h2>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">
+                        <i class="fa-solid fa-arrow-down-short-wide"></i> Orden oficial Buscador
+                    </span>
+                </div>
+
+                <div class="available-filters-row">
+                    <input type="text" id="filtroNombre" oninput="filtrarJugadoresDisponibles()" placeholder="Buscar por nombre o club..." class="search-player-input">
+                    <button type="button" class="pos-filter-btn active" onclick="filtrarPorPosicion('TODOS', this)">Todos</button>
+                    <button type="button" class="pos-filter-btn" onclick="filtrarPorPosicion('GK', this)">GK</button>
+                    <button type="button" class="pos-filter-btn" onclick="filtrarPorPosicion('DF', this)">DF</button>
+                    <button type="button" class="pos-filter-btn" onclick="filtrarPorPosicion('MF', this)">MF</button>
+                    <button type="button" class="pos-filter-btn" onclick="filtrarPorPosicion('FW', this)">FW</button>
+                </div>
+
+                <div class="available-players-list" id="listaDisponibles">
+                    <!-- Rellenado por JavaScript con los jugadores ordenados por clave_orden_rol -->
+                </div>
+            </section>
+
+            <!-- PANEL DERECHO: CONVOCATORIA OFICIAL (MAX 25, MAX 3 GK) -->
+            <section class="panel-squad">
+                <div class="panel-header-top">
+                    <h2 class="panel-title">
+                        <i class="fa-solid fa-clipboard-check" style="color: #059669;"></i>
+                        Convocatoria Oficial: <span id="squadCountryTitle" style="color: var(--accent);">{{ info_pais.nombre }}</span>
+                    </h2>
+                    <button type="button" class="btn-sec-action" style="padding: 4px 10px; font-size: 0.78rem;" onclick="autocompletarMejorOnce()" title="Convoca automáticamente a los 25 mejores">
+                        <i class="fa-solid fa-wand-magic-sparkles" style="color: #0284c7;"></i> Auto Top 25
+                    </button>
+                </div>
+
+                <!-- CONTADORES DE REGLAS ESMS -->
+                <div class="squad-rules-bar">
+                    <div>
+                        <div class="rule-counter-val counter-normal" id="dispTotalConvocados">0 / 25</div>
+                        <div class="rule-counter-lbl">Total Convocados</div>
+                    </div>
+                    <div>
+                        <div class="rule-counter-val counter-normal" id="dispPorterosConvocados">0 / 3</div>
+                        <div class="rule-counter-lbl">Porteros (Máx. 3)</div>
+                    </div>
+                    <div>
+                        <div class="rule-counter-val counter-normal" id="dispCampoConvocados">0 / 22</div>
+                        <div class="rule-counter-lbl">Jugadores Campo</div>
+                    </div>
+                </div>
+
+                <!-- ZONA DE DROP PARA ARRASTRAR -->
+                <div class="squad-drop-zone" id="dropZoneConvocatoria"
+                     ondragover="handleDragOver(event)"
+                     ondragleave="handleDragLeave(event)"
+                     ondrop="handleDrop(event)">
+                    
+                    <div id="dropEmptyMsg" class="drop-empty-prompt">
+                        <i class="fa-solid fa-hand-holding-hand"></i>
+                        <h4 style="font-size: 1rem; font-weight: 800; color: #334155; margin: 0 0 6px 0;">Convocatoria vacía</h4>
+                        <p style="font-size: 0.85rem; margin: 0;">Arrastra futbolistas desde el listado izquierdo o pulsa el botón <strong>"+ Convocar"</strong>.</p>
+                    </div>
+
+                    <div id="squadItemsContainer" style="display: flex; flex-direction: column; gap: 6px;">
+                        <!-- Jugadores convocados -->
+                    </div>
+                </div>
+
+                <!-- BOTONES DE DESCARGA Y ACCIÓN -->
+                <div class="squad-action-bar">
+                    <button type="button" id="btnDescargarTxt" class="btn-download-txt" onclick="descargarPlantillaTxt()" disabled>
+                        <i class="fa-solid fa-file-arrow-down"></i> Descargar <span id="lblDownloadFilename">{{ info_pais.codigo }}.txt</span> (ESMS)
+                    </button>
+                    
+                    <button type="button" class="btn-sec-action" onclick="copiarTxtPortapapeles()" title="Copiar texto de plantilla">
+                        <i class="fa-solid fa-copy"></i> Copiar
+                    </button>
+
+                    <button type="button" class="btn-sec-action" onclick="vaciarConvocatoria()" style="color: #dc2626;" title="Reiniciar convocatoria">
+                        <i class="fa-solid fa-trash-can"></i> Vaciar
+                    </button>
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- TOAST NOTIFICACIÓN -->
+    <div id="toastBanner" class="toast-banner">
+        <i id="toastIcon" class="fa-solid fa-circle-check" style="color: #34d399; font-size: 1.2rem;"></i>
+        <span id="toastText">Operación realizada con éxito</span>
+    </div>
+
+    <!-- PIE DE PÁGINA GLOBAL -->
+    {% include '_footer.html' %}
+
+    <script>
+        // Estructura de continentes y países inyectada desde Flask
+        const CONTINENTES_DATA = {{ continentes | tojson }};
+        let paisActualCod = "{{ info_pais.codigo }}";
+        let jugadoresDisponibles = {{ jugadores_disponibles | tojson }};
+        let convocatoria = []; // Array de jugadores convocados (máx 25, máx 3 GK)
+        let filtroPosActual = 'TODOS';
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            inicializarSelectores();
+            renderizarJugadoresDisponibles();
+            actualizarEstadoConvocatoria();
+        });
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toastBanner');
+            const icon = document.getElementById('toastIcon');
+            const text = document.getElementById('toastText');
+
+            text.textContent = msg;
+            if (isError) {
+                icon.className = 'fa-solid fa-triangle-exclamation';
+                icon.style.color = '#fb7185';
+            } else {
+                icon.className = 'fa-solid fa-circle-check';
+                icon.style.color = '#34d399';
+            }
+
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // 1. SELECTORES DINÁMICOS
+        function inicializarSelectores() {
+            const selCont = document.getElementById('selectContinente');
+            const contId = selCont.value;
+            poblarSelectPaises(contId, paisActualCod);
+        }
+
+        function alCambiarContinente(contId) {
+            poblarSelectPaises(contId, null);
+        }
+
+        function poblarSelectPaises(contId, paisPorDefecto) {
+            const selPais = document.getElementById('selectPais');
+            selPais.innerHTML = '';
+
+            const contObj = CONTINENTES_DATA.find(c => c.id === contId);
+            if (!contObj || !contObj.paises) return;
+
+            contObj.paises.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.codigo;
+                opt.textContent = `${p.nombre} (${p.num_jugadores} jug.)`;
+                if (paisPorDefecto && p.codigo === paisPorDefecto) {
+                    opt.selected = true;
+                }
+                selPais.appendChild(opt);
+            });
+
+            const nuevoPaisCod = selPais.value;
+            if (nuevoPaisCod && nuevoPaisCod !== paisActualCod) {
+                cargarDatosPais(nuevoPaisCod);
+            }
+        }
+
+        function alCambiarPais(paisCod) {
+            if (paisCod === paisActualCod) return;
+            cargarDatosPais(paisCod);
+        }
+
+        async function cargarDatosPais(paisCod) {
+            try {
+                const res = await fetch(`/api/selecciones/jugadores?pais=${paisCod}`);
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    paisActualCod = paisCod;
+                    jugadoresDisponibles = data.jugadores || [];
+                    
+                    // Actualizar encabezado del país
+                    const p = data.pais;
+                    document.getElementById('flagHero').src = p.bandera || `https://flagcdn.com/${p.iso2}.svg`;
+                    document.getElementById('txtPaisNombre').textContent = p.nombre;
+                    document.getElementById('txtPaisCod').textContent = p.codigo.toUpperCase();
+                    document.getElementById('txtContinenteNombre').textContent = p.continente_nombre;
+                    document.getElementById('txtTotalJugadores').textContent = `${data.total} futbolistas en {{ site_name }}`;
+                    document.getElementById('squadCountryTitle').textContent = p.nombre;
+                    document.getElementById('lblDownloadFilename').textContent = `${p.codigo}.txt`;
+
+                    // Vaciar la convocatoria si cambia de país
+                    convocatoria = [];
+                    renderizarJugadoresDisponibles();
+                    actualizarEstadoConvocatoria();
+                    showToast(`Selección cambiada a ${p.nombre}`);
+                }
+            } catch (err) {
+                showToast('Error al cargar jugadores: ' + err.message, true);
+            }
+        }
+
+        // 2. RENDERIZADO DE JUGADORES DISPONIBLES
+        function renderizarJugadoresDisponibles() {
+            const container = document.getElementById('listaDisponibles');
+            container.innerHTML = '';
+
+            const query = (document.getElementById('filtroNombre').value || '').toLowerCase().trim();
+            const convocadosIds = new Set(convocatoria.map(j => j.name));
+
+            let visibles = 0;
+            jugadoresDisponibles.forEach(j => {
+                const pos = (j.pos || 'MF').toUpperCase();
+                const posGroup = obtenerGrupoPosicion(pos);
+
+                // Filtro de posición
+                if (filtroPosActual !== 'TODOS' && posGroup !== filtroPosActual) {
+                    return;
+                }
+
+                // Filtro de texto (nombre o club)
+                const nameMatch = (j.name_clean || j.name || '').toLowerCase().includes(query);
+                const clubMatch = (j.equipo || '').toLowerCase().includes(query);
+                if (query && !nameMatch && !clubMatch) {
+                    return;
+                }
+
+                visibles++;
+                const isInSquad = convocadosIds.has(j.name);
+
+                const card = document.createElement('div');
+                card.className = `player-card-available ${isInSquad ? 'in-squad' : ''}`;
+                card.draggable = !isInSquad;
+                card.id = `avail-${j.name}`;
+
+                // Drag events
+                card.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', j.name);
+                    e.dataTransfer.effectAllowed = 'copy';
+                });
+
+                card.innerHTML = `
+                    <div class="player-card-left">
+                        <img src="${j.foto || '/static/jugadores/default.png'}" alt="${j.name}" class="player-avatar" onerror="this.src='/static/jugadores/default.png'">
+                        <div class="player-info-wrap">
+                            <div class="player-name-row">
+                                <span class="badge-pos pos-${posGroup.toLowerCase()}">${pos}</span>
+                                <span class="player-name-text" title="${j.name}">${j.name}</span>
+                            </div>
+                            <div class="player-meta-sub">
+                                <span><img src="${j.escudo || '/static/escudos/default.png'}" class="club-shield-mini" onerror="this.src='/static/escudos/default.png'"> ${j.equipo || 'Club {{ site_name }}'}</span>
+                                <span>• ${j.age || j.edad} años</span>
+                                <span>• Pot: <strong>${j.potencial || 0}</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="player-stats-mini">
+                            <span class="stat-tag" title="Shot Stopping">St <strong>${j.st}</strong></span>
+                            <span class="stat-tag" title="Tackling">Tk <strong>${j.tk}</strong></span>
+                            <span class="stat-tag" title="Passing">Ps <strong>${j.ps}</strong></span>
+                            <span class="stat-tag" title="Shooting">Sh <strong>${j.sh}</strong></span>
+                        </div>
+
+                        ${isInSquad ? 
+                            '<span style="font-size:0.75rem; font-weight:800; color:#059669;"><i class="fa-solid fa-check"></i> Convocado</span>' :
+                            `<button type="button" class="btn-add-player" onclick="convocarJugador('${j.name}')">
+                                <i class="fa-solid fa-plus"></i> Convocar
+                            </button>`
+                        }
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            document.getElementById('badgeDisponiblesCount').textContent = `${visibles} / ${jugadoresDisponibles.length}`;
+        }
+
+        function obtenerGrupoPosicion(pos) {
+            const p = (pos || '').toUpperCase();
+            if (p === 'GK') return 'GK';
+            if (['DF', 'DFC', 'DFD', 'DFI'].includes(p)) return 'DF';
+            if (['MF', 'MFC', 'DM', 'AM'].includes(p)) return 'MF';
+            if (['FW', 'ST', 'CF'].includes(p)) return 'FW';
+            return 'MF';
+        }
+
+        function filtrarPorPosicion(pos, btn) {
+            filtroPosActual = pos;
+            document.querySelectorAll('.pos-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderizarJugadoresDisponibles();
+        }
+
+        function filtrarJugadoresDisponibles() {
+            renderizarJugadoresDisponibles();
+        }
+
+        // 3. LÓGICA DE CONVOCATORIA (MÁX 25, MÁX 3 PORTEROS)
+        function convocarJugador(playerName) {
+            if (convocatoria.length >= 25) {
+                showToast('Límite alcanzado: La convocatoria no puede superar los 25 jugadores.', true);
+                return;
+            }
+
+            const jugador = jugadoresDisponibles.find(j => j.name === playerName);
+            if (!jugador) return;
+
+            if (convocatoria.some(j => j.name === playerName)) {
+                showToast('Este jugador ya está convocado.', true);
+                return;
+            }
+
+            const esGK = (jugador.pos || '').toUpperCase() === 'GK';
+            const numGK = convocatoria.filter(j => (j.pos || '').toUpperCase() === 'GK').length;
+
+            if (esGK && numGK >= 3) {
+                showToast('Límite alcanzado: El reglamento permite un máximo de 3 porteros.', true);
+                return;
+            }
+
+            convocatoria.push(jugador);
+            actualizarEstadoConvocatoria();
+            renderizarJugadoresDisponibles();
+            showToast(`${jugador.name} añadido a la convocatoria`);
+        }
+
+        function quitarDeConvocatoria(playerName) {
+            convocatoria = convocatoria.filter(j => j.name !== playerName);
+            actualizarEstadoConvocatoria();
+            renderizarJugadoresDisponibles();
+            showToast('Jugador retirado de la convocatoria');
+        }
+
+        function vaciarConvocatoria() {
+            if (convocatoria.length === 0) return;
+            if (!confirm('¿Deseas vaciar la lista de convocados?')) return;
+            convocatoria = [];
+            actualizarEstadoConvocatoria();
+            renderizarJugadoresDisponibles();
+            showToast('Convocatoria vaciada');
+        }
+
+        // Asistente Auto Top 25: selecciona los mejores 3 GK y los mejores 22 de campo
+        function autocompletarMejorOnce() {
+            const porteros = jugadoresDisponibles.filter(j => (j.pos || '').toUpperCase() === 'GK').slice(0, 3);
+            const campo = jugadoresDisponibles.filter(j => (j.pos || '').toUpperCase() !== 'GK').slice(0, 22);
+
+            convocatoria = [...porteros, ...campo];
+            actualizarEstadoConvocatoria();
+            renderizarJugadoresDisponibles();
+            showToast(`Top 25 convocado automáticamente (${porteros.length} porteros y ${campo.length} de campo)`);
+        }
+
+        // 4. ACTUALIZACIÓN DE LA CONVOCATORIA EN EL DOM
+        function actualizarEstadoConvocatoria() {
+            const total = convocatoria.length;
+            const numGK = convocatoria.filter(j => (j.pos || '').toUpperCase() === 'GK').length;
+            const numCampo = total - numGK;
+
+            // Contadores
+            const dispTotal = document.getElementById('dispTotalConvocados');
+            dispTotal.textContent = `${total} / 25`;
+            dispTotal.className = `rule-counter-val ${total === 25 ? 'counter-max' : (total > 25 ? 'counter-alert' : 'counter-normal')}`;
+
+            const dispGK = document.getElementById('dispPorterosConvocados');
+            dispGK.textContent = `${numGK} / 3`;
+            dispGK.className = `rule-counter-val ${numGK === 3 ? 'counter-max' : (numGK > 3 ? 'counter-alert' : 'counter-normal')}`;
+
+            const dispCampo = document.getElementById('dispCampoConvocados');
+            dispCampo.textContent = `${numCampo} / 22`;
+
+            // Botón de descarga habilitado si hay al menos 1 jugador
+            const btnDescarga = document.getElementById('btnDescargarTxt');
+            btnDescarga.disabled = (total === 0);
+
+            // Contenedor
+            const emptyPrompt = document.getElementById('dropEmptyMsg');
+            const itemsContainer = document.getElementById('squadItemsContainer');
+            itemsContainer.innerHTML = '';
+
+            if (total === 0) {
+                emptyPrompt.style.display = 'block';
+            } else {
+                emptyPrompt.style.display = 'none';
+
+                // Ordenar convocatoria para visualización limpia (GK primero, luego DF, MF, FW)
+                const ordenPos = { 'GK': 1, 'DF': 2, 'MF': 3, 'FW': 4 };
+                const listaOrdenada = [...convocatoria].sort((a, b) => {
+                    const gA = ordenPos[obtenerGrupoPosicion(a.pos)] || 99;
+                    const gB = ordenPos[obtenerGrupoPosicion(b.pos)] || 99;
+                    return gA - gB;
+                });
+
+                listaOrdenada.forEach((j, index) => {
+                    const posGroup = obtenerGrupoPosicion(j.pos);
+                    const item = document.createElement('div');
+                    item.className = `squad-item-card is-${posGroup.toLowerCase()}`;
+                    item.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span class="squad-num-badge">${index + 1}</span>
+                            <span class="badge-pos pos-${posGroup.toLowerCase()}">${j.pos}</span>
+                            <div>
+                                <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">${j.name}</div>
+                                <div style="font-size:0.72rem; color:#64748b;">${j.equipo || ''} • ${j.age || j.edad}a • Pot ${j.potencial || 0}</div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span class="stat-tag" style="font-size:0.72rem;">${posGroup === 'GK' ? `St ${j.st}` : (posGroup === 'DF' ? `Tk ${j.tk}` : (posGroup === 'MF' ? `Ps ${j.ps}` : `Sh ${j.sh}`))}</span>
+                            <button type="button" class="btn-remove-squad" onclick="quitarDeConvocatoria('${j.name}')" title="Quitar de la lista">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    `;
+                    itemsContainer.appendChild(item);
+                });
+            }
+        }
+
+        // 5. DRAG & DROP NATIVO
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            document.getElementById('dropZoneConvocatoria').classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            document.getElementById('dropZoneConvocatoria').classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('dropZoneConvocatoria').classList.remove('drag-over');
+            const playerName = e.dataTransfer.getData('text/plain');
+            if (playerName) {
+                convocarJugador(playerName);
+            }
+        }
+
+        // 6. GENERACIÓN Y DESCARGA DEL ARCHIVO .TXT (FORMATO ESMS CON STATS A 0)
+        function formatearLineaEsms(j) {
+            const name = String(j.name || 'Jugador').trim().replace(/ /g, '_').substring(0, 12);
+            const age = parseInt(j.age || j.edad || 25);
+            const nat = String(j.nat || 'esp').trim().toLowerCase().substring(0, 3);
+            const st = parseInt(j.st || 1);
+            const tk = parseInt(j.tk || 1);
+            const ps = parseInt(j.ps || 1);
+            const sh = parseInt(j.sh || 1);
+            const ag = parseInt(j.ag || 20) || 20;
+
+            const namePad = name.padEnd(12, ' ');
+            const agePad = String(age).padStart(3, ' ');
+            const natPad = nat.padEnd(3, ' ');
+            const stPad = String(st).padStart(2, ' ');
+            const tkPad = String(tk).padStart(2, ' ');
+            const psPad = String(ps).padStart(2, ' ');
+            const shPad = String(sh).padStart(2, ' ');
+            const agPad = String(ag).padStart(2, ' ');
+
+            // 27 columnas según estándar ESMS con todas las stats de partidos a 0 y fit a 100
+            return `${namePad} ${agePad} ${natPad} ${stPad} ${tkPad} ${psPad} ${shPad} ${agPad} 300 300 300 300   0   0     0   0   0   0   0   0   0   0   0   0   0   0 100`;
+        }
+
+        function generarContenidoTxt() {
+            const header = "Name         Age Nat St Tk Ps Sh Ag KAb TAb PAb SAb Gam Sub  Min Mom Sav Con Ktk Kps Sht Gls Ass  DP Inj Sus Fit";
+            const divider = "----------------------------------------------------------------------------------------------------------------";
+            const lines = [header, divider];
+
+            convocatoria.slice(0, 25).forEach(j => {
+                lines.push(formatearLineaEsms(j));
+            });
+
+            return lines.join('\n') + '\n';
+        }
+
+        function descargarPlantillaTxt() {
+            if (convocatoria.length === 0) {
+                showToast('Añade al menos un jugador a la convocatoria.', true);
+                return;
+            }
+
+            const contenido = generarContenidoTxt();
+            const filename = `${paisActualCod.toLowerCase()}.txt`;
+
+            const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`Descargado ${filename} con éxito (${convocatoria.length} jugadores)`);
+        }
+
+        function copiarTxtPortapapeles() {
+            if (convocatoria.length === 0) {
+                showToast('Añade al menos un jugador antes de copiar.', true);
+                return;
+            }
+
+            const contenido = generarContenidoTxt();
+            navigator.clipboard.writeText(contenido).then(() => {
+                showToast('Plantilla copiada al portapapeles');
+            }).catch(err => {
+                showToast('Error al copiar al portapapeles', true);
+            });
+        }
+    </script>
+</body>
+</html>
+

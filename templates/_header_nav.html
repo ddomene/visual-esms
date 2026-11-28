@@ -1,0 +1,318 @@
+<script>window.VISUAL_ESMS_SITE_NAME = {{ site_name | tojson }};</script>
+<style>
+/* =========================================================
+   Visual ESMS - ESTILOS GLOBALES DE CABECERA Y TICKER DE CLUBES
+   ========================================================= */
+.navbar {
+    background-color: #0f172a !important;
+    color: white !important;
+    padding: 16px 0 !important;
+    border-bottom: none !important;
+    position: relative !important;
+    z-index: 100 !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+.nav-container {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    max-width: 1280px !important;
+    margin: 0 auto !important;
+    padding: 0 24px !important;
+}
+
+.logo-area {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    text-decoration: none !important;
+    color: white !important;
+}
+
+.logo-icon {
+    background-color: #e11d48 !important;
+    color: #ffffff !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.25rem !important;
+    font-weight: 800 !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2) !important;
+}
+
+.logo-text {
+    font-size: 1.15rem !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: -0.5px !important;
+    color: #ffffff !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+}
+
+.logo-text span {
+    color: #e11d48 !important;
+}
+
+.nav-admin-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+.btn-nav-admin {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 16px !important;
+    border-radius: 10px !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    transition: all 0.2s ease !important;
+    line-height: 1.2 !important;
+}
+
+.btn-nav-admin:hover {
+    background: #e11d48 !important;
+    border-color: #e11d48 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+}
+
+.btn-nav-admin.active-session {
+    background: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(16, 185, 129, 0.4) !important;
+    color: #34d399 !important;
+}
+
+.btn-nav-admin.active-session:hover {
+    background: #059669 !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+}
+
+/* MARQUESINA DE CLUBES (TICKER) */
+.teams-ticker-zone {
+    background-color: #0f172a !important;
+    padding: 4px 0 16px 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    position: relative !important;
+    z-index: 90 !important;
+}
+
+.teams-ticker-zone .container {
+    max-width: 1280px !important;
+    margin: 0 auto !important;
+    padding: 0 24px !important;
+}
+
+.ticker-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 16px !important;
+    padding: 6px 0 !important;
+}
+
+.ticker-row + .ticker-row {
+    border-top: 1px dashed rgba(255, 255, 255, 0.1) !important;
+    margin-top: 4px !important;
+}
+
+.ticker-label {
+    font-size: 0.68rem !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    color: white !important;
+    background-color: #e11d48 !important;
+    padding: 3px 8px !important;
+    border-radius: 4px !important;
+    min-width: 54px !important;
+    text-align: center !important;
+    letter-spacing: 0.5px !important;
+    flex-shrink: 0 !important;
+}
+
+.ticker-row.segunda-row .ticker-label {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    color: #cbd5e1 !important;
+}
+
+.marquee {
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    width: 100% !important;
+    padding: 6px 0 !important;
+    display: flex !important;
+}
+
+.marquee-content {
+    display: inline-flex !important;
+    align-items: center !important;
+    animation: scrollTicker 45s linear infinite !important;
+}
+
+.marquee-content:hover {
+    animation-play-state: paused !important;
+}
+
+.ticker-team-card {
+    display: inline-block !important;
+    margin: 0 5px !important;
+    text-decoration: none !important;
+    transition: transform 0.2s ease !important;
+}
+
+.ticker-team-card:hover {
+    transform: scale(1.15) !important;
+    z-index: 10 !important;
+}
+
+.mini-shield {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
+    padding: 5px !important;
+    box-sizing: border-box !important;
+}
+
+.mini-shield.div-1 { border: 2px solid #fbbf24 !important; }
+.mini-shield.div-2 { border: 2px solid #94a3b8 !important; }
+
+.mini-shield img {
+    width: 22px !important;
+    height: 22px !important;
+    object-fit: contain !important;
+}
+
+@keyframes scrollTicker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@media (max-width: 768px) {
+    .nav-container {
+        flex-direction: column !important;
+        gap: 12px !important;
+    }
+    .nav-admin-actions {
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+    }
+}
+</style>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <a href="/inicio" class="logo-area">
+            <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+            <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+        </a>
+        <div class="nav-admin-actions">
+            <!-- BUSCADOR GLOBAL SPOTLIGHT (Ctrl + K) -->
+            <button type="button" class="btn-spotlight-trigger" title="Buscar en todo el sitio (Ctrl+K)">
+                <i class="fa-solid fa-magnifying-glass" style="color: #e11d48;"></i>
+                <span class="spotlight-btn-label">Buscar...</span>
+                <span class="spotlight-kbd-badge">Ctrl K</span>
+            </button>
+            {% if request.path not in ['/', '/inicio'] %}
+            <a href="/inicio" class="btn-nav-admin" style="background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15); color: #ffffff;">
+                <i class="fa-solid fa-house"></i> Inicio
+            </a>
+            {% endif %}
+            <a href="/estadisticas" class="btn-nav-admin" style="background: rgba(2, 132, 199, 0.2); border-color: rgba(2, 132, 199, 0.45); color: #7dd3fc;" title="Estadísticas de visitas y tráfico web">
+                <i class="fa-solid fa-chart-pie"></i> Estadísticas
+            </a>
+            <a href="/managers" class="btn-nav-admin" style="background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7;" title="Rendimiento y movimientos de managers">
+                <i class="fa-solid fa-user-tie"></i> Managers
+            </a>
+            <a href="/" class="btn-nav-admin" style="background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;">
+                <i class="fa-solid fa-layer-group"></i> {{ temporada_actual.nombre }} • Cambiar Temporada
+            </a>
+            {% if session.get('is_admin') %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn-nav-admin active-session">
+                <i class="fa-solid fa-user-shield"></i> Panel Admin
+            </a>
+            <a href="{{ url_for('logout') }}" class="btn-nav-admin" title="Cerrar sesión">
+                <i class="fa-solid fa-right-from-bracket"></i> Salir
+            </a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="btn-nav-admin">
+                <i class="fa-solid fa-lock"></i> Admin / Login
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<section class="teams-ticker-zone">
+    <div class="container">
+        
+        <div class="ticker-row primera-row">
+            <span class="ticker-label">1ª Div</span>
+            <div class="marquee row-primera">
+                <div class="marquee-content">
+                    {% for id, info in equipos.items() %}
+                        {% if info.division == 1 %}
+                        <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                            <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='/static/escudos/default.png'">
+                            </div>
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% for id, info in equipos.items() %}
+                        {% if info.division == 1 %}
+                        <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                            <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='/static/escudos/default.png'">
+                            </div>
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>    
+        </div>
+
+        <div class="ticker-row segunda-row">
+            <span class="ticker-label">2ª Div</span>
+            <div class="marquee row-segunda">
+                <div class="marquee-content">
+                    {% for id, info in equipos.items() %}
+                        {% if info.division == 2 %}
+                        <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                            <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='/static/escudos/default.png'">
+                            </div>
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% for id, info in equipos.items() %}
+                        {% if info.division == 2 %}
+                        <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                            <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='/static/escudos/default.png'">
+                            </div>
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>

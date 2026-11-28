@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="/static/style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ site_name }} - Calculadora {{ equipo }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a; /* Azul noche profundo de la cabecera */
+            --primary-light: #1e293b;
+            --accent: #e11d48; /* Rojo deportivo / Crimson */
+            --accent-hover: #be123c;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #d97706;
+            --tm-navy: #1a3151;
+            --tm-blue: #2c82c9;
+            --tm-grey: #f4f6f8;
+            --tm-border: #dee2e6;
+            --primera-color: #2c82c9;
+            --segunda-color: #27ae60;
+            --tm-navy: #1a3151;
+            --tm-blue: #2c82c9;
+            --tm-dark-blue: #0d1b2a;
+            --tm-grey: #f4f6f8;
+            --tm-border: #dee2e6;
+            --tm-green: #27ae60;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+      
+        body {
+            background-color: var(--tm-grey);
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* BARRA DE NAVEGACIÓN SUPERIOR */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+            /* Eliminamos el borde inferior para que se fusione perfectamente con los equipos */
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .nav-badge {
+            background-color: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        /* CORREGIDO: SECTOR DE EQUIPOS EN FONDO OSCURO COMPARTIDO */
+        .teams-ticker-zone {
+            background-color: var(--primary); /* Mismo fondo exacto que la cabecera */
+            padding: 4px 0 16px 0; /* Ajuste de espaciado */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+        
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1); /* Línea divisoria sutil en oscuro */
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--accent); /* Rojo para destacar Primera */
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15); /* Gris integrado para Segunda */
+            color: #cbd5e1;
+        }
+
+        .ticker-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        /* Tarjeta individual adaptada para flotar en el fondo oscuro */
+        .ticker-team-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            text-decoration: none;
+        }
+
+        /* Efecto premium iluminado al pasar el ratón */
+        .ticker-team-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background-color: rgba(225, 29, 72, 0.15); /* Resplandor rojo carmesí */
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        /* Marcador de posición para el escudo mini */
+        .mini-shield {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Adaptación móvil inteligente */
+        @media (max-width: 1200px) {
+            .ticker-grid {
+                display: flex;
+                overflow-x: auto;
+                scroll-behavior: smooth;
+                white-space: nowrap;
+                padding-bottom: 4px;
+            }
+            .ticker-team-card {
+                min-width: 60px;
+                flex-shrink: 0;
+            }
+            .ticker-grid::-webkit-scrollbar {
+                height: 4px;
+            }
+            .ticker-grid::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 10px;
+            }
+        }
+
+        /* HERO BANNER PRINCIPAL */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #020617 100%);
+            color: white;
+            padding: 50px 0;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-image: radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.12) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 700px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background-color: rgba(225, 29, 72, 0.2);
+            color: #fda4af;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(225, 29, 72, 0.3);
+        }
+
+        .hero-title {
+            font-size: 2.3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        /* GRID DEL SISTEMA / SECCIONES PRINCIPALES */
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-light);
+        }
+
+        .section-title i {
+            color: var(--accent);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 8fr 4fr;
+            gap: 32px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 992px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* TARJETAS DE ACCESO (CARDS) */
+        .cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .module-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.02);
+        }
+
+        .module-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px -3px rgba(15, 23, 42, 0.08);
+            border-color: #cbd5e1;
+        }
+
+        .module-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .module-icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary-light);
+            transition: all 0.2s;
+        }
+
+        .module-card:hover .module-icon-box {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .module-texts {
+            max-width: 520px;
+        }
+
+        .module-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .module-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .module-arrow {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .module-card:hover .module-arrow {
+            background-color: var(--accent);
+            color: white;
+            transform: translateX(4px);
+        }
+
+      
+        /* PIE DE PÁGINA */
+        .footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            padding: 32px 0;
+            font-size: 0.85rem;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            margin-top: 60px;
+        }
+
+        /* Contenedor maestro del doble Ticker */
+        .ticker-container {
+            width: 100%;
+            background: #ffffff;
+            border-bottom: 2px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Base común para ambas marquesinas */
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+        }
+
+       
+        /* Animación y contenido del carrusel */
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite; /* 45s para que se desplace de forma suave y legible */
+        }
+
+        /* Tarjeta individual del equipo */
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        /* Círculo contenedor con el color del club */
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+
+        /* Bordes distintivos opacionales según la categoría */
+        .mini-shield.div-1 { border: 2px solid #fbbf24; } /* Borde Oro */
+        .mini-shield.div-2 { border: 2px solid #94a3b8; } /* Borde Plata */
+
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        /* Animación infinita */
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+          /* Menú Superior Unificado */
+        .control-bar {
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--tm-border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            margin-bottom: 35px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-tm {
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 10px 20px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+        .btn-tm-primary { background-color: var(--tm-navy); color: white; border: none; }
+        .btn-tm-primary:hover { background-color: var(--tm-blue); color: white; }
+        .btn-tm-success { background-color: white; color: #2e7d32; border: 1px solid #2e7d32; }
+        .btn-tm-success:hover { background-color: #2e7d32; color: white; }
+        .btn-tm-active { background-color: var(--tm-navy); color: white; border: none; }
+
+        /* Tarjetas de Líderes Financieros (KPIs) */
+        .kpi-audit-card {
+            background: white;
+            border: 1px solid var(--tm-border);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .kpi-audit-border-1 { border-left: 4px solid var(--primera-color); }
+        .kpi-audit-border-2 { border-left: 4px solid var(--segunda-color); }
+        
+        .kpi-meta-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #7f8c8d;
+            letter-spacing: 0.5px;
+        }
+
+        /* Contenedores de Tablas por División */
+        .division-card {
+            background: white;
+            border: 1px solid var(--tm-border);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.01);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        .division-card-header {
+            color: white;
+            padding: 15px 20px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .bg-primera { background-color: var(--tm-navy); }
+        .bg-segunda { background-color: #2c3e50; }
+
+        /* Estilos de Tabla de Auditoría */
+        .table-audit th {
+            background-color: #f8fafc;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            padding: 12px 15px;
+            border-bottom: 2px solid var(--tm-border);
+        }
+        .table-audit td {
+            font-size: 0.9rem;
+            padding: 10px 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .table-audit tbody tr:hover {
+            background-color: rgba(44, 130, 201, 0.03);
+        }
+        
+        .text-money {
+            font-weight: 600;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        
+        /* Resaltado sutil para el equipo del usuario si coincide */
+        .user-team-row {
+            background-color: rgba(44, 130, 201, 0.05);
+            font-weight: 600;
+        }
+
+          /* Barra de Control / Navegación Superior Unificada */
+        .control-bar {
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--tm-border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-tm {
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 10px 20px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+        .btn-tm-primary { background-color: var(--tm-navy); color: white; border: none; }
+        .btn-tm-primary:hover { background-color: var(--tm-blue); color: white; }
+        .btn-tm-outline { background-color: white; color: var(--tm-navy); border: 1px solid var(--tm-navy); }
+        .btn-tm-outline:hover { background-color: var(--tm-navy); color: white; }
+
+        /* Cabecera de Sección */
+        .salary-header-card {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--tm-border);
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .club-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Tarjetas de Resumen Financiero (KPIs) */
+        .kpi-card {
+            background: white;
+            border: 1px solid var(--tm-border);
+            border-radius: 8px;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 4px;
+        }
+        .kpi-primera::before { background-color: var(--tm-blue); }
+        .kpi-segunda::before { background-color: #e67e22; }
+        .kpi-total::before { background-color: var(--tm-green); }
+        
+        .kpi-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #7f8c8d;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .kpi-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--tm-navy);
+        }
+
+        /* Tabla de Salarios Especial */
+        .tm-salary-card {
+            background: white;
+            border: 1px solid var(--tm-border);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            overflow: hidden;
+        }
+        .tm-salary-card-header {
+            background-color: var(--tm-navy);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+        .table-salary th {
+            background-color: #f8fafc;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            padding: 12px 10px;
+            border-bottom: 2px solid var(--tm-border);
+        }
+        .table-salary td {
+            font-size: 0.9rem;
+            padding: 10px 10px;
+            vertical-align: middle;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .table-salary tbody tr:hover {
+            background-color: rgba(44, 130, 201, 0.04);
+        }
+        
+        /* Badges de columnas utilizadas */
+        .badge-col {
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        .badge-primaria { background-color: rgba(44, 130, 201, 0.1); color: var(--tm-blue); }
+        .badge-secundaria { background-color: rgba(155, 89, 182, 0.1); color: #8e44ad; }
+
+        /* Estilo para los bloques de dinero */
+        .text-money {
+            font-weight: 600;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* === ESTILOS PROFESIONALES AUDITORÍA SALARIAL (TRANSFERMARKT / CAPOLOGY) === */
+        .tm-club-header {
+            background: #ffffff;
+            border: 1px solid #d5dbdf;
+            border-top: 4px solid var(--club-accent, #1a3151);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .tm-club-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 28px;
+            gap: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tm-club-identity {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .tm-crest-box {
+            width: 84px;
+            height: 84px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            flex-shrink: 0;
+        }
+
+        .tm-crest-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .tm-club-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tm-club-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tm-division-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background-color: #1a3151;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .tm-range-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+        }
+
+        .tm-club-name {
+            font-size: 1.9rem;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: -0.6px;
+            margin: 0;
+            line-height: 1.15;
+        }
+
+        .tm-club-subtitle {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .tm-valuation-box {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            padding: 16px 24px;
+            border-radius: 10px;
+            text-align: right;
+            min-width: 245px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            border-right: 4px solid #10b981;
+        }
+
+        .tm-valuation-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #94a3b8;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .tm-valuation-value {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: #34d399;
+            line-height: 1.1;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tm-valuation-sub {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+
+        .tm-kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tm-kpi-item {
+            padding: 14px 20px;
+            border-right: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tm-kpi-item:last-child {
+            border-right: none;
+        }
+
+        .tm-kpi-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            color: #1a3151;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .tm-kpi-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tm-kpi-title {
+            font-size: 0.71rem;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .tm-kpi-data {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .tm-subnav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 24px;
+            background: #f8fafc;
+        }
+
+        .tm-nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tm-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            transition: all 0.2s ease;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            text-decoration: none;
+        }
+
+        .tm-action-btn:hover {
+            background: #1a3151;
+            color: #ffffff;
+            border-color: #1a3151;
+            transform: translateY(-1px);
+        }
+
+        .tm-action-btn.primary-btn {
+            background: #1a3151;
+            color: #ffffff;
+            border-color: #1a3151;
+        }
+
+        .tm-action-btn.primary-btn:hover {
+            background: #2c82c9;
+            border-color: #2c82c9;
+        }
+
+        /* BARRA DE FILTROS Y BÚSQUEDA */
+        .tm-filter-bar {
+            background: #ffffff;
+            border: 1px solid #d5dbdf;
+            border-radius: 10px;
+            padding: 14px 20px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);
+        }
+
+        .tm-filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tm-filter-pill {
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.79rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tm-filter-pill:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .tm-filter-pill.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+
+        .tm-search-wrapper {
+            position: relative;
+            min-width: 240px;
+            flex-grow: 1;
+            max-width: 320px;
+        }
+
+        .tm-search-wrapper i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .tm-search-input {
+            width: 100%;
+            padding: 7px 12px 7px 34px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .tm-search-input:focus {
+            border-color: #2c82c9;
+            box-shadow: 0 0 0 3px rgba(44, 130, 201, 0.12);
+        }
+
+        /* TABLA AUDITORÍA SALARIAL */
+        .tm-salary-box {
+            background: #ffffff;
+            border: 1px solid #d5dbdf;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+            margin-bottom: 28px;
+        }
+
+        .tm-salary-header {
+            background: #1a3151;
+            color: #ffffff;
+            padding: 14px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #10b981;
+        }
+
+        .tm-salary-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tm-wide-container {
+            max-width: 1600px !important;
+            width: 96% !important;
+        }
+
+        .tm-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        .tm-table thead th {
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            padding: 10px 9px;
+            border-bottom: 2px solid #cbd5e1;
+            white-space: nowrap;
+        }
+
+        .tm-table tbody td {
+            padding: 9px 9px;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .tm-table tbody tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
+
+        .tm-table tbody tr:hover {
+            background-color: #f0f7ff;
+        }
+
+        .tm-table tfoot td {
+            background: #f8fafc;
+            border-top: 2px solid #cbd5e1;
+            padding: 12px 9px;
+            font-weight: 800;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+
+        .tm-player-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tm-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tm-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tm-player-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.25;
+        }
+
+        .tm-player-link {
+            font-weight: 700;
+            color: #1a3151;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+
+        .tm-player-link:hover {
+            color: #2c82c9;
+            text-decoration: underline;
+        }
+
+        .tm-player-sub {
+            font-size: 0.72rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .position-chip {
+            padding: 4px 8px;
+            color: #ffffff;
+            border-radius: 4px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            display: inline-block;
+            min-width: 36px;
+            text-align: center;
+        }
+        .pos-gk { background-color: #f59e0b; }
+        .pos-df { background-color: #3b82f6; }
+        .pos-dm { background-color: #0d9488; }
+        .pos-mf { background-color: #16a34a; }
+        .pos-am { background-color: #65a30d; }
+        .pos-fw { background-color: #ef4444; }
+
+        .nat-flag {
+            width: 22px;
+            height: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 2px;
+        }
+
+        .tm-stat-main {
+            display: inline-block;
+            min-width: 30px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            background: #1a3151;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.84rem;
+            text-align: center;
+        }
+
+        .tm-stat-sec {
+            display: inline-block;
+            min-width: 30px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-align: center;
+        }
+
+        .tm-stat-sec.sec-high {
+            background: rgba(142, 68, 173, 0.14);
+            color: #7d3c98;
+            border: 1px solid rgba(142, 68, 173, 0.3);
+        }
+
+        .tm-stat-sec.sec-low {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .tm-pct-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+
+        .tm-pct-bar {
+            width: 48px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .tm-pct-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2c82c9, #10b981);
+            border-radius: 3px;
+        }
+
+        .tm-salary-pill {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.1);
+            color: #047857;
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 4px 9px;
+            border-radius: 6px;
+            font-family: 'Inter', monospace;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+   <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+            <div class="nav-badge">
+                <i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 4px;"></i> Sistema Online
+            </div>
+        </div>
+    </nav>
+
+    <section class="teams-ticker-zone, hero">
+        <div class="container">
+            
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>  
+
+<div class="container tm-wide-container my-4">
+
+    <!-- CABECERA FINANCIERA DEL CLUB ESTILO TRANSFERMARKT / CAPOLOGY -->
+    <div class="tm-club-header" style="--club-accent: {{ color_club }};">
+        <div class="tm-club-top">
+            <div class="tm-club-identity">
+                <div class="tm-crest-box">
+                    <img src="/static/escudos/{{ corto }}.png" alt="{{ equipo }}" onerror="this.src='/static/escudos/default.png'">
+                </div>
+                <div class="tm-club-title-group">
+                    <div class="tm-club-badges">
+                        <a href="/clasificacion/{{ division_num }}" class="tm-division-pill" style="background-color: {{ color_club }};">
+                            <i class="fa-solid fa-trophy"></i> {{ division_nombre }}
+                        </a>
+                        {% if rangos.liga != '-' %}
+                        <span class="tm-range-pill" title="Rango Presupuestario Liga">
+                            <i class="fa-solid fa-circle" style="color: {{ color_rango_liga }}; font-size: 0.55rem;"></i> Rango Liga: {{ rangos.liga }}
+                        </span>
+                        {% endif %}
+                        {% if rangos.copa != '-' %}
+                        <span class="tm-range-pill" title="Rango Presupuestario Copas">
+                            <i class="fa-solid fa-circle" style="color: {{ color_rango_copa }}; font-size: 0.55rem;"></i> Rango Copas: {{ rangos.copa }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <h1 class="tm-club-name">{{ equipo }}</h1>
+                    <p class="tm-club-subtitle">
+                        <i class="fa-solid fa-file-invoice-dollar me-1"></i> Auditoría de Masa Salarial &middot; Desglose de Fichas Oficiales {{ site_name }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="tm-valuation-box">
+                <span class="tm-valuation-label"><i class="fa-solid fa-sack-dollar me-1"></i> Masa Salarial (1/2 Temp.)</span>
+                <div class="tm-valuation-value">{{ "%.2f"|format(total) }} M€</div>
+                <div class="tm-valuation-sub">
+                    Proyección Anual (Temp. Completa): <strong class="text-white">{{ "%.2f"|format(total_anual) }} M€</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPIs FINANCIEROS -->
+        <div class="tm-kpi-strip">
+            <div class="tm-kpi-item">
+                <div class="tm-kpi-icon"><i class="fa-solid fa-users"></i></div>
+                <div class="tm-kpi-meta">
+                    <span class="tm-kpi-title">Fichas Inscritas</span>
+                    <span class="tm-kpi-data">{{ salarios_equipo|length }} Jugadores</span>
+                </div>
+            </div>
+            <div class="tm-kpi-item">
+                <div class="tm-kpi-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                <div class="tm-kpi-meta">
+                    <span class="tm-kpi-title">Salario Medio</span>
+                    <span class="tm-kpi-data">{{ "%.2f"|format(salario_medio) }} M€ <small class="text-muted fw-normal">({{ "%.2f"|format(salario_medio * 2) }} M€/año)</small></span>
+                </div>
+            </div>
+            <div class="tm-kpi-item">
+                <div class="tm-kpi-icon"><i class="fa-solid fa-layer-group"></i></div>
+                <div class="tm-kpi-meta">
+                    <span class="tm-kpi-title">Escala Primaria / Secundaria</span>
+                    <span class="tm-kpi-data">
+                        <span style="color: #2c82c9;">{{ num_primaria }} Pri. ({{ "%.2f"|format(gasto_primaria) }}M)</span> &middot;
+                        <span style="color: #8e44ad;">{{ num_secundaria }} Sec. ({{ "%.2f"|format(gasto_secundaria) }}M)</span>
+                    </span>
+                </div>
+            </div>
+            <div class="tm-kpi-item">
+                <div class="tm-kpi-icon"><i class="fa-solid fa-crown" style="color: #f59e0b;"></i></div>
+                <div class="tm-kpi-meta">
+                    <span class="tm-kpi-title">Ficha Más Alta</span>
+                    <span class="tm-kpi-data">
+                        {% if mejor_pagado %}
+                            {{ mejor_pagado.nombre }} <span class="text-success">({{ "%.2f"|format(mejor_pagado.salario) }} M€)</span>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBNAVEGACIÓN RÁPIDA DEL CLUB -->
+        <div class="tm-subnav">
+            <div class="tm-nav-links">
+                <a href="/equipo/{{ corto }}" class="tm-action-btn primary-btn">
+                    <i class="fa-solid fa-people-group"></i> Plantilla del Club
+                </a>
+                <a href="/presupuesto/{{ corto }}" class="tm-action-btn">
+                    <i class="fa-solid fa-chart-pie"></i> Simulador de Presupuesto
+                </a>
+                <a href="/totales" class="tm-action-btn">
+                    <i class="fa-solid fa-ranking-star"></i> Ranking Salarial {{ site_name }}
+                </a>
+            </div>
+            <div class="tm-nav-links">
+                <a href="/buscador" class="tm-action-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscador
+                </a>
+                <a href="/potenciales" class="tm-action-btn">
+                    <i class="fa-solid fa-bolt"></i> Potenciales
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRA DE FILTROS INTERACTIVOS Y BÚSQUEDA -->
+    <div class="tm-filter-bar">
+        <div class="tm-filter-pills" id="salaryFilterPills">
+            <button type="button" class="tm-filter-pill active" data-filter="ALL">
+                <i class="fa-solid fa-border-all"></i> Todos ({{ salarios_equipo|length }})
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="POS:GK">
+                <span class="badge bg-warning text-dark">GK</span> Porteros
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="POS:DF">
+                <span class="badge bg-primary">DF</span> Defensas
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="POS:MID">
+                <span class="badge bg-success">MF</span> Medios (DM/MF/AM)
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="POS:FW">
+                <span class="badge bg-danger">FW</span> Delanteros
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="COL:Primaria">
+                <i class="fa-solid fa-tag" style="color:#2c82c9;"></i> Escala Primaria ({{ num_primaria }})
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="COL:Secundaria">
+                <i class="fa-solid fa-bolt" style="color:#8e44ad;"></i> Escala Secundaria ({{ num_secundaria }})
+            </button>
+        </div>
+        <div class="tm-search-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="salarySearchInput" class="tm-search-input" placeholder="Buscar jugador por nombre o posición...">
+        </div>
+    </div>
+
+    <!-- TABLA PROFESIONAL DE NÓMINAS -->
+    <div class="tm-salary-box">
+        <div class="tm-salary-header">
+            <h2 class="tm-salary-title">
+                <i class="fa-solid fa-coins"></i> Desglose de Nóminas y Escalas Salariales
+            </h2>
+            <span class="badge bg-light text-dark fw-bold" id="visiblePlayersCount">
+                {{ salarios_equipo|length }} fichas mostradas
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="tm-table" id="salaryTable">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 48px;">#</th>
+                        <th>Jugador</th>
+                        <th class="text-center">Pos.</th>
+                        <th class="text-center">Nac.</th>
+                        <th class="text-center">Edad</th>
+                        <th class="text-center" title="Atributos ST / TK / PS / SH">Atributos</th>
+                        <th class="text-center" title="Habilidad Principal">Media</th>
+                        <th class="text-center" title="Mejor Habilidad Secundaria">Secundario</th>
+                        <th class="text-center">Escala Aplicada</th>
+                        <th class="text-end" title="Peso sobre la masa salarial total del club">% Masa</th>
+                        <th class="text-end">Salario (1/2 Temp.)</th>
+                        <th class="text-end pe-4">Anual (Temp.)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in salarios_equipo %}
+                    <tr class="salary-row"
+                        data-name="{{ e.nombre|lower }}"
+                        data-pos="{{ e.pos }}"
+                        data-col="{{ e.columna }}"
+                        data-sal="{{ e.salario }}"
+                        data-sal-anual="{{ e.salario_anual }}">
+                        <td class="text-center text-muted fw-bold">{{ loop.index }}</td>
+                        <td>
+                            <div class="tm-player-cell">
+                                <div class="tm-avatar">
+                                    {% if e.foto %}
+                                        <img src="{{ e.foto }}" alt="{{ e.nombre }}" onerror="this.src='/static/escudos/{{ corto }}.png'">
+                                    {% else %}
+                                        <img src="/static/escudos/{{ corto }}.png" alt="{{ e.nombre }}" style="padding: 6px; object-fit: contain;">
+                                    {% endif %}
+                                </div>
+                                <div class="tm-player-info">
+                                    <a href="/jugador/{{ corto }}/{{ e.nombre.replace(' ', '_') }}" class="tm-player-link">
+                                        {{ e.nombre }}
+                                    </a>
+                                    <span class="tm-player-sub">
+                                        {{ e.pos_larga }}
+                                        {% if e.potencial %}
+                                            &middot; <span class="text-warning fw-bold"><i class="fa-solid fa-star"></i> Pot. {{ e.potencial }}</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="position-chip pos-{{ e.pos|lower }}">{{ e.pos }}</span>
+                        </td>
+                        <td class="text-center">
+                            {% if e.nat.flag %}
+                                <img class="nat-flag" src="{{ e.nat.flag }}" alt="{{ e.nat.text }}" title="{{ e.nat.text }}">
+                            {% else %}
+                                <span class="badge bg-light text-dark border">{{ e.nat.text }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center fw-semibold text-secondary">{{ e.edad }}</td>
+                        <td class="text-center">
+                            <span class="text-muted small fw-semibold" style="letter-spacing: 0.3px;">
+                                {{ e.st }} / {{ e.tk }} / {{ e.ps }} / {{ e.sh }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="tm-stat-main">{{ e.media }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="tm-stat-sec {% if e.secundario >= 15 %}sec-high{% else %}sec-low{% endif %}">
+                                {{ e.secundario }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            {% if e.columna == "Primaria" %}
+                                <span class="badge-col badge-primaria"><i class="fa-solid fa-check me-1"></i>Primaria</span>
+                            {% else %}
+                                <span class="badge-col badge-secundaria"><i class="fa-solid fa-bolt me-1"></i>Secundaria (+15)</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="tm-pct-wrap">
+                                <div class="tm-pct-bar">
+                                    <div class="tm-pct-fill" style="width: {{ [e.pct_masa * 3.5, 100]|min }}%;"></div>
+                                </div>
+                                <span class="small fw-bold text-secondary" style="min-width: 42px;">{{ "%.1f"|format(e.pct_masa) }}%</span>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <span class="tm-salary-pill">{{ "%.2f"|format(e.salario) }} M€</span>
+                        </td>
+                        <td class="text-end pe-4 fw-bold text-dark" style="font-family: 'Inter', monospace;">
+                            {{ "%.2f"|format(e.salario_anual) }} M€
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="9" class="ps-4 text-uppercase small text-secondary">
+                            <i class="fa-solid fa-calculator me-2"></i> Total Masa Salarial (<span id="footerCount">{{ salarios_equipo|length }}</span> jugadores seleccionados)
+                        </td>
+                        <td class="text-end fw-bold text-secondary" id="footerPct">100.0%</td>
+                        <td class="text-end">
+                            <span class="tm-salary-pill" id="footerHalfSeason" style="font-size: 0.95rem;">{{ "%.2f"|format(total) }} M€</span>
+                        </td>
+                        <td class="text-end pe-4 fw-black text-dark" id="footerFullSeason" style="font-size: 0.95rem; font-family: 'Inter', monospace;">
+                            {{ "%.2f"|format(total_anual) }} M€
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const filterBtns = document.querySelectorAll('#salaryFilterPills .tm-filter-pill');
+    const searchInput = document.getElementById('salarySearchInput');
+    const rows = document.querySelectorAll('#salaryTable tbody .salary-row');
+    const visibleCountBadge = document.getElementById('visiblePlayersCount');
+    const footerCount = document.getElementById('footerCount');
+    const footerPct = document.getElementById('footerPct');
+    const footerHalf = document.getElementById('footerHalfSeason');
+    const footerFull = document.getElementById('footerFullSeason');
+    const totalClubSalary = {{ total if total else 0 }};
+
+    let currentFilter = 'ALL';
+
+    function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        let count = 0;
+        let sumHalf = 0;
+        let sumFull = 0;
+
+        rows.forEach(row => {
+            const name = row.getAttribute('data-name') || '';
+            const pos = row.getAttribute('data-pos') || '';
+            const col = row.getAttribute('data-col') || '';
+            const sal = parseFloat(row.getAttribute('data-sal') || '0');
+            const salAnual = parseFloat(row.getAttribute('data-sal-anual') || '0');
+
+            let matchesPill = true;
+            if (currentFilter === 'POS:GK') {
+                matchesPill = (pos === 'GK');
+            } else if (currentFilter === 'POS:DF') {
+                matchesPill = (pos === 'DF');
+            } else if (currentFilter === 'POS:MID') {
+                matchesPill = (pos === 'DM' || pos === 'MF' || pos === 'AM');
+            } else if (currentFilter === 'POS:FW') {
+                matchesPill = (pos === 'FW');
+            } else if (currentFilter === 'COL:Primaria') {
+                matchesPill = (col === 'Primaria');
+            } else if (currentFilter === 'COL:Secundaria') {
+                matchesPill = (col === 'Secundaria');
+            }
+
+            const matchesSearch = !query || name.includes(query) || pos.toLowerCase().includes(query) || col.toLowerCase().includes(query);
+
+            if (matchesPill && matchesSearch) {
+                row.style.display = '';
+                count++;
+                sumHalf += sal;
+                sumFull += salAnual;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        visibleCountBadge.textContent = count + (count === 1 ? ' ficha mostrada' : ' fichas mostradas');
+        footerCount.textContent = count;
+        footerHalf.textContent = sumHalf.toFixed(2) + ' M€';
+        footerFull.textContent = sumFull.toFixed(2) + ' M€';
+        const pct = totalClubSalary > 0 ? (sumHalf / totalClubSalary) * 100 : 0;
+        footerPct.textContent = pct.toFixed(1) + '%';
+    }
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function () {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.getAttribute('data-filter');
+            applyFilters();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+    }
+});
+</script>
+
+  <footer class="footer">
+        <div class="container">
+            <p>{{ site_footer }}</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_name }} — Calculadora &amp; Proyector de Liga | {{ comp_nombre }} División</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calculadora_liga.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <script src="{{ url_for('static', filename='calculadora_liga.js') }}" defer></script>
+</head>
+<body>
+
+    {% include '_header_nav.html' %}
+
+    <main class="calc-workspace" id="calc-workspace">
+
+        <!-- HERO SHOWCASE & SELECTOR DE COMPETICIÓN -->
+        <section class="calc-hero" aria-label="Cabecera del Proyector de Liga">
+            <div class="calc-hero-identity">
+                <div class="calc-hero-badges">
+                    <span class="calc-hero-eyebrow">
+                        <i class="fa-solid fa-square-poll-vertical"></i>
+                        Simulador del Desenlace • {{ comp_nombre }}
+                    </span>
+                    <span class="calc-hero-telemetry num-mono">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        {{ calendario|length }} Jornadas • {{ (calendario|length) * 8 }} Partidos
+                    </span>
+                </div>
+                <h1>Calculadora de Liga &amp; Proyector ESMS</h1>
+                <p>Pronostica las jornadas restantes con resultados 1-X-2, valida escenarios en vivo y explora probabilidades matemáticas basadas en 1.000+ simulaciones Monte Carlo.</p>
+            </div>
+
+            <div class="calc-hero-actions">
+                <div class="comp-switcher-bar" role="group" aria-label="Cambiar competición">
+                    <a href="/calculadora-liga?comp=primera" class="comp-pill-btn {% if comp_nombre == 'Primera' %}active{% endif %}">
+                        <i class="fa-solid fa-trophy"></i> Primera División
+                    </a>
+                    <a href="/calculadora-liga?comp=segunda" class="comp-pill-btn {% if comp_nombre == 'Segunda' %}active{% endif %}">
+                        <i class="fa-solid fa-arrow-up-right-dots"></i> Segunda División
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI DECK SUPERIOR -->
+        <section class="kpi-deck-grid" aria-label="Umbrales matemáticos de la competición">
+            <article class="kpi-stat-card">
+                <div class="kpi-stat-icon kpi-icon-gold"><i class="fa-solid fa-crown"></i></div>
+                <div>
+                    <div class="kpi-stat-val">{{ cortes.puntos_para_campeon }} pts</div>
+                    <div class="kpi-stat-lbl">Corte Matemático Campeón</div>
+                    <div class="kpi-stat-sub">Título asegurado matemáticamente</div>
+                </div>
+            </article>
+
+            <article class="kpi-stat-card">
+                <div class="kpi-stat-icon kpi-icon-blue"><i class="fa-solid fa-star"></i></div>
+                <div>
+                    <div class="kpi-stat-val">
+                        {%- if comp_nombre == 'Primera' %}{{ cortes.puntos_para_champions }} pts{% else %}{{ cortes.puntos_para_ascenso }} pts{% endif -%}
+                    </div>
+                    <div class="kpi-stat-lbl">
+                        {%- if comp_nombre == 'Primera' %}Corte Matemático Champions{% else %}Corte Ascenso Directo{% endif -%}
+                    </div>
+                    <div class="kpi-stat-sub">
+                        {%- if comp_nombre == 'Primera' %}Top 4 asegurado{% else %}Top 2 asegurado{% endif -%}
+                    </div>
+                </div>
+            </article>
+
+            <article class="kpi-stat-card">
+                <div class="kpi-stat-icon kpi-icon-red"><i class="fa-solid fa-life-ring"></i></div>
+                <div>
+                    <div class="kpi-stat-val">{{ cortes.puntos_para_salvacion }} pts</div>
+                    <div class="kpi-stat-lbl">Salvación Matemática</div>
+                    <div class="kpi-stat-sub">Permanencia garantizada</div>
+                </div>
+            </article>
+
+            <article class="kpi-stat-card">
+                <div class="kpi-stat-icon kpi-icon-purple"><i class="fa-solid fa-calendar-week"></i></div>
+                <div>
+                    <div class="kpi-stat-val">{{ calendario|length }} Jornadas</div>
+                    <div class="kpi-stat-lbl">{{ (calendario|length) * 8 }} Partidos en Juego</div>
+                    <div class="kpi-stat-sub">Run-In oficial restante</div>
+                </div>
+            </article>
+        </section>
+
+        <!-- NAVEGACIÓN PRINCIPAL DE PESTAÑAS -->
+        <nav class="calc-tabs-bar" role="tablist" aria-label="Herramientas del Proyector de Liga">
+            <button type="button" class="calc-tab-link active" id="tab-link-runin" role="tab" aria-selected="true" aria-controls="tab-runin" tabindex="0" data-tab="tab-runin">
+                <i class="fa-solid fa-gamepad"></i> Simulador Run-In (1-X-2)
+            </button>
+            <button type="button" class="calc-tab-link" id="tab-link-montecarlo" role="tab" aria-selected="false" aria-controls="tab-montecarlo" tabindex="-1" data-tab="tab-montecarlo">
+                <i class="fa-solid fa-dice"></i> Proyección Monte Carlo
+                <span class="mc-tab-badge" id="mc-tab-badge"></span>
+            </button>
+            <button type="button" class="calc-tab-link" id="tab-link-sos" role="tab" aria-selected="false" aria-controls="tab-sos" tabindex="-1" data-tab="tab-sos">
+                <i class="fa-solid fa-fire-flame-curved"></i> Matriz de Dificultad (SoS)
+            </button>
+        </nav>
+
+        <!-- ==============================================================
+             PESTAÑA 1: RUN-IN PREDICTOR INTERACTIVO CON CLASIFICACIÓN EN VIVO
+             ============================================================== -->
+        <section class="tab-pane-content active" id="tab-runin" role="tabpanel" aria-labelledby="tab-link-runin">
+            <div class="runin-split-grid">
+
+                <!-- COLUMNA IZQUIERDA: CONTROLES, SLOTS, JORNADAS Y PARTIDOS -->
+                <div>
+                    <div class="runin-controls-bar">
+                        <div class="runin-slots-row">
+                            <div class="scenario-slots-bar" id="scenario-slots-container" role="group" aria-label="Ranuras de escenario">
+                                <span class="slots-prefix-label">
+                                    <i class="fa-solid fa-layer-group text-primary"></i> Ranuras:
+                                </span>
+                                <button type="button" class="slot-pill active" data-slot="A" id="slot-btn-A" title="Escenario A (Realista)">
+                                    Slot A (Realista) <span class="slot-count" id="slot-count-A">0</span>
+                                </button>
+                                <button type="button" class="slot-pill" data-slot="B" id="slot-btn-B" title="Escenario B (Optimista)">
+                                    Slot B (Optimista) <span class="slot-count" id="slot-count-B">0</span>
+                                </button>
+                                <button type="button" class="slot-pill" data-slot="C" id="slot-btn-C" title="Escenario C (Pesimista)">
+                                    Slot C (Pesimista) <span class="slot-count" id="slot-count-C">0</span>
+                                </button>
+                            </div>
+                            <span id="slot-status-hint" class="slot-status-hint">
+                                <i class="fa-solid fa-floppy-disk text-success"></i> Auto-guardado en Slot A
+                            </span>
+                        </div>
+
+                        <div class="round-picker-strip" id="container-round-chips">
+                            <button type="button" class="round-chip-btn active" data-round="ALL">Todas las Jornadas</button>
+                            <button type="button" class="round-chip-btn round-chip-my-team" id="btn-chip-my-team" data-round="MY_TEAM">
+                                ⭐ Solo Mi Club
+                            </button>
+                            {%- set total_claves = namespace(count=0) -%}
+                            {%- for j_p in calendario.values() -%}{%- for p in j_p -%}{%- if p.es_clave -%}{%- set total_claves.count = total_claves.count + 1 -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+                            <button type="button" class="round-chip-btn round-chip-key-matches" id="btn-chip-key-matches" data-round="KEY_MATCHES" title="Filtrar únicamente duelos directos por título, Europa y salvación">
+                                🔥 Duelos Clave ({{ total_claves.count }})
+                            </button>
+                            {%- for j_num in calendario.keys() -%}
+                            <button type="button" class="round-chip-btn" data-round="{{ j_num }}">J{{ j_num }}</button>
+                            {%- endfor -%}
+                        </div>
+
+                        <div class="runin-actions-row">
+                            <select id="select-my-team" class="form-select form-select-sm calc-my-team-select" title="Selecciona tu club para destacar sus partidos y ver su hoja de ruta" aria-label="Seleccionar mi club">
+                                <option value="">🎯 Destacar mi Club</option>
+                                {%- for c in clasificacion -%}
+                                <option value="{{ c.equipo_id }}">{{ c.nombre }}</option>
+                                {%- endfor -%}
+                            </select>
+
+                            <div class="custom-dropdown">
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="btn-toggle-presets" aria-expanded="false" aria-controls="menu-presets">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>Escenarios Rápidos</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size:0.65rem;"></i>
+                                </button>
+                                <div id="menu-presets" class="custom-dropdown-menu" role="menu">
+                                    <div class="presets-menu-header">⚡ Simular Escenarios</div>
+                                    <button type="button" class="preset-item-btn" data-preset="ia" role="menuitem">
+                                        <i class="fa-solid fa-robot text-primary"></i>
+                                        <div>
+                                            <strong>Predicción IA</strong>
+                                            <span class="preset-item-sub">Resultado más probable del motor</span>
+                                        </div>
+                                    </button>
+                                    <button type="button" class="preset-item-btn" data-preset="favorito" role="menuitem">
+                                        <i class="fa-solid fa-crown text-warning"></i>
+                                        <div>
+                                            <strong>Lógica de Favorito</strong>
+                                            <span class="preset-item-sub">Gana siempre el mejor clasificado</span>
+                                        </div>
+                                    </button>
+                                    <button type="button" class="preset-item-btn" data-preset="local" role="menuitem">
+                                        <i class="fa-solid fa-house text-success"></i>
+                                        <div>
+                                            <strong>Fortín Local</strong>
+                                            <span class="preset-item-sub">Pleno de victorias en casa (todos 1)</span>
+                                        </div>
+                                    </button>
+                                    <button type="button" class="preset-item-btn" data-preset="sorpresa" role="menuitem">
+                                        <i class="fa-solid fa-bolt text-danger"></i>
+                                        <div>
+                                            <strong>Modo Sorpresas</strong>
+                                            <span class="preset-item-sub">Pinchazos y tropiezos de favoritos</span>
+                                        </div>
+                                    </button>
+                                    <button type="button" class="preset-item-btn" data-preset="empates" role="menuitem">
+                                        <i class="fa-solid fa-handshake" style="color:var(--calc-muted);"></i>
+                                        <div>
+                                            <strong>Pleno de Empates</strong>
+                                            <span class="preset-item-sub">Reparto de puntos en toda la liga</span>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn btn-sm btn-outline-purple" id="btn-sync-montecarlo-quick" title="Proyectar probabilidades Monte Carlo condicionadas">
+                                <i class="fa-solid fa-dice"></i>
+                                <span>Monte Carlo</span>
+                                <span id="badge-quick-mc-count" class="btn-quick-mc-badge"></span>
+                            </button>
+
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-validate-h2h" title="Contrastar desempates directamente contra el servidor">
+                                <i class="fa-solid fa-server"></i> Validar Tabla
+                            </button>
+
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-export-runin-csv" title="Descargar clasificación simulada en CSV">
+                                <i class="fa-solid fa-file-csv"></i> CSV
+                            </button>
+
+                            <button type="button" class="btn btn-sm btn-outline-success" id="btn-share-scenario" title="Generar enlace y resumen para compartir">
+                                <i class="fa-solid fa-share-nodes"></i> Compartir
+                            </button>
+
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="btn-reset-preds" title="Limpiar todos los pronósticos del slot actual">
+                                <i class="fa-solid fa-rotate-left"></i> Reiniciar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Banners de sesión / URL -->
+                    <div id="url-share-alert" class="calc-banner-alert calc-banner-share">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-link"></i>
+                            <span id="url-share-text">¡Has abierto un escenario compartido por un mánager!</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-link p-0 fw-bold" id="btn-dismiss-url-share" style="color:#3730a3;">
+                            <i class="fa-solid fa-xmark"></i> Ocultar
+                        </button>
+                    </div>
+
+                    <div id="storage-restore-alert" class="calc-banner-alert calc-banner-storage">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span id="storage-restore-text">Se han restaurado tus pronósticos guardados de la sesión anterior.</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-link p-0 fw-bold text-success" id="btn-dismiss-storage">
+                            <i class="fa-solid fa-xmark"></i> Ocultar
+                        </button>
+                    </div>
+
+                    <!-- Lista de Partidos por Jornada -->
+                    <div id="container-matches-list">
+                        {%- for j_num, p_list in calendario.items() -%}
+                        <div class="match-round-group" data-group-round="{{ j_num }}">
+                            <div class="round-group-header">
+                                <span class="round-group-title">
+                                    <i class="fa-solid fa-calendar-day text-primary"></i> Jornada {{ j_num }}
+                                </span>
+                                <button type="button" class="btn btn-link btn-sm btn-ia-round" data-round="{{ j_num }}" title="Aplicar predicción IA en toda esta jornada">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Autocompletar J{{ j_num }}
+                                </button>
+                            </div>
+
+                            <div class="round-matches-grid">
+                                {%- for p in p_list -%}
+                                <article class="match-pred-card {% if p.es_clave %}match-card-key{% endif %}" data-match-id="{{ p.id_partido }}" data-local="{{ p.local_id }}" data-visitante="{{ p.visitante_id }}" data-is-key="{% if p.es_clave %}1{% else %}0{% endif %}">
+                                    {%- if p.es_clave and p.duelo_info -%}
+                                    <div class="match-key-badge-strip" style="background:{{ p.duelo_info.badge_bg }}; color:{{ p.duelo_info.badge_col }}; border:1px solid {{ p.duelo_info.get('border_col', p.duelo_info.badge_col) }};">
+                                        <i class="fa-solid fa-fire"></i>
+                                        <span>{{ p.duelo_info.label }}</span>
+                                    </div>
+                                    {%- endif -%}
+
+                                    <div class="match-teams-row">
+                                        <div class="match-team-side">
+                                            <img src="{{ p.local_escudo }}" alt="{{ p.local_nombre }}" class="match-team-shield" data-crest loading="lazy">
+                                            <span title="{{ p.local_nombre }}">{{ p.local_nombre }}</span>
+                                        </div>
+
+                                        <div class="match-1x2-btns" role="group" aria-label="Pronóstico {{ p.local_nombre }} vs {{ p.visitante_nombre }}">
+                                            <button type="button" class="btn-1x2" data-val="1" data-match="{{ p.id_partido }}" title="Victoria Local ({{ p.local_nombre }})">1</button>
+                                            <button type="button" class="btn-1x2" data-val="X" data-match="{{ p.id_partido }}" title="Empate">X</button>
+                                            <button type="button" class="btn-1x2" data-val="2" data-match="{{ p.id_partido }}" title="Victoria Visitante ({{ p.visitante_nombre }})">2</button>
+                                        </div>
+
+                                        <div class="match-team-side is-away">
+                                            <span title="{{ p.visitante_nombre }}">{{ p.visitante_nombre }}</span>
+                                            <img src="{{ p.visitante_escudo }}" alt="{{ p.visitante_nombre }}" class="match-team-shield" data-crest loading="lazy">
+                                        </div>
+                                    </div>
+
+                                    <div class="match-footer-meta">
+                                        <span class="num-mono">ESMS <strong>1:</strong>{{ p.probabilidades['1'] }}% · <strong>X:</strong>{{ p.probabilidades['X'] }}% · <strong>2:</strong>{{ p.probabilidades['2'] }}%</span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="match-ia-tag">IA: {{ p.prediccion_ia }}</span>
+                                            <a href="/simulador?eq1={{ p.local_id }}&eq2={{ p.visitante_id }}" target="_blank" rel="noopener" class="match-sim-ext-link" title="Abrir simulador Monte Carlo de este partido">
+                                                <i class="fa-solid fa-bolt"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </article>
+                                {%- endfor -%}
+                            </div>
+                        </div>
+                        {%- else -%}
+                        <div class="montecarlo-card" style="text-align:center;">
+                            <i class="fa-solid fa-flag-checkered" style="font-size:2.4rem; color:#cbd5e1; margin-bottom:10px;"></i>
+                            <h3>No hay partidos pendientes en el calendario</h3>
+                            <p style="color:var(--calc-muted);">La competición actual ha completado todas las jornadas oficiales.</p>
+                        </div>
+                        {%- endfor -%}
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA: MI CLUB ROADMAP, VEREDICTO Y TABLA EN VIVO -->
+                <div class="runin-sidebar-sticky">
+
+                    <!-- Tarjeta Mi Club -->
+                    <div id="card-my-team-roadmap" class="myteam-roadmap-card">
+                        <div class="myteam-card-top">
+                            <div class="myteam-identity-wrap">
+                                <img id="myteam-shield" src="" alt="Escudo" class="myteam-shield-lg" data-crest>
+                                <div>
+                                    <div class="myteam-name-row">
+                                        <h4 id="myteam-name">Club</h4>
+                                        <span id="myteam-obj-badge" class="myteam-obj-badge">Objetivo</span>
+                                    </div>
+                                    <div class="myteam-pos-sub">
+                                        <span id="myteam-current-pos" class="fw-bold">-</span> en la tabla oficial •
+                                        <span id="myteam-live-pos" class="fw-bold text-primary">-</span> en tu proyección
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-link p-0" id="btn-close-myteam-card" title="Dejar de destacar club" aria-label="Cerrar tarjeta de mi club">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <div class="myteam-metrics-grid">
+                            <div class="myteam-metric-tile">
+                                <div class="myteam-metric-lbl">Pts Simulados</div>
+                                <div id="myteam-projected-pts" class="myteam-metric-val num-mono">-</div>
+                            </div>
+                            <div class="myteam-metric-tile">
+                                <div class="myteam-metric-lbl">Prob. Objetivo</div>
+                                <div id="myteam-prob-target" class="myteam-metric-val num-mono" style="color:#10b981;">-</div>
+                            </div>
+                            <div class="myteam-metric-tile">
+                                <div class="myteam-metric-lbl">Localías Rest.</div>
+                                <div id="myteam-venues" class="myteam-metric-val">-</div>
+                            </div>
+                        </div>
+
+                        <div id="myteam-histogram-container" class="myteam-histogram-box">
+                            <div class="myteam-hist-header">
+                                <span id="myteam-hist-modal" style="font-weight:800; color:#4338ca;">Puesto más probable: <strong>-º</strong></span>
+                                <span id="myteam-hist-range" style="color:var(--calc-muted); font-weight:700;">Horquilla: -</span>
+                            </div>
+                            <div id="myteam-histogram-bars" class="myteam-histogram-grid"></div>
+                        </div>
+
+                        <div id="myteam-magic-box" class="magic-number-box">
+                            <div class="magic-box-header">
+                                <span class="magic-box-title">
+                                    <i class="fa-solid fa-bullseye text-primary"></i> Número Mágico en Vivo
+                                </span>
+                                <span id="myteam-magic-badge" class="magic-badge-pill">- pts</span>
+                            </div>
+                            <div class="magic-progress-track">
+                                <div id="myteam-magic-progress" class="magic-progress-fill"></div>
+                            </div>
+                            <div id="myteam-magic-desc" class="magic-box-desc">Calculando umbral matemático exacto...</div>
+                            <div id="myteam-magic-sub" class="magic-box-sub"></div>
+                        </div>
+
+                        <div class="myteam-roadmap-footer">
+                            <span id="myteam-math-status" style="font-size:0.75rem; font-weight:700; color:var(--calc-muted);"></span>
+                            <button type="button" class="btn btn-sm btn-primary" id="btn-myteam-win-all" title="Simular victoria en todos los partidos de mi club">
+                                <i class="fa-solid fa-trophy"></i> Ganar todo lo restante
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Veredicto del Desenlace -->
+                    <div id="card-veredicto-desenlace" class="veredicto-card">
+                        <div class="veredicto-header">
+                            <span class="veredicto-title">
+                                <i class="fa-solid fa-gavel text-primary"></i> Veredicto Final de Tu Simulación
+                            </span>
+                            <span id="veredicto-status-pill" class="veredicto-status-pill">Tabla Actual</span>
+                        </div>
+
+                        <div class="veredicto-champ-box">
+                            <div>
+                                <div class="veredicto-champ-eyebrow">🏆 Campeón Proyectado</div>
+                                <div id="veredicto-campeon-nombre" class="veredicto-champ-name">-</div>
+                                <div id="veredicto-campeon-pts" class="veredicto-champ-pts">- pts</div>
+                            </div>
+                            <img id="veredicto-campeon-escudo" src="" alt="Campeón" class="veredicto-champ-shield" data-crest>
+                        </div>
+
+                        <div class="veredicto-grid">
+                            <div class="veredicto-zone-box veredicto-zone-blue">
+                                <div class="veredicto-zone-label" style="color:#1e40af;">
+                                    {%- if comp_nombre == 'Primera' -%}⭐ Champions (Top 4){%- else -%}🚀 Ascenso Directo (Top 2){%- endif -%}
+                                </div>
+                                <div id="veredicto-top4-list" class="veredicto-chips-list"></div>
+                            </div>
+
+                            <div class="veredicto-zone-box veredicto-zone-amber">
+                                <div class="veredicto-zone-label" style="color:#9a3412;">
+                                    {%- if comp_nombre == 'Primera' -%}🌍 Europa (5º-7º){%- else -%}⚔️ Playoff (3º-6º){%- endif -%}
+                                </div>
+                                <div id="veredicto-europa-list" class="veredicto-chips-list"></div>
+                            </div>
+
+                            <div class="veredicto-zone-box veredicto-zone-red">
+                                <div class="veredicto-zone-label" style="color:#991b1b;">🔻 Descenso Directo (14º-16º)</div>
+                                <div id="veredicto-descenso-list" class="veredicto-chips-list"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Clasificación en Vivo -->
+                    <div class="standings-card">
+                        <div class="standings-header">
+                            <h3><i class="fa-solid fa-list-ol"></i> Clasificación Proyectada</h3>
+                            <span id="label-num-pronosticos" class="standings-count-pill">0 pronósticos</span>
+                        </div>
+
+                        <div class="calc-table-responsive table-responsive">
+                            <table class="table-live-standings" id="tabla-live-standings">
+                                <thead>
+                                    <tr>
+                                        <th style="width:36px;">Pos</th>
+                                        <th style="width:44px;">Var</th>
+                                        <th class="text-start">Club</th>
+                                        <th>PJ</th>
+                                        <th>PG</th>
+                                        <th>PE</th>
+                                        <th>PP</th>
+                                        <th>DG</th>
+                                        <th>PTS</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {%- for c in clasificacion -%}
+                                    {%- set row_class = '' -%}
+                                    {%- if comp_nombre == 'Primera' -%}
+                                        {%- if c.posicion <= 4 -%}{%- set row_class = 'row-champions' -%}
+                                        {%- elif c.posicion <= 6 -%}{%- set row_class = 'row-europa' -%}
+                                        {%- elif c.posicion == 7 -%}{%- set row_class = 'row-conference' -%}
+                                        {%- elif c.posicion >= 14 -%}{%- set row_class = 'row-relegation' -%}{%- endif -%}
+                                    {%- else -%}
+                                        {%- if c.posicion <= 2 -%}{%- set row_class = 'row-champions' -%}
+                                        {%- elif c.posicion <= 6 -%}{%- set row_class = 'row-europa' -%}
+                                        {%- elif c.posicion >= 14 -%}{%- set row_class = 'row-relegation' -%}{%- endif -%}
+                                    {%- endif -%}
+                                    <tr class="{{ row_class }}" data-team-row="{{ c.equipo_id }}">
+                                        <td class="fw-bold num-mono">{{ c.posicion }}º</td>
+                                        <td><span class="pos-diff-tag diff-equal">=</span></td>
+                                        <td class="text-start">
+                                            <a href="/equipo/{{ c.equipo_id }}" class="team-td-link">
+                                                <img src="{{ c.escudo }}" alt="{{ c.nombre }}" data-crest loading="lazy">
+                                                <span class="text-truncate" style="max-width:140px;">{{ c.nombre }}</span>
+                                            </a>
+                                        </td>
+                                        <td class="td-pj">{{ c.pj }}</td>
+                                        <td class="td-pg">{{ c.pg }}</td>
+                                        <td class="td-pe">{{ c.pe }}</td>
+                                        <td class="td-pp">{{ c.pp }}</td>
+                                        <td class="td-dif">{% if c.dif > 0 %}+{% endif %}{{ c.dif }}</td>
+                                        <td class="td-pts fw-black" style="color:var(--calc-ink);">{{ c.puntos }}</td>
+                                    </tr>
+                                    {%- endfor -%}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="standings-legend-bar">
+                            {%- if comp_nombre == 'Primera' -%}
+                            <span><span class="legend-dot" style="background:var(--calc-accent);"></span> Champions</span>
+                            <span><span class="legend-dot" style="background:#f97316;"></span> Europa League</span>
+                            <span><span class="legend-dot" style="background:var(--calc-emerald);"></span> Conference</span>
+                            <span><span class="legend-dot" style="background:var(--calc-danger);"></span> Descenso</span>
+                            {%- else -%}
+                            <span><span class="legend-dot" style="background:var(--calc-accent);"></span> Ascenso Directo</span>
+                            <span><span class="legend-dot" style="background:#f97316;"></span> Playoffs</span>
+                            <span><span class="legend-dot" style="background:var(--calc-danger);"></span> Descenso</span>
+                            {%- endif -%}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             PESTAÑA 2: PROYECCIÓN ESTADÍSTICA MONTE CARLO + CHART.JS
+             ============================================================== -->
+        <section class="tab-pane-content" id="tab-montecarlo" role="tabpanel" aria-labelledby="tab-link-montecarlo">
+            <div class="montecarlo-card">
+                <div class="mc-header-row">
+                    <div>
+                        <h3 class="mc-header-title">
+                            <i class="fa-solid fa-microchip" style="color:var(--calc-purple-light);"></i>
+                            Matriz de Probabilidades — Monte Carlo
+                        </h3>
+                        <p id="mc-subtitle-info" style="font-size:0.83rem; color:var(--calc-muted); margin:4px 0 0 0;">
+                            Simulaciones masivas ejecutadas mediante modelo de fuerzas de ataque/defensa ELO, forma y localía.
+                        </p>
+                    </div>
+
+                    <div class="mc-controls-bar">
+                        <select id="mc-sims-select" class="form-select form-select-sm" title="Número de temporadas simuladas" aria-label="Número de simulaciones">
+                            <option value="500">500 temporadas (Rápido)</option>
+                            <option value="1000" selected>1.000 temporadas (Estándar)</option>
+                            <option value="2500">2.500 temporadas (Preciso)</option>
+                            <option value="5000">5.000 temporadas (Máximo)</option>
+                        </select>
+
+                        <button type="button" class="btn btn-sm btn-purple" id="btn-recalc-mc" title="Simular temporadas fijando los pronósticos elegidos en el Run-In">
+                            <i class="fa-solid fa-arrows-rotate" id="mc-btn-icon"></i>
+                            <span id="mc-btn-label">Actualizar con mis Pronósticos</span>
+                        </button>
+
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-reset-mc-base" style="display:none;" title="Volver a la simulación original sin condicionantes">
+                            <i class="fa-solid fa-eraser"></i> Ver Base Pura
+                        </button>
+
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-export-mc-csv" title="Descargar probabilidades Monte Carlo en CSV">
+                            <i class="fa-solid fa-file-csv"></i> CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner Dinámico de Estado -->
+                <div id="mc-sync-banner" class="mc-sync-banner">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span id="mc-status-pill" class="mc-status-pill">Simulación Base</span>
+                        <span id="mc-status-desc" style="color:var(--calc-muted);">
+                            Mostrando probabilidades iniciales (0 partidos fijados en el Run-In).
+                        </span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="mc-delta-legend" style="display:none; font-size:0.74rem; color:var(--calc-muted);">
+                            <span class="delta-badge delta-up">+▲</span> Mejora vs Base &nbsp;
+                            <span class="delta-badge delta-down">-▼</span> Empeora vs Base
+                        </span>
+                        <div id="mc-spinner" style="display:none; color:var(--calc-purple); font-weight:800;">
+                            <i class="fa-solid fa-circle-notch fa-spin me-1"></i> Simulando temporadas...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel Dual Gráficas Interactivas Chart.js -->
+                <div class="mc-charts-panel">
+                    <div class="mc-chart-card">
+                        <div class="mc-chart-card-head">
+                            <h4 class="mc-chart-card-title">
+                                <i class="fa-solid fa-ranking-star text-primary"></i> Top 10 Aspirantes por Escenario
+                            </h4>
+                            <div class="mc-chart-pills" role="group" aria-label="Métrica gráfica comparativa">
+                                <button type="button" class="mc-chart-pill active" data-mc-metric="prob_top4">
+                                    {%- if comp_nombre == 'Primera' -%}Champions{%- else -%}Ascenso{%- endif -%}
+                                </button>
+                                <button type="button" class="mc-chart-pill" data-mc-metric="prob_campeon">Título</button>
+                                <button type="button" class="mc-chart-pill" data-mc-metric="prob_europa">
+                                    {%- if comp_nombre == 'Primera' -%}Europa{%- else -%}Playoff{%- endif -%}
+                                </button>
+                                <button type="button" class="mc-chart-pill" data-mc-metric="prob_descenso">Descenso</button>
+                            </div>
+                        </div>
+                        <div class="mc-chart-canvas-wrap">
+                            <canvas id="mc-chart-comparison" aria-label="Gráfica comparativa de probabilidades Monte Carlo"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="mc-chart-card">
+                        <div class="mc-chart-card-head">
+                            <h4 class="mc-chart-card-title">
+                                <i class="fa-solid fa-chart-column" style="color:var(--calc-purple);"></i> Distribución 1º–16º por Club
+                            </h4>
+                            <select id="mc-chart-team-select" class="form-select form-select-sm" style="max-width:190px;" aria-label="Seleccionar club para gráfica de puestos">
+                                {%- for c in clasificacion -%}
+                                <option value="{{ c.equipo_id }}">{{ c.posicion }}º · {{ c.nombre }}</option>
+                                {%- endfor -%}
+                            </select>
+                        </div>
+                        <div class="mc-chart-canvas-wrap">
+                            <canvas id="mc-chart-distribution" aria-label="Histograma de puestos Monte Carlo del club seleccionado"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla Ordenable Monte Carlo -->
+                <div class="calc-table-responsive table-responsive">
+                    <table class="mc-table" id="tabla-montecarlo">
+                        <thead>
+                            <tr>
+                                <th class="text-start">
+                                    <button type="button" class="mc-sort-btn is-sorted" data-mc-sort="pos_base">Club / Pos. Base <i class="fa-solid fa-sort"></i></button>
+                                </th>
+                                <th>
+                                    <button type="button" class="mc-sort-btn" data-mc-sort="pts_base">Pts Act. <i class="fa-solid fa-sort"></i></button>
+                                </th>
+                                <th>
+                                    <button type="button" class="mc-sort-btn" data-mc-sort="puntos_proyectados">Pts Proy. <i class="fa-solid fa-sort"></i></button>
+                                </th>
+                                <th>
+                                    <button type="button" class="mc-sort-btn" data-mc-sort="posicion_media">Pos. Media <i class="fa-solid fa-sort"></i></button>
+                                </th>
+                                <th>
+                                    <button type="button" class="mc-sort-btn" data-mc-sort="prob_campeon">🏆 % Campeón <i class="fa-solid fa-sort"></i></button>
+                                </th>
+                                <th>
+                                    <button type="button" class="mc-sort-btn" data-mc-sort="prob_top4">
+                                        {%- if comp_nombre == 'Primera' -%}⭐ % Champions{%- else -%}🚀 % Ascenso Dir.{%- endif -%} <i class="fa-solid fa-sort"></i>
+                                    </button>
+                                </th>
+                                <th>
+                                    <button type="button" class="mc-sort-btn" data-mc-sort="prob_europa">
+                                        {%- if comp_nombre == 'Primera' -%}🌍 % Europa{%- else -%}⚔️ % Playoff{%- endif -%} <i class="fa-solid fa-sort"></i>
+                                    </button>
+                                </th>
+                                <th>
+                                    <button type="button" class="mc-sort-btn" data-mc-sort="prob_descenso">🔻 % Descenso <i class="fa-solid fa-sort"></i></button>
+                                </th>
+                                <th>
+                                    <button type="button" class="btn btn-sm btn-link p-0 fw-bold" id="btn-toggle-all-hist" style="font-size:0.7rem; color:var(--calc-purple);" title="Desplegar o plegar todos los histogramas">
+                                        <i class="fa-solid fa-chart-column me-1"></i><span id="label-toggle-all-hist">Ver Desgloses</span>
+                                    </button>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {%- for c in clasificacion -%}
+                            {%- set pr = proyecciones[c.equipo_id] -%}
+                            {%- set dist = pr.distribucion_puestos|default({}) -%}
+                            {%- set modal_pos = pr.puesto_mas_probable|default(1) -%}
+                            <tr data-mc-team="{{ c.equipo_id }}">
+                                <td class="text-start" style="padding:10px 12px;">
+                                    <a href="/equipo/{{ c.equipo_id }}" class="team-td-link">
+                                        <span class="num-mono" style="color:var(--calc-muted); font-size:0.74rem; width:24px;">{{ c.posicion }}º</span>
+                                        <img src="{{ c.escudo }}" alt="{{ c.nombre }}" data-crest loading="lazy">
+                                        <span class="text-truncate" style="max-width:165px;">{{ c.nombre }}</span>
+                                    </a>
+                                </td>
+                                <td class="mc-cell-num fw-bold">{{ c.puntos }}</td>
+                                <td class="mc-cell-num">
+                                    <span class="mc-val-pts fw-black" style="color:var(--calc-ink);">{{ pr.puntos_proyectados }}</span>
+                                    <span class="mc-delta-pts"></span>
+                                </td>
+                                <td class="mc-cell-num" style="color:var(--calc-muted); font-weight:800;">
+                                    <span class="mc-val-pos">{{ pr.posicion_media }}º</span>
+                                    <span class="mc-delta-pos"></span>
+                                </td>
+                                <td class="mc-cell-prob">
+                                    <div class="prob-cell-top">
+                                        <div>
+                                            <span class="mc-val-campeon fw-black" style="color:{% if pr.prob_campeon >= 15 %}#b45309{% else %}var(--calc-muted){% endif %};">{{ pr.prob_campeon }}%</span>
+                                            <span class="mc-delta-campeon"></span>
+                                        </div>
+                                    </div>
+                                    <div class="prob-bar-bg"><div class="prob-bar-fill mc-bar-campeon" style="width:{{ pr.prob_campeon }}%; background:#f59e0b;"></div></div>
+                                </td>
+                                <td class="mc-cell-prob">
+                                    <div class="prob-cell-top">
+                                        <div>
+                                            <span class="mc-val-top4 fw-black" style="color:{% if pr.prob_top4 >= 50 %}#2563eb{% else %}var(--calc-muted){% endif %};">{{ pr.prob_top4 }}%</span>
+                                            <span class="mc-delta-top4"></span>
+                                        </div>
+                                    </div>
+                                    <div class="prob-bar-bg"><div class="prob-bar-fill mc-bar-top4" style="width:{{ pr.prob_top4 }}%; background:#3b82f6;"></div></div>
+                                </td>
+                                <td class="mc-cell-prob">
+                                    <div class="prob-cell-top">
+                                        <div>
+                                            <span class="mc-val-europa fw-black" style="color:{% if pr.prob_europa >= 50 %}#d97706{% else %}var(--calc-muted){% endif %};">{{ pr.prob_europa }}%</span>
+                                            <span class="mc-delta-europa"></span>
+                                        </div>
+                                    </div>
+                                    <div class="prob-bar-bg"><div class="prob-bar-fill mc-bar-europa" style="width:{{ pr.prob_europa }}%; background:#f59e0b;"></div></div>
+                                </td>
+                                <td class="mc-cell-prob">
+                                    <div class="prob-cell-top">
+                                        <div>
+                                            <span class="mc-val-descenso fw-black" style="color:{% if pr.prob_descenso >= 30 %}#dc2626{% else %}var(--calc-muted){% endif %};">{{ pr.prob_descenso }}%</span>
+                                            <span class="mc-delta-descenso"></span>
+                                        </div>
+                                    </div>
+                                    <div class="prob-bar-bg"><div class="prob-bar-fill mc-bar-descenso" style="width:{{ pr.prob_descenso }}%; background:#ef4444;"></div></div>
+                                </td>
+                                <td class="mc-cell-num">
+                                    <button type="button" class="btn btn-sm btn-light btn-toggle-histogram" data-team-id="{{ c.equipo_id }}" title="Ver distribución exacta de puestos (1º-16º)">
+                                        <i class="fa-solid fa-chart-simple" style="color:var(--calc-purple);"></i>
+                                        <span class="btn-hist-txt">Desglose</span>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr class="mc-dist-row" id="mc-dist-row-{{ c.equipo_id }}" style="display:none;" data-dist-team="{{ c.equipo_id }}">
+                                <td colspan="9" style="padding:0 12px 10px 12px; border-bottom:1px solid #e2e8f0; background:#fcfcfd;">
+                                    <div class="mc-histogram-card">
+                                        <div class="mc-hist-top">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img src="{{ c.escudo }}" alt="{{ c.nombre }}" style="width:22px; height:22px; object-fit:contain;" data-crest loading="lazy">
+                                                <strong style="font-size:0.88rem; color:var(--calc-ink);">{{ c.nombre }}</strong>
+                                                <span style="font-size:0.75rem; color:var(--calc-muted);">— Curva de Probabilidad por Puesto</span>
+                                            </div>
+                                            <div class="mc-hist-badges">
+                                                <span class="mc-hist-badge-modal">
+                                                    🎯 Más probable: <strong>{{ modal_pos }}º</strong> (<span class="val-hist-modal-pct">{{ dist[modal_pos|string]|default(0.0) }}%</span>)
+                                                </span>
+                                                <span class="mc-hist-badge-range">
+                                                    📊 Horquilla: <span class="val-hist-range">{{ pr.mejor_puesto|default(1) }}º al {{ pr.peor_puesto|default(16) }}º</span>
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div class="histogram-chart-wrapper" data-chart-team="{{ c.equipo_id }}">
+                                            {%- for pos in range(1, 17) -%}
+                                            {%- set pos_str = pos|string -%}
+                                            {%- set pct = dist[pos_str]|default(0.0) -%}
+                                            {%- set is_modal = (pos == modal_pos) -%}
+                                            {%- if comp_nombre == 'Primera' -%}
+                                                {%- if pos == 1 -%}{%- set bar_col = '#f59e0b' -%}
+                                                {%- elif pos <= 4 -%}{%- set bar_col = '#3b82f6' -%}
+                                                {%- elif pos <= 7 -%}{%- set bar_col = '#f97316' -%}
+                                                {%- elif pos >= 14 -%}{%- set bar_col = '#ef4444' -%}
+                                                {%- else -%}{%- set bar_col = '#94a3b8' -%}{%- endif -%}
+                                            {%- else -%}
+                                                {%- if pos == 1 -%}{%- set bar_col = '#f59e0b' -%}
+                                                {%- elif pos <= 2 -%}{%- set bar_col = '#3b82f6' -%}
+                                                {%- elif pos <= 6 -%}{%- set bar_col = '#f97316' -%}
+                                                {%- elif pos >= 14 -%}{%- set bar_col = '#ef4444' -%}
+                                                {%- else -%}{%- set bar_col = '#94a3b8' -%}{%- endif -%}
+                                            {%- endif -%}
+                                            {%- set bar_h = [pct * 1.8, 3]|max -%}
+                                            <div class="histogram-col {% if is_modal %}is-modal{% endif %}" data-pos="{{ pos }}" title="Puesto {{ pos }}º: {{ pct }}% de probabilidad">
+                                                <span class="histogram-bar-pct" {% if pct < 3.0 %}style="display:none;"{% endif %}>{{ pct }}%</span>
+                                                <div class="histogram-bar" style="--bar-h:{{ bar_h }}px; --bar-c:{{ bar_col }}; --bar-o:{% if pct > 0 %}1{% else %}0.18{% endif %};"></div>
+                                                <span class="histogram-pos-label">{{ pos }}º</span>
+                                            </div>
+                                            {%- endfor -%}
+                                        </div>
+
+                                        <div class="mc-hist-legend">
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <span><span class="legend-dot" style="background:#f59e0b;"></span> Campeón</span>
+                                                <span><span class="legend-dot" style="background:#3b82f6;"></span> {% if comp_nombre == 'Primera' %}Champions{% else %}Ascenso Directo{% endif %}</span>
+                                                <span><span class="legend-dot" style="background:#f97316;"></span> {% if comp_nombre == 'Primera' %}Europa (5º-7º){% else %}Playoff (3º-6º){% endif %}</span>
+                                                <span><span class="legend-dot" style="background:#ef4444;"></span> Descenso (14º-16º)</span>
+                                            </div>
+                                            <span>La barra resaltada indica el desenlace estadístico más probable.</span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {%- endfor -%}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             PESTAÑA 3: MATRIZ DE DIFICULTAD DE CALENDARIO (SoS)
+             ============================================================== -->
+        <section class="tab-pane-content" id="tab-sos" role="tabpanel" aria-labelledby="tab-link-sos">
+            <div style="margin-bottom:14px;">
+                <h3 style="margin:0; font-size:1.15rem; font-weight:900; color:var(--calc-ink);">
+                    <i class="fa-solid fa-fire-flame-curved text-danger me-1"></i> Fuerza del Calendario Restante (Strength of Schedule)
+                </h3>
+                <p style="font-size:0.84rem; color:var(--calc-muted); margin-top:4px;">
+                    Analiza el calendario restante ponderando la media de puntos de los rivales pendientes, el equilibrio Casa/Fuera y los enfrentamientos directos.
+                </p>
+            </div>
+
+            <div class="sos-toolbar">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <input type="search" id="sos-search-input" class="form-control form-control-sm" placeholder="🔍 Filtrar club..." style="min-width:200px;" aria-label="Buscar club en matriz de dificultad">
+                    <div class="sos-filter-pills" role="group" aria-label="Filtrar por dificultad">
+                        <button type="button" class="sos-filter-pill active" data-sos-filter="all">Todos ({{ clasificacion|length }})</button>
+                        <button type="button" class="sos-filter-pill" data-sos-filter="hard">🔥 Exigente</button>
+                        <button type="button" class="sos-filter-pill" data-sos-filter="medium">⚖️ Equilibrado</button>
+                        <button type="button" class="sos-filter-pill" data-sos-filter="easy">🟢 Favorable</button>
+                    </div>
+                </div>
+                <select id="sos-sort-select" class="form-select form-select-sm" style="width:auto;" aria-label="Ordenar tarjetas de calendario">
+                    <option value="pos_asc">Orden: Posición en tabla</option>
+                    <option value="sos_desc">Orden: Calendario más difícil</option>
+                    <option value="sos_asc">Orden: Calendario más asequible</option>
+                    <option value="home_desc">Orden: Más partidos en casa</option>
+                </select>
+            </div>
+
+            <div class="sos-grid" id="sos-cards-grid">
+                {%- for c in clasificacion -%}
+                {%- set sos = dificultad.get(c.equipo_id, {}) -%}
+                <article class="sos-club-card"
+                    data-sos-name="{{ c.nombre }}"
+                    data-sos-pos="{{ c.posicion }}"
+                    data-sos-pts="{{ sos.get('media_puntos_rivales', 0.0) }}"
+                    data-sos-home="{{ sos.get('partidos_casa', 0) }}"
+                    data-sos-stars="{{ sos.get('nivel_estrellas', 3) }}"
+                    data-sos-label="{{ sos.get('etiqueta', '') }}">
+
+                    <div class="sos-card-head">
+                        <a href="/equipo/{{ c.equipo_id }}" class="sos-club-link">
+                            <img src="{{ c.escudo }}" alt="{{ c.nombre }}" data-crest loading="lazy">
+                            <div>
+                                <strong style="font-size:0.95rem;">{{ c.nombre }}</strong>
+                                <div style="font-size:0.75rem; color:var(--calc-muted);" class="num-mono">{{ c.posicion }}º en la tabla • {{ c.puntos }} pts</div>
+                            </div>
+                        </a>
+                        <span class="sos-badge-pill" style="background:{{ sos.get('badge_bg', '#f1f5f9') }}; color:{{ sos.get('badge_col', '#475569') }};">
+                            {{ sos.get('etiqueta', 'Sin datos') }}
+                        </span>
+                    </div>
+
+                    <div class="sos-metrics-row">
+                        <div>
+                            <div style="color:var(--calc-muted); font-size:0.68rem; font-weight:800; text-transform:uppercase;">Media Rivales</div>
+                            <strong class="num-mono" style="font-size:1.05rem;">{{ sos.get('media_puntos_rivales', 0.0) }} pts</strong>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="color:var(--calc-muted); font-size:0.68rem; font-weight:800; text-transform:uppercase;">Sedes Restantes</div>
+                            <strong class="num-mono" style="font-size:0.9rem;">{{ sos.get('partidos_casa', 0) }} Casa / {{ sos.get('partidos_fuera', 0) }} Fuera</strong>
+                        </div>
+                    </div>
+
+                    {%- if sos.duelos_directos -%}
+                    <div style="display:flex; flex-direction:column; gap:5px;">
+                        <div style="font-size:0.7rem; font-weight:800; color:var(--calc-muted); text-transform:uppercase;">
+                            <i class="fa-solid fa-crosshairs text-danger me-1"></i> Duelos Directos Restantes:
+                        </div>
+                        {%- for d in sos.duelos_directos -%}
+                        <div class="sos-duel-row">
+                            <span>J{{ d.jornada }} vs <strong>{{ d.rival_nombre }}</strong> ({{ d.rival_posicion }}º)</span>
+                            <span style="font-size:0.68rem; font-weight:800; color:{% if d.condicion == 'CASA' %}#059669{% else %}#dc2626{% endif %};">{{ d.condicion }}</span>
+                        </div>
+                        {%- endfor -%}
+                    </div>
+                    {%- endif -%}
+
+                    {%- if sos.hoja_ruta_partidos -%}
+                    <div style="margin-top:2px;">
+                        <div style="font-size:0.7rem; font-weight:800; color:var(--calc-muted); text-transform:uppercase; margin-bottom:6px;">
+                            <i class="fa-solid fa-route text-primary me-1"></i> Hoja de Ruta Restante ({{ sos.hoja_ruta_partidos|length }} Jornadas):
+                        </div>
+                        <div class="sos-route-chips">
+                            {%- for r in sos.hoja_ruta_partidos -%}
+                            <span class="sos-route-chip" style="--chip-bg:{{ r.dificultad_bg }}; --chip-c:{{ r.dificultad_color }};" title="Jornada {{ r.jornada }} • vs {{ r.rival_nombre }} ({{ r.rival_posicion }}º · {{ r.rival_puntos }} pts) • Condición: {{ r.condicion }}">
+                                <span style="opacity:0.75;">J{{ r.jornada }}</span>
+                                <strong style="text-transform:uppercase;">{{ r.rival_id }}</strong>
+                                <span style="font-size:0.6rem; opacity:0.85;">({{ r.condicion[0] }})</span>
+                            </span>
+                            {%- endfor -%}
+                        </div>
+                    </div>
+                    {%- endif -%}
+
+                    <div class="sos-card-footer">
+                        <span style="font-size:0.74rem; color:var(--calc-muted); font-weight:600;">{{ cortes.estados_clubes.get(c.equipo_id, {}).get('estado_descenso', '') }}</span>
+                        <a href="/simulador?eq1={{ c.equipo_id }}&eq2={% if sos.duelos_directos %}{{ sos.duelos_directos[0].rival_id }}{% else %}fcb{% endif %}" target="_blank" rel="noopener" style="font-size:0.75rem; font-weight:800; color:var(--calc-accent); text-decoration:none; white-space:nowrap;">
+                            Simular Duelo ↗
+                        </a>
+                    </div>
+                </article>
+                {%- endfor -%}
+            </div>
+
+            <div id="sos-empty-state" class="montecarlo-card" style="display:none; text-align:center; margin-top:16px;">
+                <p style="margin:0; color:var(--calc-muted); font-weight:700;">Ningún club coincide con el filtro actual.</p>
+            </div>
+        </section>
+
+        <!-- MODAL DE COMPARTICIÓN & EXPORTACIÓN SOCIAL -->
+        <div id="modal-share-scenario" class="calc-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
+            <div class="calc-modal-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--calc-border); padding-bottom:12px; margin-bottom:16px;">
+                    <h4 id="modal-share-title" style="margin:0; font-size:1.05rem; font-weight:900; color:var(--calc-ink);">
+                        <i class="fa-solid fa-share-nodes text-success me-1"></i> Compartir Escenario de Liga
+                    </h4>
+                    <button type="button" class="btn btn-sm btn-link p-0" id="btn-close-share-modal" style="color:var(--calc-muted); font-size:1.1rem;" aria-label="Cerrar modal">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <label for="input-share-url" style="font-size:0.73rem; font-weight:800; color:var(--calc-muted); text-transform:uppercase; display:block; margin-bottom:6px;">
+                        <i class="fa-solid fa-link text-primary me-1"></i> Enlace Directo Interactivo (URL Permanente)
+                    </label>
+                    <div class="d-flex gap-2">
+                        <input type="text" id="input-share-url" readonly class="form-control form-control-sm num-mono" style="background:#f8fafc; flex:1;">
+                        <button type="button" class="btn btn-sm btn-primary" id="btn-copy-share-url">
+                            <i class="fa-regular fa-copy"></i> Copiar Link
+                        </button>
+                    </div>
+                    <div id="toast-url-copied" class="calc-copy-toast">
+                        <i class="fa-solid fa-circle-check"></i> ¡Enlace copiado al portapapeles! Cualquiera que lo abra verá tus pronósticos.
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+                        <label for="textarea-share-summary" style="font-size:0.73rem; font-weight:800; color:var(--calc-muted); text-transform:uppercase; margin:0;">
+                            <i class="fa-solid fa-trophy text-warning me-1"></i> Resumen Listo para Discord / Telegram
+                        </label>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-share-text">
+                            <i class="fa-regular fa-clipboard"></i> Copiar Texto
+                        </button>
+                    </div>
+                    <textarea id="textarea-share-summary" readonly class="form-control form-control-sm num-mono" rows="6" style="background:#f8fafc;"></textarea>
+                    <div id="toast-text-copied" class="calc-copy-toast">
+                        <i class="fa-solid fa-circle-check"></i> ¡Resumen copiado! Listo para pegar en el foro o Discord.
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end;">
+                    <button type="button" class="btn btn-sm btn-light" id="btn-close-share-modal-footer">Cerrar</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- DOCK FLOTANTE MÓVIL (FASE 8) -->
+    <div id="mobile-sticky-dock" class="mobile-sticky-dock" aria-label="Resumen rápido móvil">
+        <div class="dock-info-group">
+            <div class="dock-stat-cell" title="Líder actual en tu simulación">
+                <img id="dock-campeon-shield" src="" alt="Líder" class="dock-team-shield" data-crest>
+                <div>
+                    <div style="font-size:0.62rem; font-weight:800; color:var(--calc-muted); text-transform:uppercase;">🏆 Líder</div>
+                    <div style="font-weight:900; color:var(--calc-ink);">
+                        <span id="dock-campeon-name">-</span>
+                        <span id="dock-campeon-pts" class="num-mono" style="color:#b45309; font-size:0.75rem;">(- pts)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dock-stat-cell" id="dock-myteam-section" style="display:none; border-left:1px solid var(--calc-border); padding-left:12px;">
+                <img id="dock-myteam-shield" src="" alt="Mi Club" class="dock-team-shield" data-crest>
+                <div>
+                    <div style="font-size:0.62rem; font-weight:800; color:var(--calc-muted); text-transform:uppercase;">🎯 Mi Club</div>
+                    <div style="font-weight:900; color:var(--calc-ink);">
+                        <span id="dock-myteam-pos" class="num-mono">-º</span>
+                        <span id="dock-myteam-delta" style="font-size:0.72rem;"></span>
+                        <span id="dock-myteam-pts" class="num-mono" style="color:var(--calc-accent); font-size:0.75rem;">(- pts)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-sm btn-primary" id="btn-dock-scroll-table">
+            <i class="fa-solid fa-table-list"></i> Tabla
+        </button>
+    </div>
+
+    <!-- TOASTS GLOBALES NO INTRUSIVOS -->
+    <div id="calc-toast-container" class="calc-toast-container" aria-live="polite"></div>
+
+    <!-- PAYLOAD BOOTSTRAP JSON -->
+    <script id="calc-bootstrap-data" type="application/json">
+    {
+        "compActual": {{ comp_nombre|lower|tojson }},
+        "tablaOriginal": [
+            {%- for c in clasificacion -%}
+            {
+                "posicion_original": {{ c.posicion|tojson }},
+                "posicion": {{ c.posicion|tojson }},
+                "equipo_id": {{ c.equipo_id|tojson }},
+                "nombre": {{ c.nombre|tojson }},
+                "escudo": {{ c.escudo|tojson }},
+                "color": {{ c.color|tojson }},
+                "pj": {{ c.pj|tojson }},
+                "pg": {{ c.pg|tojson }},
+                "pe": {{ c.pe|tojson }},
+                "pp": {{ c.pp|tojson }},
+                "gf": {{ c.gf|tojson }},
+                "gc": {{ c.gc|tojson }},
+                "dif": {{ c.dif|tojson }},
+                "puntos": {{ c.puntos|tojson }}
+            }{%- if not loop.last %},{% endif -%}
+            {%- endfor -%}
+        ],
+        "partidosMap": {
+            {%- set m_first = namespace(v=true) -%}
+            {%- for j_num, p_list in calendario.items() -%}
+                {%- for p in p_list -%}
+                    {%- if not m_first.v %},{% endif %}{%- set m_first.v = false -%}
+                    {{ p.id_partido|tojson }}: {
+                        "id": {{ p.id_partido|tojson }},
+                        "jornada": {{ j_num|tojson }},
+                        "local_id": {{ p.local_id|tojson }},
+                        "visitante_id": {{ p.visitante_id|tojson }},
+                        "prediccion_ia": {{ p.prediccion_ia|tojson }}
+                    }
+                {%- endfor -%}
+            {%- endfor -%}
+        },
+        "proyeccionesBase": {{ proyecciones|tojson }},
+        "estadosClubes": {{ cortes.estados_clubes|tojson }},
+        "mapaDificultad": {{ dificultad|tojson }}
+    }
+    </script>
+
+    {% include '_footer.html' %}
+</body>
+</html>

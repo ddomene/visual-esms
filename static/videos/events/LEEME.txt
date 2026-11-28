@@ -1,0 +1,28 @@
+========================================================================
+CARPETA DE VÍDEOS DE JUGADAS DESTACADAS (REPETICIONES Y ANIMACIONES TV)
+========================================================================
+
+Si deseas reproducir clips de vídeo reales (formato .mp4) durante la
+retransmisión en vivo en lugar o además de las animaciones vectoriales SVG,
+puedes colocar aquí los siguientes archivos:
+
+1. gol.mp4        -> Celebración / repetición de Gol
+2. penalti.mp4    -> Señalización / lanzamiento de Penalti
+3. roja.mp4       -> Expulsión / Tarjeta Roja directa
+4. amarilla.mp4   -> Amonestación / Tarjeta Amarilla
+5. corner.mp4     -> Lanzamiento de Córner / Saque de esquina
+6. cambio.mp4     -> Sustitución de jugadores
+7. lesion.mp4     -> Asistencia médica sobre el césped
+
+RECOMENDACIONES DE VÍDEO:
+- Formato: MP4 (H.264 / AAC)
+- Duración sugerida: entre 2 y 4 segundos
+- Resolución recomendada: 1280x720 (720p) o 1920x1080 (1080p)
+- El reproductor reproduce en bucle/autoplay con sonido silenciado para
+  permitir que se escuche al locutor de voz y los efectos de sonido.
+
+NOTA:
+Si no colocas ningún vídeo, el sistema utilizará automáticamente las
+animaciones gráficas SVG vectoriales y diseño TV broadcast diseñadas
+con efectos de pulso, giros y marcadores LED.
+

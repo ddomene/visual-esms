@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cargar Resultados del Foro - {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #e11d48;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #fbbf24;
+            --silver: #94a3b8;
+            --bronze: #b45309;
+            --copa-red: #dc2626;
+            --regional-green: #10b981;
+            --supercopa-indigo: #4f46e5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* NAVBAR IDENTICO AL HUB */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+            border-bottom: 4px solid var(--accent);
+        }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; }
+        .logo-area { display: flex; align-items: center; gap: 12px; text-decoration: none; color: white; }
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px; height: 40px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; font-weight: 800;
+        }
+        .logo-text { font-size: 1.15rem; font-weight: 800; text-transform: uppercase; }
+        .logo-text span { color: var(--accent); }
+
+        /* SECTOR DE EQUIPOS EN FONDO OSCURO */
+        .teams-ticker-zone {
+            background-color: var(--primary);
+            padding: 4px 0 16px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+            margin-top: 4px;
+        }
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--accent);
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+        }
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+        }
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite;
+        }
+        .marquee:hover .marquee-content {
+            animation-play-state: paused;
+        }
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+        .mini-shield.div-1 { border: 2px solid var(--gold); }
+        .mini-shield.div-2 { border: 2px solid var(--silver); }
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* HEADER DE SECCIÓN */
+        .page-header {
+            padding: 36px 0 26px;
+            text-align: center;
+        }
+        .page-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(225, 29, 72, 0.1);
+            color: var(--accent);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        .page-title {
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        /* GRID DE COMPETICIONES */
+        .competitions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        /* TARJETA DE COMPETICIÓN */
+        .comp-card {
+            background-color: var(--surface);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.02);
+            text-decoration: none;
+            color: inherit;
+        }
+        .comp-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -3px rgba(15, 23, 42, 0.08);
+            border-color: rgba(15, 23, 42, 0.15);
+        }
+
+        .comp-card.primera { border-top: 5px solid var(--accent); }
+        .comp-card.segunda { border-top: 5px solid #3b82f6; }
+        .comp-card.copa { border-top: 5px solid var(--copa-red); }
+        .comp-card.federacion { border-top: 5px solid var(--supercopa-indigo); }
+        .comp-card.regional { border-top: 5px solid var(--regional-green); }
+
+        .comp-header {
+            padding: 24px 24px 16px;
+            position: relative;
+        }
+        .comp-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 14px;
+        }
+        .comp-card.primera .comp-icon { background-color: rgba(225, 29, 72, 0.1); color: var(--accent); }
+        .comp-card.segunda .comp-icon { background-color: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .comp-card.copa .comp-icon { background-color: rgba(220, 38, 38, 0.1); color: var(--copa-red); }
+        .comp-card.federacion .comp-icon { background-color: rgba(79, 70, 229, 0.1); color: var(--supercopa-indigo); }
+        .comp-card.regional .comp-icon { background-color: rgba(16, 185, 129, 0.1); color: var(--regional-green); }
+
+        .comp-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+        .comp-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            min-height: 40px;
+        }
+
+        .comp-body {
+            padding: 16px 24px 24px;
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            background-color: rgba(248, 250, 252, 0.5);
+        }
+        .comp-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .stat-val {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .stat-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .comp-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 11px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: white;
+            text-align: center;
+            transition: opacity 0.2s;
+        }
+        .comp-card.primera .comp-btn { background-color: var(--accent); }
+        .comp-card.segunda .comp-btn { background-color: #3b82f6; }
+        .comp-card.copa .comp-btn { background-color: var(--copa-red); }
+        .comp-card.federacion .comp-btn { background-color: var(--supercopa-indigo); }
+        .comp-card.regional .comp-btn { background-color: var(--regional-green); }
+        .comp-btn:hover { opacity: 0.9; }
+
+        /* FOOTER */
+        .footer {
+            background-color: var(--primary);
+            color: var(--text-muted);
+            padding: 30px 0;
+            text-align: center;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon">{{ site_name }}</div>
+                <div class="logo-text">{{ site_name }} <span>Manager Hub</span></div>
+            </a>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <a href="/admin" style="color: #34d399; text-decoration: none; font-size: 0.88rem; font-weight: 700;">
+                    <i class="fa-solid fa-user-shield me-1"></i> Panel Admin
+                </a>
+                <a href="/cargar_datos" style="color: #cbd5e1; text-decoration: none; font-size: 0.88rem; font-weight: 700;">
+                    <i class="fa-solid fa-cloud-arrow-down me-1"></i> Cargar Plantillas
+                </a>
+                <a href="/actualizar_presupuestos" style="color: #cbd5e1; text-decoration: none; font-size: 0.88rem; font-weight: 700;">
+                    <i class="fa-solid fa-wallet me-1"></i> Presupuestos
+                </a>
+                <a href="/logout" style="color: #fda4af; text-decoration: none; font-size: 0.88rem; font-weight: 700;">
+                    <i class="fa-solid fa-right-from-bracket me-1"></i> Salir
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- TICKER EQUIPOS -->
+    <section class="teams-ticker-zone">
+        <div class="container">
+            <div class="ticker-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="container">
+        <header class="page-header">
+            <div class="page-badge"><i class="fa-solid fa-file-lines"></i> ESMS Match Reports & Resultados</div>
+            <h2 class="page-title">Descarga de Resultados del Foro</h2>
+            <p class="page-subtitle">Selecciona la competición para sincronizar los marcadores, actas y reportes individuales (.txt) publicados en los subforos oficiales de Foroactivo.</p>
+            <div style="margin-top: 14px;">
+                <button type="button" class="btn btn-sm btn-success fw-bold d-inline-flex align-items-center gap-2" onclick="abrirModalImportarZip()" style="padding: 10px 18px; border-radius: 8px; font-size: 0.9rem; cursor: pointer; border: none; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);">
+                    <i class="fa-solid fa-file-arrow-up"></i> Importar ZIP de Jornada
+                </button>
+            </div>
+        </header>
+
+        <div class="competitions-grid">
+            
+            <!-- 1. PRIMERA DIVISIÓN -->
+            <a href="/cargar_resultados/primera" class="comp-card primera">
+                <div class="comp-header">
+                    <div class="comp-icon"><i class="fas fa-medal"></i></div>
+                    <h3 class="comp-title">1ª División</h3>
+                    <p class="comp-desc">Descarga las actas y marcadores de las jornadas de 1ª División.</p>
+                </div>
+                <div class="comp-body">
+                    <div class="comp-stats">
+                        <div class="stat-item"><div class="stat-val">30 Jornadas</div><div class="stat-label">Calendario</div></div>
+                        <div class="stat-item"><div class="stat-val">16 Equipos</div><div class="stat-label">Categoría</div></div>
+                    </div>
+                    <div class="comp-btn"><i class="fa-solid fa-cloud-arrow-down"></i> Cargar 1ª División</div>
+                </div>
+            </a>
+
+            <!-- 2. SEGUNDA DIVISIÓN -->
+            <a href="/cargar_resultados/segunda" class="comp-card segunda">
+                <div class="comp-header">
+                    <div class="comp-icon"><i class="fas fa-bullseye"></i></div>
+                    <h3 class="comp-title">2ª División</h3>
+                    <p class="comp-desc">Descarga las actas y marcadores de las jornadas de 2ª División.</p>
+                </div>
+                <div class="comp-body">
+                    <div class="comp-stats">
+                        <div class="stat-item"><div class="stat-val">30 Jornadas</div><div class="stat-label">Calendario</div></div>
+                        <div class="stat-item"><div class="stat-val">16 Equipos</div><div class="stat-label">Categoría</div></div>
+                    </div>
+                    <div class="comp-btn"><i class="fa-solid fa-cloud-arrow-down"></i> Cargar 2ª División</div>
+                </div>
+            </a>
+
+            <!-- 3. COPA DEL REY -->
+            <a href="/cargar_resultados/rey" class="comp-card copa">
+                <div class="comp-header">
+                    <div class="comp-icon"><i class="fas fa-crown"></i></div>
+                    <h3 class="comp-title">Copa del Rey</h3>
+                    <p class="comp-desc">Rondas eliminatorias de la Copa del Rey con sus actas completas de partido.</p>
+                </div>
+                <div class="comp-body">
+                    <div class="comp-stats">
+                        <div class="stat-item"><div class="stat-val">Eliminatorias</div><div class="stat-label">Formato</div></div>
+                        <div class="stat-item"><div class="stat-val">32 Clubes</div><div class="stat-label">Participantes</div></div>
+                    </div>
+                    <div class="comp-btn"><i class="fa-solid fa-cloud-arrow-down"></i> Cargar Copa del Rey</div>
+                </div>
+            </a>
+
+            <!-- 4. COPA FEDERACIÓN -->
+            <a href="/cargar_resultados/federacion" class="comp-card federacion">
+                <div class="comp-header">
+                    <div class="comp-icon"><i class="fas fa-shield-halved"></i></div>
+                    <h3 class="comp-title">Copa Federación</h3>
+                    <p class="comp-desc">Resultados de la fase liga (J1 a J8) y eliminatorias directas hasta la Final.</p>
+                </div>
+                <div class="comp-body">
+                    <div class="comp-stats">
+                        <div class="stat-item"><div class="stat-val">Liga + KO</div><div class="stat-label">Formato</div></div>
+                        <div class="stat-item"><div class="stat-val">32 Clubes</div><div class="stat-label">Participantes</div></div>
+                    </div>
+                    <div class="comp-btn"><i class="fa-solid fa-cloud-arrow-down"></i> Cargar Federación</div>
+                </div>
+            </a>
+
+            <!-- 5. COPA REGIONAL -->
+            <a href="/cargar_resultados/regional" class="comp-card regional">
+                <div class="comp-header">
+                    <div class="comp-icon"><i class="fas fa-flag"></i></div>
+                    <h3 class="comp-title">Copa Regional</h3>
+                    <p class="comp-desc">Derbis y eliminatorias regionales disputadas por los clubes clasificados.</p>
+                </div>
+                <div class="comp-body">
+                    <div class="comp-stats">
+                        <div class="stat-item"><div class="stat-val">Derbis KO</div><div class="stat-label">Formato</div></div>
+                        <div class="stat-item"><div class="stat-val">16 Clubes</div><div class="stat-label">Proximidad</div></div>
+                    </div>
+                    <div class="comp-btn"><i class="fa-solid fa-cloud-arrow-down"></i> Cargar Regional</div>
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p>{{ site_footer }}</p>
+        </div>
+    </footer>
+
+    {% include '_modal_zip_jornada.html' %}
+</body>
+</html>
+

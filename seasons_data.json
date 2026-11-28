@@ -1,0 +1,17 @@
+{
+  "temporada_por_defecto": "T1",
+  "temporadas": [
+    {
+      "id": "T1",
+      "numero": 1,
+      "nombre": "Temporada 1",
+      "subtitulo": "Temporada Inicial",
+      "carpeta": ".",
+      "estado": "En Curso",
+      "fecha_creacion": "2026-11-28",
+      "divisiones": {}
+    }
+  ],
+  "palmares_historico": [],
+  "ascensos_historico": []
+}

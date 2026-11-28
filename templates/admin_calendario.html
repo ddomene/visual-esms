@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Calendario • Admin {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #e11d48;
+            --accent-hover: #be123c;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* BARRA SUPERIOR ADMIN */
+        .admin-top-nav {
+            background: #0f172a;
+            color: white;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .admin-top-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: white;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-nav-link:hover {
+            background: #e11d48;
+            border-color: #e11d48;
+        }
+
+        /* HEADER HERO */
+        .admin-header-box {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px 32px;
+            margin: 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03);
+        }
+
+        .admin-header-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #0f172a;
+            margin: 0 0 6px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .admin-header-title span {
+            color: var(--accent);
+        }
+
+        .admin-header-sub {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        /* STATS PILLS */
+        .header-stats-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat-badge-pill {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-badge-num {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .stat-badge-lbl {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* GRID PRINCIPAL: FORMULARIO + ASISTENTE */
+        .admin-grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .admin-grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* TARJETAS DE FORMULARIO */
+        .card-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03);
+        }
+
+        .card-panel-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0 0 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-panel-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0 0 20px 0;
+        }
+
+        /* CAMPOS DEL FORMULARIO */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 0.92rem;
+            font-family: inherit;
+            color: var(--text-main);
+            background: #ffffff;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* CHIPS RÁPIDOS */
+        .quick-chips-box {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .quick-chip-btn {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .quick-chip-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .btn-submit-form {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-submit-form:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+        }
+
+        /* TABLA DE EVENTOS */
+        .events-table-wrap {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .events-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            text-align: left;
+            background: white;
+        }
+
+        .events-table th {
+            background: #0f172a;
+            color: white;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 12px 14px;
+        }
+
+        .events-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .events-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .table-comp-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-trophy-thumb {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .table-event-name {
+            font-weight: 900;
+            color: #0f172a;
+            font-size: 0.95rem;
+        }
+
+        .table-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .status-badge-planificado { background: #dbeafe; color: #1e40af; }
+        .status-badge-en-curso { background: #ffe4e6; color: #be123c; }
+        .status-badge-finalizado { background: #d1fae5; color: #065f46; }
+
+        .btn-table-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+
+        .btn-table-action:hover {
+            color: var(--text-main);
+            background: #f1f5f9;
+        }
+
+        .btn-table-action.delete:hover {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fca5a5;
+        }
+
+        /* MODAL DE EDICIÓN */
+        .modal-edit-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-edit-backdrop.open {
+            display: flex;
+        }
+
+        .modal-edit-box {
+            background: white;
+            border-radius: 18px;
+            max-width: 520px;
+            width: 100%;
+            padding: 28px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+        }
+
+        .toast-notify {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #0f172a;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            z-index: 10000;
+        }
+
+        .toast-notify.show {
+            display: flex;
+            animation: slideUp 0.25s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR ADMIN -->
+    <header class="admin-top-nav">
+        <div class="container admin-top-content">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="background: var(--accent); color: white; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 800;">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </div>
+                <h1 style="font-size: 1.15rem; font-weight: 900; margin: 0; text-transform: uppercase;">{{ site_name }} <span>Admin • Calendario</span></h1>
+            </div>
+
+            <div class="admin-nav-actions">
+                <a href="/calendario" class="btn-nav-link" target="_blank">
+                    <i class="fa-solid fa-eye"></i> Ver Calendario Público
+                </a>
+                <a href="/admin" class="btn-nav-link">
+                    <i class="fa-solid fa-arrow-left"></i> Volver al Panel Admin
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- HEADER HERO -->
+        <section class="admin-header-box">
+            <div>
+                <h2 class="admin-header-title">
+                    Gestión del <span>Calendario Oficial</span>
+                </h2>
+                <p class="admin-header-sub">
+                    Da de alta nuevas jornadas de Liga (1ª y 2ª División simultáneas), rondas eliminatorias de Copa y actualiza las fechas clave de la <strong>{{ temporada_actual.nombre }}</strong>.
+                </p>
+            </div>
+
+            <div class="header-stats-row">
+                <div class="stat-badge-pill">
+                    <div style="color: #2563eb; font-size: 1.2rem;"><i class="fa-solid fa-list-check"></i></div>
+                    <div>
+                        <div class="stat-badge-num">{{ total_eventos }}</div>
+                        <div class="stat-badge-lbl">Total Citas</div>
+                    </div>
+                </div>
+
+                <div class="stat-badge-pill">
+                    <div style="color: #059669; font-size: 1.2rem;"><i class="fa-solid fa-clock"></i></div>
+                    <div>
+                        <div class="stat-badge-num">{{ planificados }}</div>
+                        <div class="stat-badge-lbl">Planificados</div>
+                    </div>
+                </div>
+
+                <div class="stat-badge-pill">
+                    <div style="color: #d97706; font-size: 1.2rem;"><i class="fa-solid fa-flag-checkered"></i></div>
+                    <div>
+                        <div class="stat-badge-num">{{ finalizados }}</div>
+                        <div class="stat-badge-lbl">Finalizados</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LAYOUT DE 2 COLUMNAS: FORMULARIO ALTA + ASISTENTE -->
+        <div class="admin-grid-layout">
+            
+            <!-- COLUMNA 1: FORMULARIO DAR DE ALTA EVENTO -->
+            <section class="card-panel">
+                <h3 class="card-panel-title">
+                    <i class="fa-solid fa-calendar-plus" style="color: var(--accent);"></i>
+                    Dar de Alta Evento
+                </h3>
+                <p class="card-panel-sub">
+                    Añade una jornada o eliminatoria al calendario oficial.
+                </p>
+
+                <form id="formCrearEvento" onsubmit="crearEventoSubmit(event)">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label" for="evFecha">Fecha <span style="color: var(--accent);">*</span></label>
+                            <input type="date" id="evFecha" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="evHora">Hora ESMS</label>
+                            <input type="text" id="evHora" class="form-input" value="20:00" placeholder="20:00">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="evCompeticion">Competición <span style="color: var(--accent);">*</span></label>
+                        <select id="evCompeticion" class="form-select" onchange="autoCompletarCompeticion(this.value)" required>
+                            <option value="liga">Liga (1ª y 2ª División simultáneas)</option>
+                            <option value="primera">Primera División</option>
+                            <option value="segunda">Segunda División</option>
+                            <option value="rey">Copa del Rey</option>
+                            <option value="federacion">Copa Federación</option>
+                            <option value="regional">Copa Regional</option>
+                            <option value="supercopa">Supercopa {{ site_name }}</option>
+                            {% for c in competiciones_activas %}{% if not c.is_builtin %}
+                            <option value="{{ c.slug }}">{{ c.nombre }}</option>
+                            {% endif %}{% endfor %}
+                            <option value="otro">Especial / Mercado</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="evEvento">Nombre del Evento <span style="color: var(--accent);">*</span></label>
+                        <input type="text" id="evEvento" class="form-input" placeholder="Ej: Jornada 20" required>
+                        <div class="quick-chips-box">
+                            <span class="quick-chip-btn" onclick="rellenarEvento('Jornada 20')">J20</span>
+                            <span class="quick-chip-btn" onclick="rellenarEvento('Jornada 21')">J21</span>
+                            <span class="quick-chip-btn" onclick="rellenarEvento('Jornada 22')">J22</span>
+                            <span class="quick-chip-btn" onclick="rellenarEvento('Cuartos de Final')">Cuartos</span>
+                            <span class="quick-chip-btn" onclick="rellenarEvento('Semifinales')">Semis</span>
+                            <span class="quick-chip-btn" onclick="rellenarEvento('Gran Final')">Final</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="evEstado">Estado</label>
+                        <select id="evEstado" class="form-select">
+                            <option value="Planificado" selected>Planificado</option>
+                            <option value="En curso">En curso</option>
+                            <option value="Finalizado">Finalizado</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="evDescripcion">Descripción / Observaciones</label>
+                        <textarea id="evDescripcion" class="form-textarea" rows="2" placeholder="Detalles de la jornada o límites de alineación"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit-form" id="btnCrearSubmit">
+                        <i class="fa-solid fa-plus"></i> Guardar Evento en Calendario
+                    </button>
+                </form>
+            </section>
+
+            <!-- COLUMNA 2: ASISTENTE MASIVO DE JORNADAS DE LIGA -->
+            <section class="card-panel">
+                <h3 class="card-panel-title">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="color: #0284c7;"></i>
+                    Generador Masivo de Jornadas (Liga)
+                </h3>
+                <p class="card-panel-sub">
+                    Genera automáticamente un rango de jornadas de Liga (1ª y 2ª División al mismo tiempo) cada 7 días o el intervalo que elijas.
+                </p>
+
+                <form id="formBulkLiga" onsubmit="generarBulkLigaSubmit(event)" style="background: #f8fafc; border: 1px dashed var(--border); border-radius: 12px; padding: 18px; margin-bottom: 24px;">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label" for="bulkStart">Desde Jornada</label>
+                            <input type="number" id="bulkStart" class="form-input" min="1" max="30" value="20" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="bulkEnd">Hasta Jornada</label>
+                            <input type="number" id="bulkEnd" class="form-input" min="1" max="30" value="30" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label" for="bulkDate">Fecha 1ª Jornada</label>
+                            <input type="date" id="bulkDate" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="bulkInterval">Intervalo (Días)</label>
+                            <select id="bulkInterval" class="form-select">
+                                <option value="7" selected>Cada 7 días (Semanal)</option>
+                                <option value="3">Cada 3 días (Mié / Dom)</option>
+                                <option value="4">Cada 4 días</option>
+                                <option value="14">Cada 14 días (Quincenal)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit-form" style="background: #0284c7;">
+                        <i class="fa-solid fa-bolt"></i> Generar Lote de Jornadas
+                    </button>
+                </form>
+
+                <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 14px; font-size: 0.85rem; color: #1e40af;">
+                    <i class="fa-solid fa-circle-info"></i> <strong>Sincronización simultánea:</strong> Las jornadas de Liga se registran automáticamente como disputadas a la vez por Primera y Segunda División. En las copas, si coinciden en la misma fecha (por ejemplo Copa del Rey y Copa Federación), puedes dar de alta ambas para el mismo día y el sistema las mostrará juntas.
+                </div>
+            </section>
+
+        </div>
+
+        <!-- LISTADO COMPLETO DE EVENTOS DEL CALENDARIO -->
+        <section class="card-panel" style="margin-bottom: 50px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
+                <div>
+                    <h3 class="card-panel-title">
+                        <i class="fa-solid fa-calendar-days" style="color: var(--accent);"></i>
+                        Eventos Registrados en la Temporada
+                    </h3>
+                    <p class="card-panel-sub" style="margin: 0;">
+                        Visualiza, edita o elimina cualquier cita del calendario de la {{ temporada_actual.nombre }}.
+                    </p>
+                </div>
+
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="text" id="filtroTabla" onkeyup="filtrarTablaEventos()" placeholder="Buscar evento..." class="form-input" style="max-width: 220px; padding: 6px 12px; font-size: 0.85rem;">
+                </div>
+            </div>
+
+            <div class="events-table-wrap">
+                <table class="events-table" id="tablaEventos">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Competición</th>
+                            <th>Evento</th>
+                            <th>Estado</th>
+                            <th>Observaciones</th>
+                            <th style="text-align: right;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ev in eventos %}
+                        <tr id="fila-{{ ev.id }}">
+                            <td>
+                                <strong style="color: #0f172a;">{{ ev.fecha }}</strong>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ ev.hora or '20:00' }}h</div>
+                            </td>
+                            <td>
+                                <div class="table-comp-cell">
+                                    <img src="{{ ev.icono }}" alt="Trofeo" class="table-trophy-thumb" onerror="this.src='/static/trofeos/liga.png'">
+                                    <div>
+                                        <div style="font-weight: 700; color: #0f172a;">{{ ev.competicion_nombre }}</div>
+                                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">{{ ev.competicion }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="table-event-name">{{ ev.evento }}</span>
+                            </td>
+                            <td>
+                                <span class="table-status-pill status-badge-{{ ev.estado|lower|replace(' ', '-') }}">
+                                    {{ ev.estado }}
+                                </span>
+                            </td>
+                            <td style="color: var(--text-muted); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {{ ev.descripcion }}
+                            </td>
+                            <td style="text-align: right;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    <button type="button" class="btn-table-action" onclick="abrirModalEdicion({{ ev | tojson | forceescape }})" title="Editar evento">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                    <button type="button" class="btn-table-action delete" onclick="eliminarEvento('{{ ev.id }}', '{{ ev.evento }}')" title="Eliminar evento">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE EDICIÓN DE EVENTO -->
+    <div id="modalEdicion" class="modal-edit-backdrop">
+        <div class="modal-edit-box">
+            <h3 style="margin-top: 0; font-size: 1.3rem; font-weight: 900; color: #0f172a;">
+                <i class="fa-solid fa-pen-to-square" style="color: var(--accent);"></i>
+                Editar Evento del Calendario
+            </h3>
+
+            <form id="formEditarEvento" onsubmit="guardarEdicionSubmit(event)">
+                <input type="hidden" id="editId">
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label" for="editFecha">Fecha</label>
+                        <input type="date" id="editFecha" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="editHora">Hora ESMS</label>
+                        <input type="text" id="editHora" class="form-input" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="editCompeticion">Competición</label>
+                    <select id="editCompeticion" class="form-select" required>
+                        <option value="liga">Liga (1ª y 2ª División simultáneas)</option>
+                        <option value="primera">Primera División</option>
+                        <option value="segunda">Segunda División</option>
+                        <option value="rey">Copa del Rey</option>
+                        <option value="federacion">Copa Federación</option>
+                        <option value="regional">Copa Regional</option>
+                        <option value="supercopa">Supercopa {{ site_name }}</option>
+                        {% for c in competiciones_activas %}{% if not c.is_builtin %}
+                        <option value="{{ c.slug }}">{{ c.nombre }}</option>
+                        {% endif %}{% endfor %}
+                        <option value="otro">Especial / Mercado</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="editEvento">Nombre del Evento</label>
+                    <input type="text" id="editEvento" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="editEstado">Estado</label>
+                    <select id="editEstado" class="form-select">
+                        <option value="Planificado">Planificado</option>
+                        <option value="En curso">En curso</option>
+                        <option value="Finalizado">Finalizado</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="editDescripcion">Descripción / Notas</label>
+                    <textarea id="editDescripcion" class="form-textarea" rows="2"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn-nav-link" style="color: #0f172a; background: #f1f5f9; border-color: var(--border);" onclick="cerrarModalEdicion()">Cancelar</button>
+                    <button type="submit" class="btn-submit-form" style="width: auto; margin: 0; padding: 10px 20px;">
+                        <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIÓN -->
+    <div id="toastNotify" class="toast-notify">
+        <i class="fa-solid fa-circle-check" style="color: #34d399; font-size: 1.2rem;"></i>
+        <span id="toastMsg">Operación completada con éxito.</span>
+    </div>
+
+    <!-- PIE DE PÁGINA GLOBAL -->
+    {% include '_footer.html' %}
+
+    <script>
+        // Set default date to today
+        document.addEventListener('DOMContentLoaded', () => {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('evFecha');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = todayStr;
+            }
+            const bulkDateInput = document.getElementById('bulkDate');
+            if (bulkDateInput && !bulkDateInput.value) {
+                bulkDateInput.value = todayStr;
+            }
+        });
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotify');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        function rellenarEvento(texto) {
+            document.getElementById('evEvento').value = texto;
+        }
+
+        function autoCompletarCompeticion(comp) {
+            const desc = document.getElementById('evDescripcion');
+            if (comp === 'liga') {
+                desc.value = 'Disputa simultánea de Primera y Segunda División';
+            } else if (comp === 'rey') {
+                desc.value = 'Eliminatoria a partido único de Copa del Rey';
+            } else if (comp === 'federacion') {
+                desc.value = 'Eliminatoria simultánea de Copa Federación';
+            }
+        }
+
+        // Crear evento
+        async function crearEventoSubmit(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btnCrearSubmit');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+
+            const payload = {
+                fecha: document.getElementById('evFecha').value,
+                hora: document.getElementById('evHora').value || '20:00',
+                competicion: document.getElementById('evCompeticion').value,
+                evento: document.getElementById('evEvento').value,
+                estado: document.getElementById('evEstado').value,
+                descripcion: document.getElementById('evDescripcion').value
+            };
+
+            try {
+                const res = await fetch('/api/calendario/evento', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    showToast('Evento añadido correctamente al calendario');
+                    setTimeout(() => { window.location.reload(); }, 800);
+                } else {
+                    alert('Error: ' + (data.error || 'No se pudo guardar el evento.'));
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-plus"></i> Guardar Evento en Calendario';
+                }
+            } catch (err) {
+                alert('Error de conexión: ' + err.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-plus"></i> Guardar Evento en Calendario';
+            }
+        }
+
+        // Generar bulk liga
+        async function generarBulkLigaSubmit(event) {
+            event.preventDefault();
+            if (!confirm('¿Deseas generar el lote de jornadas de Liga automáticamente?')) return;
+
+            const payload = {
+                start_jornada: parseInt(document.getElementById('bulkStart').value),
+                end_jornada: parseInt(document.getElementById('bulkEnd').value),
+                start_date: document.getElementById('bulkDate').value,
+                interval_days: parseInt(document.getElementById('bulkInterval').value)
+            };
+
+            try {
+                const res = await fetch('/api/calendario/generar_lote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    showToast(`Se han generado ${data.total_generados} jornadas correctamente`);
+                    setTimeout(() => { window.location.reload(); }, 1000);
+                } else {
+                    alert('Error: ' + (data.error || 'No se pudo generar el lote.'));
+                }
+            } catch (err) {
+                alert('Error al generar lote: ' + err.message);
+            }
+        }
+
+        // Modal edición
+        function abrirModalEdicion(ev) {
+            if (!ev) return;
+            document.getElementById('editId').value = ev.id;
+            document.getElementById('editFecha').value = ev.fecha || '';
+            document.getElementById('editHora').value = ev.hora || '20:00';
+            document.getElementById('editCompeticion').value = ev.competicion || 'liga';
+            document.getElementById('editEvento').value = ev.evento || '';
+            document.getElementById('editEstado').value = ev.estado || 'Planificado';
+            document.getElementById('editDescripcion').value = ev.descripcion || '';
+
+            document.getElementById('modalEdicion').classList.add('open');
+        }
+
+        function cerrarModalEdicion() {
+            document.getElementById('modalEdicion').classList.remove('open');
+        }
+
+        async function guardarEdicionSubmit(event) {
+            event.preventDefault();
+            const id = document.getElementById('editId').value;
+            const payload = {
+                fecha: document.getElementById('editFecha').value,
+                hora: document.getElementById('editHora').value,
+                competicion: document.getElementById('editCompeticion').value,
+                evento: document.getElementById('editEvento').value,
+                estado: document.getElementById('editEstado').value,
+                descripcion: document.getElementById('editDescripcion').value
+            };
+
+            try {
+                const res = await fetch(`/api/calendario/evento/${id}/editar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    cerrarModalEdicion();
+                    showToast('Evento actualizado correctamente');
+                    setTimeout(() => { window.location.reload(); }, 700);
+                } else {
+                    alert('Error al actualizar: ' + (data.error || 'Desconocido'));
+                }
+            } catch (err) {
+                alert('Error de conexión: ' + err.message);
+            }
+        }
+
+        // Eliminar evento
+        async function eliminarEvento(id, nombre) {
+            if (!confirm(`¿Estás seguro de eliminar "${nombre}" del calendario?`)) return;
+
+            try {
+                const res = await fetch(`/api/calendario/evento/${id}/eliminar`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    showToast('Evento eliminado');
+                    const fila = document.getElementById(`fila-${id}`);
+                    if (fila) fila.remove();
+                } else {
+                    alert('Error al eliminar: ' + (data.error || 'Desconocido'));
+                }
+            } catch (err) {
+                alert('Error al eliminar: ' + err.message);
+            }
+        }
+
+        // Filtro buscador tabla
+        function filtrarTablaEventos() {
+            const input = document.getElementById('filtroTabla');
+            const filter = input.value.toLowerCase();
+            const rows = document.querySelectorAll('#tablaEventos tbody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,668 @@
+{% set theme_cls = 'pot-theme-v2' if modo_v2 else 'pot-theme-v1' %}
+{% set route_base = '/potencialesV2' if modo_v2 else '/potenciales' %}
+{% set club_detail_base = '/potencial_equipoV2' if modo_v2 else '/potencial_equipo' %}
+{% set alt_detail_base = '/potencial_equipo' if modo_v2 else '/potencial_equipoV2' %}
+{% set alt_detail_label = 'Completa' if modo_v2 else 'Top 16' %}
+{% set leader = equipos2[0] if equipos2 else None %}
+{% set leader_pot = leader.potencial if leader else 0 %}
+
+{% set ns = namespace(sum_v1=0.0, sum_v2=0.0, sum_conc=0.0, sum_sal=0.0) %}
+{% for x in equipos2 %}
+    {% set ns.sum_v1 = ns.sum_v1 + (x.potencial_total or 0) %}
+    {% set ns.sum_v2 = ns.sum_v2 + (x.potencial_v2 or 0) %}
+    {% set ns.sum_conc = ns.sum_conc + (x.pct_concentracion or 0) %}
+    {% set ns.sum_sal = ns.sum_sal + (x.salario or 0) %}
+{% endfor %}
+{% set total_clubs = equipos2|length %}
+{% set avg_conc = (ns.sum_conc / total_clubs) if total_clubs > 0 else 0 %}
+{% set avg_sal = (ns.sum_sal / total_clubs) if total_clubs > 0 else 0 %}
+{% set avg_fondo = ((ns.sum_v1 - ns.sum_v2) / total_clubs) if total_clubs > 0 else 0 %}
+
+{% macro club_row_attrs(e, use_div_rank=False) -%}
+    {%- set sal = e.salario or 0 -%}
+    {%- set efic = ((e.potencial or 0) / sal) if sal > 0 else 0 -%}
+    {%- set altpot = e.potencial_total if modo_v2 else e.potencial_v2 -%}
+    {%- set rank_val = e.rank_div if use_div_rank else e.rank_global -%}
+    {%- set fichas_val = e.num_jugadores or 0 -%}
+    {%- set corte_str = (e.num_jugadores ~ '/' ~ e.num_total) if modo_v2 else (e.num_jugadores|string) -%}
+    data-equipo="{{ e.equipo }}"
+    data-nombre="{{ e.nombre_largo }}"
+    data-name="{{ e.nombre_largo|lower }}"
+    data-rank="{{ rank_val }}"
+    data-div="{{ e.division }}"
+    data-rango="{{ e.rango_liga|upper }}"
+    data-rangocopa="{{ e.rango_copa|upper }}"
+    data-fichas="{{ fichas_val }}"
+    data-corte-label="{{ corte_str }}"
+    data-edad="{{ '%.1f'|format(e.edad_media or 0) }}"
+    data-gk="{{ '%.2f'|format(e.pot_gk or 0) }}"
+    data-df="{{ '%.2f'|format(e.pot_df or 0) }}"
+    data-mid="{{ '%.2f'|format(e.pot_mid or 0) }}"
+    data-fw="{{ '%.2f'|format(e.pot_fw or 0) }}"
+    data-mvp="{{ '%.2f'|format(e.mvp_pot or 0) }}"
+    data-mvp-nombre="{{ e.mvp_nombre|replace('_', ' ') }}"
+    data-corte="{{ '%.2f'|format(e.corte_campo or 0) }}"
+    data-salario="{{ '%.1f'|format(sal) }}"
+    data-efic="{{ '%.2f'|format(efic) }}"
+    data-altpot="{{ '%.2f'|format(altpot or 0) }}"
+    data-v2="{{ '%.2f'|format(e.potencial_v2 or 0) }}"
+    data-total="{{ '%.2f'|format(e.potencial_total or 0) }}"
+    data-conc="{{ '%.1f'|format(e.pct_concentracion or 0) }}"
+    data-medio="{{ '%.2f'|format(e.pot_medio or 0) }}"
+    data-main="{{ '%.2f'|format(e.potencial or 0) }}"
+    data-search="{{ e.nombre_largo|lower }} {{ e.equipo|lower }} {{ e.mvp_nombre|replace('_', ' ')|lower }} {{ e.mvp_nombre|lower }} rango {{ e.rango_liga|lower }}"
+{%- endmacro %}
+
+{% macro line_stack_bar(e, show_nums=True, nums_cls='pot-lines-nums') -%}
+    {%- set gk = e.pot_gk or 0 -%}
+    {%- set df = e.pot_df or 0 -%}
+    {%- set mf = e.pot_mid or 0 -%}
+    {%- set fw = e.pot_fw or 0 -%}
+    {%- set lsum = gk + df + mf + fw -%}
+    {%- set pgk = (gk * 100.0 / lsum) if lsum > 0 else 25 -%}
+    {%- set pdf = (df * 100.0 / lsum) if lsum > 0 else 25 -%}
+    {%- set pmf = (mf * 100.0 / lsum) if lsum > 0 else 25 -%}
+    {%- set pfw = (fw * 100.0 / lsum) if lsum > 0 else 25 -%}
+    <div class="pot-lines-stack" title="GK {{ '%.1f'|format(gk) }} ({{ '%.0f'|format(pgk) }}%) · DF {{ '%.1f'|format(df) }} ({{ '%.0f'|format(pdf) }}%) · MF {{ '%.1f'|format(mf) }} ({{ '%.0f'|format(pmf) }}%) · FW {{ '%.1f'|format(fw) }} ({{ '%.0f'|format(pfw) }}%)">
+        <span class="pot-seg-gk" style="width: {{ '%.1f'|format(pgk) }}%;"></span>
+        <span class="pot-seg-df" style="width: {{ '%.1f'|format(pdf) }}%;"></span>
+        <span class="pot-seg-mf" style="width: {{ '%.1f'|format(pmf) }}%;"></span>
+        <span class="pot-seg-fw" style="width: {{ '%.1f'|format(pfw) }}%;"></span>
+    </div>
+    {% if show_nums %}
+    <div class="{{ nums_cls }}">
+        <span><b class="pot-c-gk">G</b> {{ "%.1f"|format(gk) }}</span>
+        <span><b class="pot-c-df">D</b> {{ "%.1f"|format(df) }}</span>
+        <span><b class="pot-c-mf">M</b> {{ "%.1f"|format(mf) }}</span>
+        <span><b class="pot-c-fw">F</b> {{ "%.1f"|format(fw) }}</span>
+    </div>
+    {% endif %}
+{%- endmacro %}
+
+{% macro render_division_box(col_id, table_id, badge_id, empty_id, title_text, icon_cls, is_segunda, clubs) -%}
+<div class="col-xl-6" id="{{ col_id }}">
+    <div class="pot-table-card">
+        <div class="pot-table-header {% if is_segunda %}is-segunda{% endif %}">
+            <h2 class="pot-table-title">
+                <i class="{{ icon_cls }}"></i> {{ title_text }}
+            </h2>
+            <span class="pot-count-badge" id="{{ badge_id }}">{{ clubs|length }} Equipos</span>
+        </div>
+        <div class="pot-table-scroll">
+            <table class="pot-table" id="{{ table_id }}">
+                <thead>
+                    <tr>
+                        <th class="text-center pot-sortable" data-sort="rank" style="width: 44px;"># <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="pot-sortable pot-sticky-col" data-sort="name">Club <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-center pot-sortable" data-sort="rango">Rango <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-center pot-sortable" data-sort="fichas">{{ 'Corte' if modo_v2 else 'Fichas' }} <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-center pot-sortable" data-sort="edad">Edad <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-center pot-sortable" data-sort="mid" title="Equilibrio por líneas GK / DF / MF / FW">
+                            Líneas <i class="fa-solid fa-sort pot-sort-icon"></i>
+                        </th>
+                        <th class="text-center pot-sortable pot-split-single-only" data-sort="mvp">MVP / #15 <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-end pot-sortable pot-split-single-only" data-sort="efic">Masa / Efic. <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-end pot-sortable" data-sort="{{ 'conc' if modo_v2 else 'altpot' }}">{{ 'Total / Conc.' if modo_v2 else 'Top 16 V2' }} <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-end pot-sortable" data-sort="medio">Media <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-end pe-3 pot-sortable" data-sort="main">{{ 'Top 16 (V2)' if modo_v2 else 'Pot. Total' }} <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in clubs %}
+                    {% set sal = e.salario or 0 %}
+                    {% set efic = ((e.potencial or 0) / sal) if sal > 0 else 0 %}
+                    <tr class="club-pot-row" {{ club_row_attrs(e, True) }}>
+                        <td class="text-center">
+                            <div class="pot-rank-cell">
+                                <span class="pot-sort-idx d-none"></span>
+                                {% if e.rank_div == 1 %}<span class="pot-rank-medal pot-medal-1">1</span>
+                                {% elif e.rank_div == 2 %}<span class="pot-rank-medal pot-medal-2">2</span>
+                                {% elif e.rank_div == 3 %}<span class="pot-rank-medal pot-medal-3">3</span>
+                                {% else %}<span class="num-mono fw-bold text-secondary">{{ e.rank_div }}</span>{% endif %}
+                            </div>
+                        </td>
+                        <td class="pot-sticky-col">
+                            <div class="pot-club-cell">
+                                <span class="pot-club-bar" style="--club-color: {{ e.color or '#142139' }};"></span>
+                                <img src="/static/escudos/{{ e.equipo }}.png" alt="{{ e.nombre_largo }}" class="pot-club-logo" onerror="this.src='/static/escudos/default.png'">
+                                <div class="pot-club-info">
+                                    <a href="{{ club_detail_base }}/{{ e.equipo }}?jornada={{ jornada_actual }}" class="pot-club-link">{{ e.nombre_largo }}</a>
+                                    <div class="pot-club-sub">
+                                        <a href="{{ alt_detail_base }}/{{ e.equipo }}?jornada={{ jornada_actual }}" class="pot-mini-action">{{ alt_detail_label }}</a>
+                                        <span>&middot;</span>
+                                        <a href="/equipo/{{ e.equipo }}" class="pot-mini-action">Plantilla</a>
+                                        <span>&middot;</span>
+                                        <button type="button" class="pot-cmp-btn" data-equipo="{{ e.equipo }}" data-nombre="{{ e.nombre_largo }}" title="Añadir al comparador 1-a-1">+ Cmp</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="pot-rango-wrap" title="Rango Liga {{ e.rango_liga }} / Copa {{ e.rango_copa }}">
+                                <span class="pot-rango-dot" style="background-color: {{ e.color_rango_liga }};">{{ e.rango_liga }}</span>
+                                <span class="pot-copa-tag">C:{{ e.rango_copa }}</span>
+                            </div>
+                        </td>
+                        <td class="text-center num-mono fw-semibold text-secondary">
+                            {% if modo_v2 %}{{ e.num_jugadores }}/{{ e.num_total }}{% else %}{{ e.num_jugadores }}{% endif %}
+                        </td>
+                        <td class="text-center">
+                            <span class="pot-age-badge {% if (e.edad_media or 0) < 25 %}is-young{% elif (e.edad_media or 0) > 28.5 %}is-vet{% endif %}">{{ "%.1f"|format(e.edad_media or 0) }}</span>
+                        </td>
+                        <td style="min-width: 112px;">
+                            {{ line_stack_bar(e, True, 'pot-lines-nums pot-lines-nums-split') }}
+                        </td>
+                        <td class="text-center pot-split-single-only">
+                            <div class="pot-mvp-cell">
+                                {% if e.mvp_nombre and e.mvp_nombre != '-' %}
+                                <a href="/jugador/{{ e.equipo }}/{{ e.mvp_nombre }}" class="pot-mvp-chip">
+                                    <i class="fa-solid fa-star text-warning" style="font-size: 0.65rem;"></i>
+                                    <span>{{ e.mvp_nombre|replace('_', ' ') }}</span>
+                                    <span class="pot-mvp-val">{{ "%.1f"|format(e.mvp_pot or 0) }}</span>
+                                </a>
+                                {% else %}
+                                <span class="text-muted small">-</span>
+                                {% endif %}
+                                <span class="pot-corte-sub">Corte #15: {{ "%.2f"|format(e.corte_campo or 0) }}</span>
+                            </div>
+                        </td>
+                        <td class="text-end pot-split-single-only">
+                            <div class="pot-sal-cell">
+                                <span class="pot-sal-main">{{ "%.1f"|format(sal) }} M€</span>
+                                <span class="pot-sal-efic {% if efic >= 6.5 %}is-elite{% endif %}">{{ "%.2f"|format(efic) }} pts/M€</span>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <div class="pot-conc-cell">
+                                <span class="num-mono fw-bold text-dark" style="font-size: 0.78rem;">
+                                    {{ "%.1f"|format(e.potencial_total if modo_v2 else e.potencial_v2) }}
+                                </span>
+                                <div class="pot-conc-bar-wrap">
+                                    <div class="pot-conc-track"><div class="pot-conc-fill" style="width: {{ e.pct_concentracion }}%;"></div></div>
+                                    <span class="num-mono text-secondary" style="font-size: 0.68rem;">{{ e.pct_concentracion }}%</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end num-mono fw-semibold text-secondary">{{ "%.2f"|format(e.pot_medio or 0) }}</td>
+                        <td class="text-end pe-3">
+                            <div class="pot-main-wrap">
+                                <div class="pot-pct-bar d-none d-sm-block" title="{{ e.pct_div }}% del líder de división">
+                                    <div class="pot-pct-fill" style="width: {{ e.pct_div }}%;"></div>
+                                </div>
+                                <span class="pot-score-pill">{{ "%.2f"|format(e.potencial or 0) }}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="pot-empty-state d-none" id="{{ empty_id }}">
+            <i class="fa-solid fa-magnifying-glass-minus d-block"></i>
+            <div class="fw-bold text-dark mb-1">Sin clubes en esta división para el filtro actual</div>
+            <button type="button" class="pot-tool-btn mt-1 pot-empty-reset">Restablecer filtros</button>
+        </div>
+    </div>
+</div>
+{%- endmacro %}
+
+<main class="container pot-workspace {{ theme_cls }}" id="potWorkspace" data-modo="{{ 'v2' if modo_v2 else 'v1' }}" data-jornada="{{ jornada_actual }}" data-leader-pot="{{ leader_pot }}">
+
+    <!-- 1. SHOWCASE OSCURO UNIFICADO + KPI STRIP + SUBNAV -->
+    <section class="pot-showcase">
+        <div class="pot-showcase-body">
+            <div class="pot-identity">
+                <div class="pot-showcase-icon">
+                    <i class="fa-solid {{ 'fa-star' if modo_v2 else 'fa-chart-line' }}"></i>
+                </div>
+                <div>
+                    <div class="pot-badges-row">
+                        <span class="pot-badge-pill is-accent">
+                            <i class="fa-solid {{ 'fa-sliders' if modo_v2 else 'fa-layer-group' }}"></i>
+                            {{ 'Corte Competitivo Top 16 · V2' if modo_v2 else 'Plantilla Completa · V1' }}
+                        </span>
+                        <span class="pot-badge-pill">
+                            <i class="fa-regular fa-calendar-check"></i> Corte: {{ jornada_actual }}
+                        </span>
+                        <span class="pot-badge-pill">
+                            {{ '1 Mejor GK + 15 Campo' if modo_v2 else 'Todos los efectivos activos' }}
+                        </span>
+                    </div>
+                    <h1 class="pot-showcase-title">
+                        {{ 'Ranking de Potencial Competitivo Top 16 (V2)' if modo_v2 else 'Ranking Global de Potencial de Plantilla' }}
+                    </h1>
+                    <p class="pot-showcase-sub">
+                        {% if modo_v2 %}
+                        Evaluación del núcleo competitivo real por club (portero titular y 15 mejores jugadores de campo), concentración y umbral de corte.
+                        {% else %}
+                        Observatorio financiero y deportivo de plantilla completa: suma de potencial bruto, reparto táctico por líneas, bloque Top 16 y masa salarial.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="pot-kpi-grid">
+                {% if leader %}
+                <a href="{{ club_detail_base }}/{{ leader.equipo }}?jornada={{ jornada_actual }}" class="pot-kpi-card is-leader">
+                    <div class="pot-kpi-label">
+                        <span>Líder {{ site_name }} (#1)</span>
+                        <i class="fa-solid fa-crown text-warning"></i>
+                    </div>
+                    <div class="pot-kpi-value">
+                        <img src="/static/escudos/{{ leader.equipo }}.png" alt="{{ leader.nombre_largo }}" class="pot-kpi-crest" onerror="this.src='/static/escudos/default.png'">
+                        <span>{{ "%.2f"|format(leader.potencial) }}</span>
+                    </div>
+                    <div class="pot-kpi-sub"><strong>{{ leader.nombre_largo }}</strong> &middot; {{ leader.division_nombre }}</div>
+                </a>
+                {% endif %}
+
+                <div class="pot-kpi-card">
+                    <div class="pot-kpi-label">
+                        <span>Media 1ª Div ({{ primera|length }})</span>
+                        <i class="fa-solid fa-trophy text-warning"></i>
+                    </div>
+                    <div class="pot-kpi-value">{{ "%.2f"|format(media_primera) }}</div>
+                    <div class="pot-kpi-sub">
+                        {% if primera %}Líder: <strong>{{ primera[0].nombre_largo }}</strong> ({{ "%.1f"|format(primera[0].potencial) }}){% else %}-{% endif %}
+                    </div>
+                </div>
+
+                <div class="pot-kpi-card">
+                    <div class="pot-kpi-label">
+                        <span>Media 2ª Div ({{ segunda|length }})</span>
+                        <i class="fa-solid fa-shield-halved" style="color: #38bdf8;"></i>
+                    </div>
+                    <div class="pot-kpi-value">{{ "%.2f"|format(media_segunda) }}</div>
+                    <div class="pot-kpi-sub">
+                        {% if segunda %}Líder: <strong>{{ segunda[0].nombre_largo }}</strong> ({{ "%.1f"|format(segunda[0].potencial) }}){% else %}-{% endif %}
+                    </div>
+                </div>
+
+                <div class="pot-kpi-card">
+                    <div class="pot-kpi-label">
+                        <span>Media Global ({{ total_clubs }})</span>
+                        <i class="fa-solid fa-scale-balanced" style="color: #94a3b8;"></i>
+                    </div>
+                    <div class="pot-kpi-value">{{ "%.2f"|format(media_global) }}</div>
+                    <div class="pot-kpi-sub">Brecha 1ª/2ª: <strong>+{{ "%.2f"|format(media_primera - media_segunda) }}</strong> pts</div>
+                </div>
+
+                <div class="pot-kpi-card">
+                    <div class="pot-kpi-label">
+                        <span>{{ 'Concentración Top 16' if modo_v2 else 'Fondo & Masa Media' }}</span>
+                        <i class="fa-solid fa-sack-dollar" style="color: #34d399;"></i>
+                    </div>
+                    <div class="pot-kpi-value">
+                        {% if modo_v2 %}{{ "%.1f"|format(avg_conc) }}%{% else %}{{ "%.1f"|format(avg_sal) }} M€{% endif %}
+                    </div>
+                    <div class="pot-kpi-sub">
+                        {% if modo_v2 %}Media bloque V2 vs Total{% else %}Fondo armario medio: <strong>+{{ "%.1f"|format(avg_fondo) }}</strong>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="pot-subnav" aria-label="Navegación Observatorio de Potenciales">
+            <div class="pot-subnav-links">
+                <a href="/potenciales?jornada={{ jornada_actual }}" class="pot-subnav-link {% if not modo_v2 %}is-active{% endif %}">
+                    <i class="fa-solid fa-layer-group"></i> Plantilla Completa
+                </a>
+                <a href="/potencialesV2?jornada={{ jornada_actual }}" class="pot-subnav-link {% if modo_v2 %}is-active{% endif %}">
+                    <i class="fa-solid fa-star"></i> Top 16 Competitivo V2
+                </a>
+                <a href="/totales" class="pot-subnav-link">
+                    <i class="fa-solid fa-sack-dollar"></i> Masas Salariales
+                </a>
+                <a href="/primera" class="pot-subnav-link">
+                    <i class="fa-solid fa-medal"></i> 1ª Div
+                </a>
+                <a href="/segunda" class="pot-subnav-link">
+                    <i class="fa-solid fa-bullseye"></i> 2ª Div
+                </a>
+                <a href="/comparador" class="pot-subnav-link">
+                    <i class="fa-solid fa-scale-balanced"></i> Comparador
+                </a>
+                <a href="/scouting" class="pot-subnav-link">
+                    <i class="fa-solid fa-radar"></i> Scouting
+                </a>
+                <a href="/buscador" class="pot-subnav-link">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscador
+                </a>
+            </div>
+            <form method="GET" action="{{ route_base }}" class="pot-jornada-form">
+                <label for="selectJornadaMain" class="pot-jornada-label">
+                    <i class="fa-regular fa-calendar-check me-1"></i>Corte:
+                </label>
+                <select id="selectJornadaMain" name="jornada" class="pot-jornada-select" onchange="this.form.submit()">
+                    {% for j in jornadas %}
+                    <option value="{{ j }}" {% if j == jornada_actual %}selected{% endif %}>{{ j }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </nav>
+    </section>
+
+    <!-- 2. PODIO TOP 3 SHOWCASE -->
+    {% if equipos2|length >= 3 %}
+    <section class="pot-podium-grid" aria-label="Podio Top 3 de Potencial">
+        {% for idx in range(3) %}
+        {% set p = equipos2[idx] %}
+        {% set rank_num = idx + 1 %}
+        {% set delta = (p.potencial or 0) - leader_pot %}
+        <article class="pot-podium-card {% if rank_num == 1 %}is-rank-1{% endif %}" style="--club-color: {{ p.color or '#142139' }};">
+            <div class="pot-podium-top">
+                <div class="pot-podium-club">
+                    <div class="pot-podium-crest-wrap">
+                        <span class="pot-podium-medal pot-medal-{{ rank_num }}">
+                            {% if rank_num == 1 %}<i class="fa-solid fa-crown" style="font-size: 0.6rem;"></i>{% else %}{{ rank_num }}{% endif %}
+                        </span>
+                        <img src="/static/escudos/{{ p.equipo }}.png" alt="{{ p.nombre_largo }}" onerror="this.src='/static/escudos/default.png'">
+                    </div>
+                    <div class="pot-podium-meta">
+                        <div class="pot-podium-kicker">
+                            <span>#{{ rank_num }} {{ 'Top 16 V2' if modo_v2 else 'Plantilla Completa' }}</span>
+                            <span>&middot;</span>
+                            <span>{{ p.division_nombre }}</span>
+                            <span class="pot-rango-dot" style="background-color: {{ p.color_rango_liga }}; width: 17px; height: 17px; font-size: 0.62rem;">{{ p.rango_liga }}</span>
+                        </div>
+                        <h3 class="pot-podium-name">
+                            <a href="{{ club_detail_base }}/{{ p.equipo }}?jornada={{ jornada_actual }}">{{ p.nombre_largo }}</a>
+                        </h3>
+                        <div class="pot-podium-stats-sub">
+                            {% if modo_v2 %}
+                            {{ p.num_jugadores }}/{{ p.num_total }} fichas ({{ p.pct_concentracion }}% conc.) &middot; Umbral #15: <strong class="num-mono">{{ "%.2f"|format(p.corte_campo or 0) }}</strong>
+                            {% else %}
+                            {{ p.num_jugadores }} fichas &middot; Top 16 V2: <strong class="num-mono">{{ "%.2f"|format(p.potencial_v2 or 0) }}</strong> &middot; Masa {{ "%.1f"|format(p.salario or 0) }} M€
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="pot-podium-score">
+                    <div class="pot-podium-pts">{{ "%.2f"|format(p.potencial or 0) }}</div>
+                    <span class="pot-podium-delta {% if rank_num == 1 %}is-top{% endif %}">
+                        {% if rank_num == 1 %}Líder {{ site_name }}{% else %}{{ "%.2f"|format(delta) }} pts{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="pot-podium-bottom">
+                <div class="pot-podium-lines">
+                    {{ line_stack_bar(p, True, 'pot-podium-lines-txt') }}
+                </div>
+                {% if p.mvp_nombre and p.mvp_nombre != '-' %}
+                <a href="/jugador/{{ p.equipo }}/{{ p.mvp_nombre }}" class="pot-mvp-chip" title="Ver ficha de jugador franquicia">
+                    <i class="fa-solid fa-star text-warning" style="font-size: 0.65rem;"></i>
+                    <span>{{ p.mvp_nombre|replace('_', ' ') }}</span>
+                    <span class="pot-mvp-val">{{ "%.1f"|format(p.mvp_pot or 0) }}</span>
+                </a>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <!-- 3. TOOLBAR DE VISTAS, RANGOS, BÚSQUEDA Y HERRAMIENTAS (FASE 2 & 3) -->
+    <section class="pot-toolbar" aria-label="Controles del ranking">
+        <div class="pot-toolbar-row">
+            <div class="pot-pill-group" id="potViewPills">
+                <span class="pot-group-label">Vista:</span>
+                <button type="button" class="pot-filter-pill active" data-view="GLOBAL">
+                    <i class="fa-solid fa-globe"></i> Global ({{ total_clubs }})
+                </button>
+                <button type="button" class="pot-filter-pill" data-view="SPLIT">
+                    <i class="fa-solid fa-columns"></i> 1ª vs 2ª Split
+                </button>
+                <button type="button" class="pot-filter-pill" data-view="DIV1">
+                    <i class="fa-solid fa-trophy text-warning"></i> Solo 1ª ({{ primera|length }})
+                </button>
+                <button type="button" class="pot-filter-pill" data-view="DIV2">
+                    <i class="fa-solid fa-shield-halved text-info"></i> Solo 2ª ({{ segunda|length }})
+                </button>
+            </div>
+
+            <div class="pot-pill-group" id="potRangoPills">
+                <span class="pot-group-label">Rango:</span>
+                <button type="button" class="pot-filter-pill pot-rango-pill active" data-rango="ALL">Todos</button>
+                <button type="button" class="pot-filter-pill pot-rango-pill" data-rango="A"><span class="pot-rango-dot-sm" style="background: #00C853;"></span> A</button>
+                <button type="button" class="pot-filter-pill pot-rango-pill" data-rango="B"><span class="pot-rango-dot-sm" style="background: #2c82c9;"></span> B</button>
+                <button type="button" class="pot-filter-pill pot-rango-pill" data-rango="C"><span class="pot-rango-dot-sm" style="background: #f59e0b;"></span> C</button>
+                <button type="button" class="pot-filter-pill pot-rango-pill" data-rango="D"><span class="pot-rango-dot-sm" style="background: #e11d48;"></span> D</button>
+            </div>
+
+            <div class="pot-toolbar-right">
+                <div class="pot-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="clubPotSearch" class="pot-search-input" placeholder="Buscar club, MVP o rango...">
+                    <button type="button" id="btnClearPotSearch" class="pot-search-clear d-none" title="Limpiar búsqueda"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <button type="button" id="btnResetFilters" class="pot-tool-btn is-reset d-none" title="Quitar filtros activos">
+                    <i class="fa-solid fa-filter-circle-xmark"></i> Limpiar
+                </button>
+                <button type="button" id="btnResetSort" class="pot-tool-btn is-reset d-none" title="Volver al ranking oficial {{ site_name }}">
+                    <i class="fa-solid fa-arrow-rotate-left"></i> Orden Oficial
+                </button>
+                <button type="button" id="btnToggleCharts" class="pot-tool-btn" aria-expanded="false" aria-controls="potAnalyticsPanel">
+                    <i class="fa-solid fa-chart-column"></i> Análisis Gráfico
+                </button>
+                <button type="button" id="btnExportCsv" class="pot-tool-btn" title="Descargar ranking visible en CSV">
+                    <i class="fa-solid fa-file-csv"></i> CSV
+                </button>
+            </div>
+        </div>
+
+        <div class="pot-compare-bar d-none" id="potCompareBar">
+            <div class="pot-compare-slots" id="potCompareSlots"></div>
+            <div id="potCompareActionWrap" class="d-flex align-items-center"></div>
+        </div>
+    </section>
+
+    <!-- 4. PANEL ANALÍTICO PLEGABLE (CHART.JS — CERRADO POR DEFECTO) -->
+    <section class="pot-analytics-panel d-none" id="potAnalyticsPanel" aria-label="Gráficos comparativos de potenciales">
+        <div class="pot-analytics-header">
+            <h2 class="pot-analytics-title">
+                <i class="fa-solid fa-chart-simple" style="color: var(--pot-accent-bright);"></i>
+                <span>Laboratorio Comparativo de Potenciales</span>
+                <span class="pot-count-badge" id="potChartSubtitle">Global {{ site_name }}</span>
+            </h2>
+            <div class="pot-chart-tabs" id="potChartTabs">
+                <button type="button" class="pot-chart-tab active" data-chart="stack">
+                    <i class="fa-solid fa-bars-staggered me-1"></i> Top 16 (V2) vs Fondo de Armario
+                </button>
+                <button type="button" class="pot-chart-tab" data-chart="scatter-age">
+                    <i class="fa-solid fa-braille me-1"></i> Potencial vs Edad Media
+                </button>
+                <button type="button" class="pot-chart-tab" data-chart="scatter-sal">
+                    <i class="fa-solid fa-sack-dollar me-1"></i> Potencial vs Masa Salarial
+                </button>
+            </div>
+        </div>
+        <div class="pot-analytics-body">
+            <div class="pot-chart-canvas-wrap" id="potChartCanvasWrap">
+                <canvas id="potAnalyticsCanvas"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. VISTA GLOBAL (32 CLUBES) -->
+    <div class="pot-table-card" id="globalPotContainer">
+        <div class="pot-table-header">
+            <h2 class="pot-table-title">
+                <i class="fa-solid fa-ranking-star" style="color: var(--pot-accent-bright);"></i>
+                {{ ('Clasificación Global Top 16 Competitivo V2 ' ~ site_name) if modo_v2 else ('Clasificación Global de Potenciales ' ~ site_name) }} &middot; {{ jornada_actual }}
+            </h2>
+            <div class="pot-header-right">
+                <span class="pot-count-badge" id="badgeCountGlobal">{{ total_clubs }} Clubes</span>
+            </div>
+        </div>
+        <div class="pot-table-scroll">
+            <table class="pot-table" id="tableGlobalPot">
+                <thead>
+                    <tr>
+                        <th class="text-center pot-sortable" data-sort="rank" style="width: 50px;"># <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="pot-sortable pot-sticky-col" data-sort="name">Club / Entidad <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-center pot-sortable" data-sort="div">Div. <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-center pot-sortable" data-sort="rango" title="Rango Liga / Rango Copa">Rango <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-center pot-sortable" data-sort="fichas">{{ 'Corte' if modo_v2 else 'Fichas' }} <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-center pot-sortable" data-sort="edad">Edad <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-center pot-sortable" data-sort="mid" title="Equilibrio por Líneas (GK / DF / MF / FW)">
+                            <div>Líneas (GK/DF/MF/FW) <i class="fa-solid fa-sort pot-sort-icon"></i></div>
+                            <div class="pot-subsort-group">
+                                <button type="button" class="pot-subsort-btn" data-subsort="gk" title="Ordenar por Portería">GK</button>
+                                <button type="button" class="pot-subsort-btn" data-subsort="df" title="Ordenar por Defensa">DF</button>
+                                <button type="button" class="pot-subsort-btn" data-subsort="mid" title="Ordenar por Medios">MF</button>
+                                <button type="button" class="pot-subsort-btn" data-subsort="fw" title="Ordenar por Delantera">FW</button>
+                            </div>
+                        </th>
+                        <th class="text-center pot-sortable" data-sort="{{ 'corte' if modo_v2 else 'mvp' }}">
+                            <div>{{ 'Umbral #15 & MVP' if modo_v2 else 'MVP & Umbral #15' }} <i class="fa-solid fa-sort pot-sort-icon"></i></div>
+                            <div class="pot-subsort-group">
+                                <button type="button" class="pot-subsort-btn" data-subsort="mvp">MVP</button>
+                                <button type="button" class="pot-subsort-btn" data-subsort="corte">#15</button>
+                            </div>
+                        </th>
+                        <th class="text-end pot-sortable" data-sort="efic">
+                            <div>Masa / Efic. <i class="fa-solid fa-sort pot-sort-icon"></i></div>
+                            <div class="pot-subsort-group">
+                                <button type="button" class="pot-subsort-btn" data-subsort="salario">M€</button>
+                                <button type="button" class="pot-subsort-btn" data-subsort="efic">pts/M€</button>
+                            </div>
+                        </th>
+                        <th class="text-end pot-sortable" data-sort="{{ 'conc' if modo_v2 else 'altpot' }}">
+                            <div>{{ 'Total / Conc.' if modo_v2 else 'Top 16 / Conc.' }} <i class="fa-solid fa-sort pot-sort-icon"></i></div>
+                            <div class="pot-subsort-group">
+                                <button type="button" class="pot-subsort-btn" data-subsort="altpot">Pts</button>
+                                <button type="button" class="pot-subsort-btn" data-subsort="conc">% Conc</button>
+                            </div>
+                        </th>
+                        <th class="text-end pot-sortable" data-sort="medio">Media/Jug. <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                        <th class="text-end pe-3 pot-sortable" data-sort="main">{{ 'Top 16 (V2)' if modo_v2 else 'Potencial Total' }} <i class="fa-solid fa-sort pot-sort-icon"></i></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in equipos2 %}
+                    {% set sal = e.salario or 0 %}
+                    {% set efic = ((e.potencial or 0) / sal) if sal > 0 else 0 %}
+                    {% set alt_val = e.potencial_total if modo_v2 else e.potencial_v2 %}
+                    <tr class="club-pot-row" {{ club_row_attrs(e, False) }}>
+                        <td class="text-center">
+                            <div class="pot-rank-cell">
+                                <span class="pot-sort-idx d-none"></span>
+                                {% if e.rank_global == 1 %}<span class="pot-rank-medal pot-medal-1">1</span>
+                                {% elif e.rank_global == 2 %}<span class="pot-rank-medal pot-medal-2">2</span>
+                                {% elif e.rank_global == 3 %}<span class="pot-rank-medal pot-medal-3">3</span>
+                                {% else %}<span class="num-mono fw-bold text-secondary">{{ e.rank_global }}</span>{% endif %}
+                            </div>
+                        </td>
+                        <td class="pot-sticky-col">
+                            <div class="pot-club-cell">
+                                <span class="pot-club-bar" style="--club-color: {{ e.color or '#142139' }};"></span>
+                                <img src="/static/escudos/{{ e.equipo }}.png" alt="{{ e.nombre_largo }}" class="pot-club-logo" onerror="this.src='/static/escudos/default.png'">
+                                <div class="pot-club-info">
+                                    <a href="{{ club_detail_base }}/{{ e.equipo }}?jornada={{ jornada_actual }}" class="pot-club-link">{{ e.nombre_largo }}</a>
+                                    <div class="pot-club-sub">
+                                        <a href="{{ alt_detail_base }}/{{ e.equipo }}?jornada={{ jornada_actual }}" class="pot-mini-action">{{ alt_detail_label }}</a>
+                                        <span>&middot;</span>
+                                        <a href="/equipo/{{ e.equipo }}" class="pot-mini-action">Plantilla</a>
+                                        <span>&middot;</span>
+                                        <a href="/calculadora/{{ e.equipo }}" class="pot-mini-action">Calc.</a>
+                                        <span>&middot;</span>
+                                        <button type="button" class="pot-cmp-btn" data-equipo="{{ e.equipo }}" data-nombre="{{ e.nombre_largo }}" title="Añadir al comparador 1-a-1">+ Cmp</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="pot-div-pill {{ 'is-d1' if e.division == 1 else 'is-d2' }}">{{ e.division_nombre }}</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="pot-rango-wrap" title="Rango Liga {{ e.rango_liga }} / Copa {{ e.rango_copa }}">
+                                <span class="pot-rango-dot" style="background-color: {{ e.color_rango_liga }};">{{ e.rango_liga }}</span>
+                                <span class="pot-copa-tag">C:{{ e.rango_copa }}</span>
+                            </div>
+                        </td>
+                        <td class="text-center num-mono fw-semibold text-secondary">
+                            {% if modo_v2 %}{{ e.num_jugadores }}/{{ e.num_total }}{% else %}{{ e.num_jugadores }}{% endif %}
+                        </td>
+                        <td class="text-center">
+                            <span class="pot-age-badge {% if (e.edad_media or 0) < 25 %}is-young{% elif (e.edad_media or 0) > 28.5 %}is-vet{% endif %}">{{ "%.1f"|format(e.edad_media or 0) }}</span>
+                        </td>
+                        <td class="pot-lines-cell">
+                            {{ line_stack_bar(e, True, 'pot-lines-nums') }}
+                        </td>
+                        <td class="text-center">
+                            <div class="pot-mvp-cell">
+                                {% if modo_v2 %}
+                                    <span class="pot-score-pill" style="font-size: 0.76rem; padding: 2px 7px;">#15: {{ "%.2f"|format(e.corte_campo or 0) }}</span>
+                                    {% if e.mvp_nombre and e.mvp_nombre != '-' %}
+                                    <a href="/jugador/{{ e.equipo }}/{{ e.mvp_nombre }}" class="pot-mini-action" style="font-size: 0.7rem;" title="MVP {{ e.mvp_nombre|replace('_', ' ') }} ({{ '%.1f'|format(e.mvp_pot or 0) }})">
+                                        <i class="fa-solid fa-star text-warning" style="font-size: 0.62rem;"></i> {{ e.mvp_nombre|replace('_', ' ') }} ({{ "%.1f"|format(e.mvp_pot or 0) }})
+                                    </a>
+                                    {% endif %}
+                                {% else %}
+                                    {% if e.mvp_nombre and e.mvp_nombre != '-' %}
+                                    <a href="/jugador/{{ e.equipo }}/{{ e.mvp_nombre }}" class="pot-mvp-chip">
+                                        <i class="fa-solid fa-star text-warning" style="font-size: 0.65rem;"></i>
+                                        <span>{{ e.mvp_nombre|replace('_', ' ') }}</span>
+                                        <span class="pot-mvp-val">{{ "%.1f"|format(e.mvp_pot or 0) }}</span>
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted small">-</span>
+                                    {% endif %}
+                                    <span class="pot-corte-sub">Corte #15: {{ "%.2f"|format(e.corte_campo or 0) }}</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <div class="pot-sal-cell">
+                                <span class="pot-sal-main">{{ "%.1f"|format(sal) }} M€</span>
+                                <span class="pot-sal-efic {% if efic >= 6.5 %}is-elite{% endif %}">{{ "%.2f"|format(efic) }} pts/M€</span>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <div class="pot-conc-cell">
+                                <span class="num-mono fw-bold text-dark" style="font-size: 0.8rem;">{{ "%.2f"|format(alt_val or 0) }}</span>
+                                <div class="pot-conc-bar-wrap" title="{{ e.pct_concentracion }}% del potencial total en el Top 16">
+                                    <div class="pot-conc-track"><div class="pot-conc-fill" style="width: {{ e.pct_concentracion }}%;"></div></div>
+                                    <span class="num-mono text-secondary" style="font-size: 0.68rem;">{{ e.pct_concentracion }}%</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end num-mono fw-semibold text-secondary">{{ "%.2f"|format(e.pot_medio or 0) }}</td>
+                        <td class="text-end pe-3">
+                            <div class="pot-main-wrap">
+                                <div class="pot-pct-bar d-none d-sm-block" title="{{ e.porcentaje }}% del líder global {{ site_name }}">
+                                    <div class="pot-pct-fill" style="width: {{ e.porcentaje }}%;"></div>
+                                </div>
+                                <span class="pot-score-pill">{{ "%.2f"|format(e.potencial or 0) }}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="pot-empty-state d-none" id="emptyGlobalPot">
+            <i class="fa-solid fa-magnifying-glass-minus d-block"></i>
+            <div class="fw-bold text-dark mb-1">Ningún club coincide con los filtros seleccionados</div>
+            <button type="button" class="pot-tool-btn mt-1 pot-empty-reset">Restablecer filtros</button>
+        </div>
+    </div>
+
+    <!-- 6. VISTA SPLIT / 1ª DIVISIÓN / 2ª DIVISIÓN -->
+    <div class="row g-3 d-none" id="splitPotContainer">
+        {{ render_division_box(
+            'colPotPrimera', 'tablePrimeraPot', 'badgeCountPrimera', 'emptyPrimeraPot',
+            '1ª División · ' ~ ('Potencial Top 16 (V2)' if modo_v2 else 'Potencial de Plantilla'),
+            'fa-solid fa-trophy text-warning', False, primera
+        ) }}
+        {{ render_division_box(
+            'colPotSegunda', 'tableSegundaPot', 'badgeCountSegunda', 'emptySegundaPot',
+            '2ª División · ' ~ ('Potencial Top 16 (V2)' if modo_v2 else 'Potencial de Plantilla'),
+            'fa-solid fa-shield-halved text-info', True, segunda
+        ) }}
+    </div>
+
+</main>
+
+<script src="{{ url_for('static', filename='potenciales.js') }}"></script>

@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_name }} - Palmarés Histórico</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/css/titulos.css?v=1">
+    
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a; /* Azul noche profundo de la cabecera */
+            --primary-light: #1e293b;
+            --accent: #e11d48; /* Rojo deportivo / Crimson */
+            --accent-hover: #be123c;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #d97706;
+            --tm-navy: #1a3151;
+            --tm-blue: #2c82c9;
+            --tm-grey: #f4f6f8;
+            --tm-border: #dee2e6;
+            --primera-color: #2c82c9;
+            --segunda-color: #27ae60;
+            --tm-bg: #eef2f5;
+            --tm-navy-dark: #1a2f4c;
+            --tm-navy-light: #2a476c;
+            --tm-blue-action: #1f74b3;
+            --tm-table-header: #f2f5f7;
+            --tm-border: #d5dbdf;
+            --tm-text-main: #333333;
+            --font-tm: "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --tm-green: #15803d;
+            --tm-green-bg: #f0fdf4;
+            --tm-red: #b91c1c;
+            --tm-red-bg: #fef2f2;
+            --tm-gold: #d4af37;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* BARRA DE NAVEGACIÓN SUPERIOR */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+            /* Eliminamos el borde inferior para que se fusione perfectamente con los equipos */
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .nav-badge {
+            background-color: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        /* CORREGIDO: SECTOR DE EQUIPOS EN FONDO OSCURO COMPARTIDO */
+        .teams-ticker-zone {
+            background-color: var(--primary); /* Mismo fondo exacto que la cabecera */
+            padding: 4px 0 16px 0; /* Ajuste de espaciado */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+        
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1); /* Línea divisoria sutil en oscuro */
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--accent); /* Rojo para destacar Primera */
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15); /* Gris integrado para Segunda */
+            color: #cbd5e1;
+        }
+
+        .ticker-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        /* Tarjeta individual adaptada para flotar en el fondo oscuro */
+        .ticker-team-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            text-decoration: none;
+        }
+
+        /* Efecto premium iluminado al pasar el ratón */
+        .ticker-team-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background-color: rgba(225, 29, 72, 0.15); /* Resplandor rojo carmesí */
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        /* Marcador de posición para el escudo mini */
+        .mini-shield {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Adaptación móvil inteligente */
+        @media (max-width: 1200px) {
+            .ticker-grid {
+                display: flex;
+                overflow-x: auto;
+                scroll-behavior: smooth;
+                white-space: nowrap;
+                padding-bottom: 4px;
+            }
+            .ticker-team-card {
+                min-width: 60px;
+                flex-shrink: 0;
+            }
+            .ticker-grid::-webkit-scrollbar {
+                height: 4px;
+            }
+            .ticker-grid::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 10px;
+            }
+        }
+
+        /* HERO BANNER PRINCIPAL */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #020617 100%);
+            color: white;
+            padding: 50px 0;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-image: radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.12) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* PIE DE PÁGINA */
+        .footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            padding: 32px 0;
+            font-size: 0.85rem;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            margin-top: 60px;
+        }
+
+        /* Contenedor maestro del doble Ticker */
+        .ticker-container {
+            width: 100%;
+            background: #ffffff;
+            border-bottom: 2px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Base común para ambas marquesinas */
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+        }
+
+        /* Animación y contenido del carrusel */
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite;
+        }
+
+        /* Tarjeta individual del equipo */
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        /* Círculo contenedor con el color del club */
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+
+        .mini-shield.div-1 { border: 2px solid #fbbf24; }
+        .mini-shield.div-2 { border: 2px solid #94a3b8; }
+
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+    </style>
+</head>
+<body>
+<nav class="navbar">
+        <div class="container nav-container" style="display:flex; justify-content:space-between; align-items:center;">
+            <a href="/inicio" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <a href="/records" class="btn btn-sm btn-outline-warning fw-bold text-white" style="font-size:0.78rem; border-radius:999px; border-color:#fbbf24; background:rgba(245,158,11,0.2);">
+                    <i class="fa-solid fa-crown me-1" style="color:#fbbf24;"></i> Salón de la Fama & Récords
+                </a>
+                <a href="/inicio" class="btn btn-sm btn-outline-light fw-bold" style="font-size:0.78rem; border-radius:999px;">
+                    <i class="fa-solid fa-house me-1"></i> Portal {{ temporada_actual.id if temporada_actual else 'T3' }}
+                </a>
+                <a href="/" class="btn btn-sm btn-warning fw-bold text-dark" style="font-size:0.78rem; border-radius:999px;">
+                    <i class="fa-solid fa-layer-group me-1"></i> Cambiar Temporada
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="teams-ticker-zone, hero">
+        <div class="container">
+            
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+<div class="palmares-wrapper">
+
+    <!-- HERO BANNER DEL MUSEO Y PALMARÉS HISTÓRICO -->
+    <header class="palmares-hero">
+        <div class="palmares-hero-grid">
+            <div>
+                <div class="hero-badges-bar">
+                    <span class="palmares-pill"><i class="fa-solid fa-crown"></i> Museo Oficial &amp; Cuadro de Honor</span>
+                    <span class="palmares-pill secondary"><i class="fa-solid fa-calendar-check"></i> Temporadas Registradas: {{ palmares_data.temporadas_registradas_str }}</span>
+                    <span class="palmares-pill secondary"><i class="fa-solid fa-shield-heart"></i> 6 Competiciones Oficiales {{ site_name }}</span>
+                </div>
+                <h1 class="palmares-main-title">Palmarés Histórico de la Competición</h1>
+                <p class="palmares-subtitle">
+                    La vitrina oficial de {{ site_name }}. Consulta los vigentes campeones de cada torneo, el cuadro cronológico temporada a temporada y el medallero histórico de clubes laureados.
+                </p>
+
+                <div class="palmares-kpis-grid">
+                    <div class="palmares-kpi-card">
+                        <div class="palmares-kpi-val">{{ palmares_data.total_titulos }}</div>
+                        <div class="palmares-kpi-lbl">Títulos Oficiales Entregados</div>
+                    </div>
+                    <div class="palmares-kpi-card">
+                        <div class="palmares-kpi-val">{{ palmares_data.total_clubes_campeones }} Clubes</div>
+                        <div class="palmares-kpi-lbl">Campeones en la Historia</div>
+                    </div>
+                    <div class="palmares-kpi-card">
+                        <div class="palmares-kpi-val">{{ palmares_data.lider_medallero_str }}</div>
+                        <div class="palmares-kpi-lbl">Líderes del Medallero</div>
+                    </div>
+                    <div class="palmares-kpi-card">
+                        <div class="palmares-kpi-val">{{ palmares_data.temporada_actual_nombre }}</div>
+                        <div class="palmares-kpi-lbl">Edición Activa en Curso</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-trophies-cluster">
+                <img src="/static/trofeos/rey.png" alt="Copa del Rey" title="Copa del Rey" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                <img src="/static/trofeos/primera.png" class="center-trophy" alt="Primera División" title="Primera División {{ site_name }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                <img src="/static/trofeos/supercopa.png" alt="Supercopa {{ site_name }}" title="Supercopa {{ site_name }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+            </div>
+        </div>
+    </header>
+
+    <!-- VITRINA DE LAS 6 COMPETICIONES OFICIALES (REJILLA 3x2 ALINEADA) -->
+    <section class="vitrina-oficial-section" aria-label="Vitrina Oficial de Campeones Vigentes">
+        <div class="section-heading-bar">
+            <h2 class="section-heading-title">
+                <i class="fa-solid fa-trophy" style="color: #f59e0b;"></i> Vitrina Oficial de Campeones Vigentes
+            </h2>
+            <span class="section-heading-sub">
+                Pulsa sobre cualquier club o competición para explorar su ficha oficial
+            </span>
+        </div>
+
+        <div class="comp-showcase-grid">
+            {% for v in palmares_data.vitrina %}
+            <div class="comp-trophy-card" style="--comp-accent: {{ v.color }};">
+                <div>
+                    <div class="comp-trophy-top">
+                        <div class="comp-trophy-logo">
+                            <img src="{{ v.icono_trofeo }}" alt="{{ v.nombre }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                        </div>
+                        <div class="comp-trophy-title-wrap">
+                            <span class="comp-trophy-cat">{{ v.cat }}</span>
+                            <span class="comp-trophy-name">{{ v.nombre }}</span>
+                        </div>
+                    </div>
+                    <div class="comp-trophy-body">
+                        <div>
+                            <span class="reigning-label"><i class="fa-solid fa-crown" style="color:{{ v.color }};"></i> Vigente Campeón</span>
+                            <a href="{{ '/equipo/' + v.vigente_id if v.vigente_id else v.url }}" class="reigning-box">
+                                <img src="{{ v.vigente_escudo }}" alt="{{ v.vigente_nombre }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                                <div>
+                                    <span class="reigning-club-name">{{ v.vigente_nombre }}</span>
+                                    <span class="reigning-season-sub">{{ v.vigente_temporada }}</span>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="comp-meta-row">
+                            <span><i class="fa-solid fa-medal me-1"></i> Rey de Copas:</span>
+                            <strong>{{ v.rey_copas }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ v.url }}" class="comp-card-link">Ir a {{ v.nombre }} <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- CONTROLES INTERACTIVOS: PESTAÑAS ARIA + BUSCADOR GLOBAL + EXPORT -->
+    <div class="palmares-controls-bar">
+        <div class="palmares-tabs" role="tablist" aria-label="Vistas del Palmarés Histórico">
+            <button type="button"
+                    class="palmares-tab-btn active"
+                    role="tab"
+                    id="tab-btn-cronologico"
+                    aria-controls="panel-cronologico"
+                    aria-selected="true"
+                    tabindex="0"
+                    data-target="panel-cronologico">
+                <i class="fa-solid fa-table-list"></i> Cuadro Cronológico
+                <span class="tab-pill-count">{{ palmares_data.cronologico|length }}</span>
+            </button>
+            <button type="button"
+                    class="palmares-tab-btn"
+                    role="tab"
+                    id="tab-btn-medallero"
+                    aria-controls="panel-medallero"
+                    aria-selected="false"
+                    tabindex="-1"
+                    data-target="panel-medallero">
+                <i class="fa-solid fa-ranking-star"></i> Medallero Histórico
+                <span class="tab-pill-count">{{ palmares_data.medallero|length }}</span>
+            </button>
+            <button type="button"
+                    class="palmares-tab-btn"
+                    role="tab"
+                    id="tab-btn-galeria"
+                    aria-controls="panel-galeria"
+                    aria-selected="false"
+                    tabindex="-1"
+                    data-target="panel-galeria">
+                <i class="fa-solid fa-layer-group"></i> Galería por Temporadas
+                <span class="tab-pill-count">{{ palmares_data.galeria|length }}</span>
+            </button>
+        </div>
+
+        <div class="palmares-tools-right">
+            <div class="palmares-search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                <input type="search"
+                       id="palmaresSearchInput"
+                       class="palmares-search-input"
+                       aria-label="Buscar club o temporada en el palmarés"
+                       placeholder="Buscar club o temporada (ej. Almería, Real Madrid)...">
+                <button type="button"
+                        id="palmaresSearchClear"
+                        class="palmares-search-clear"
+                        title="Limpiar búsqueda"
+                        aria-label="Limpiar búsqueda"
+                        hidden>&times;</button>
+            </div>
+            <span id="palmaresMatchCount" class="palmares-match-badge" aria-live="polite">
+                {{ palmares_data.cronologico|length }} de {{ palmares_data.cronologico|length }} temporadas
+            </span>
+            <button type="button" id="btnExportPalmaresCsv" class="btn-pal-tool" title="Exportar panel activo a CSV">
+                <i class="fa-solid fa-file-csv"></i> Exportar CSV
+            </button>
+        </div>
+    </div>
+
+    {% set lider_p1 = tabla_primera[0] if tabla_primera is defined and tabla_primera and tabla_primera[0].pj > 0 else None %}
+    {% set lider_p2 = tabla_segunda[0] if tabla_segunda is defined and tabla_segunda and tabla_segunda[0].pj > 0 else None %}
+
+    <!-- PESTAÑA 1: CUADRO DE HONOR CRONOLÓGICO -->
+    <section id="panel-cronologico" class="palmares-tab-panel" role="tabpanel" aria-labelledby="tab-btn-cronologico">
+        <div class="palmares-panel-card">
+            <div class="palmares-panel-header">
+                <h3 class="palmares-panel-title">
+                    <i class="fa-solid fa-timeline" style="color: #fbbf24;"></i> Historial Cronológico de Campeones por Temporada
+                </h3>
+                <span class="palmares-panel-sub">
+                    Registro oficial desde la Temporada Fundacional (T1) hasta la actualidad ({{ palmares_data.temporada_actual_nombre }})
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="palmares-matrix-table" id="cronologicoTable">
+                    <thead>
+                        <tr>
+                            <th>Temporada</th>
+                            <th><i class="fa-solid fa-trophy text-warning me-1"></i> Primera División</th>
+                            <th><i class="fa-solid fa-medal text-info me-1"></i> Segunda División</th>
+                            <th><i class="fa-solid fa-crown text-danger me-1"></i> Copa del Rey</th>
+                            <th><i class="fa-solid fa-bolt text-warning me-1"></i> Supercopa {{ site_name }}</th>
+                            <th><i class="fa-solid fa-shield-halved text-success me-1"></i> Copa Federación</th>
+                            <th><i class="fa-solid fa-flag text-warning me-1"></i> Copa Regional</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in palmares_data.cronologico %}
+                        <tr class="js-searchable-row">
+                            <td>
+                                {% if t.estado == 'En Curso' %}
+                                <span class="season-pill-pro live"><i class="fa-solid fa-circle-dot"></i> {{ t.nombre }}</span>
+                                {% else %}
+                                <span class="season-pill-pro"><i class="fa-solid fa-calendar"></i> {{ t.nombre }}</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Primera -->
+                            <td>
+                                {% if t.campeones.primera %}
+                                <a href="/equipo/{{ t.campeones.primera.id }}" class="winner-chip">
+                                    <img src="{{ t.campeones.primera.escudo }}" alt="{{ t.campeones.primera.nombre }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                                    <span>{{ t.campeones.primera.nombre }}</span>
+                                </a>
+                                {% elif t.estado == 'En Curso' %}
+                                <a href="/primera" class="pending-chip">
+                                    <span><i class="fa-solid fa-hourglass-half me-1"></i> En disputa</span>
+                                    {% if lider_p1 %}
+                                    <small style="color:#e11d48; font-weight:800;">Líder: {{ lider_p1.nombre }}</small>
+                                    {% endif %}
+                                </a>
+                                {% else %}
+                                <span class="text-muted fw-bold" style="font-size: 0.78rem;">No disputada</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Segunda -->
+                            <td>
+                                {% if t.campeones.segunda %}
+                                <a href="/equipo/{{ t.campeones.segunda.id }}" class="winner-chip">
+                                    <img src="{{ t.campeones.segunda.escudo }}" alt="{{ t.campeones.segunda.nombre }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                                    <span>{{ t.campeones.segunda.nombre }}</span>
+                                </a>
+                                {% elif t.estado == 'En Curso' %}
+                                <a href="/segunda" class="pending-chip">
+                                    <span><i class="fa-solid fa-hourglass-half me-1"></i> En disputa</span>
+                                    {% if lider_p2 %}
+                                    <small style="color:#0284c7; font-weight:800;">Líder: {{ lider_p2.nombre }}</small>
+                                    {% endif %}
+                                </a>
+                                {% else %}
+                                <span class="text-muted fw-bold" style="font-size: 0.78rem;">No disputada</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Copa del Rey -->
+                            <td>
+                                {% if t.campeones.rey %}
+                                <a href="/equipo/{{ t.campeones.rey.id }}" class="winner-chip">
+                                    <img src="{{ t.campeones.rey.escudo }}" alt="{{ t.campeones.rey.nombre }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                                    <span>{{ t.campeones.rey.nombre }}</span>
+                                </a>
+                                {% elif t.estado == 'En Curso' %}
+                                <a href="/coparey" class="pending-chip">
+                                    <span><i class="fa-solid fa-hourglass-half me-1"></i> En disputa</span>
+                                    <small style="color:#d97706; font-weight:800;">Ver Cuadro KO</small>
+                                </a>
+                                {% else %}
+                                <span class="text-muted fw-bold" style="font-size: 0.78rem;">No disputada</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Supercopa -->
+                            <td>
+                                {% if t.campeones.supercopa %}
+                                <a href="/equipo/{{ t.campeones.supercopa.id }}" class="winner-chip">
+                                    <img src="{{ t.campeones.supercopa.escudo }}" alt="{{ t.campeones.supercopa.nombre }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                                    <span>{{ t.campeones.supercopa.nombre }}</span>
+                                </a>
+                                {% elif t.estado == 'En Curso' %}
+                                <a href="/supercopa" class="pending-chip">
+                                    <span><i class="fa-solid fa-hourglass-half me-1"></i> En disputa</span>
+                                    <small style="color:#4f46e5; font-weight:800;">Ver Supercopa</small>
+                                </a>
+                                {% else %}
+                                <span class="text-muted fw-bold" style="font-size: 0.78rem;">No disputada</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Federación -->
+                            <td>
+                                {% if t.campeones.federacion %}
+                                <a href="/equipo/{{ t.campeones.federacion.id }}" class="winner-chip">
+                                    <img src="{{ t.campeones.federacion.escudo }}" alt="{{ t.campeones.federacion.nombre }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                                    <span>{{ t.campeones.federacion.nombre }}</span>
+                                </a>
+                                {% elif t.estado == 'En Curso' %}
+                                <a href="/federacion" class="pending-chip">
+                                    <span><i class="fa-solid fa-hourglass-half me-1"></i> En disputa</span>
+                                    <small style="color:#0d9488; font-weight:800;">Ver Eliminatorias</small>
+                                </a>
+                                {% else %}
+                                <span class="text-muted fw-bold" style="font-size: 0.78rem;">No disputada</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Regional -->
+                            <td>
+                                {% if t.campeones.regional %}
+                                <a href="/equipo/{{ t.campeones.regional.id }}" class="winner-chip">
+                                    <img src="{{ t.campeones.regional.escudo }}" alt="{{ t.campeones.regional.nombre }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                                    <span>{{ t.campeones.regional.nombre }}</span>
+                                </a>
+                                {% elif t.estado == 'En Curso' %}
+                                <a href="/regional" class="pending-chip">
+                                    <span><i class="fa-solid fa-hourglass-half me-1"></i> En disputa</span>
+                                    <small style="color:#ea580c; font-weight:800;">Ver Eliminatorias</small>
+                                </a>
+                                {% else %}
+                                <span class="text-muted fw-bold" style="font-size: 0.78rem;">No disputada</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="empty-cronologico" class="palmares-empty-state" hidden>
+                <i class="fa-solid fa-magnifying-glass fa-2x mb-2 text-muted"></i>
+                <h4 class="fw-bold mb-1">Sin temporadas ni clubes coincidentes</h4>
+                <p class="mb-0">Prueba con otro término en el buscador superior o limpia el filtro activo.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PESTAÑA 2: MEDALLERO HISTÓRICO POR CLUBES -->
+    <section id="panel-medallero" class="palmares-tab-panel" role="tabpanel" aria-labelledby="tab-btn-medallero" hidden>
+        <div class="palmares-panel-card">
+            <div class="palmares-panel-header">
+                <h3 class="palmares-panel-title">
+                    <i class="fa-solid fa-ranking-star" style="color: #fbbf24;"></i> Medallero Histórico de Títulos Oficiales por Club
+                </h3>
+                <span class="palmares-panel-sub">
+                    Haz clic en las cabeceras para ordenar o explora la vitrina completa de cada club en Récords
+                </span>
+            </div>
+
+            <div class="palmares-subtoolbar">
+                <div class="filter-pills-row" role="group" aria-label="Filtrar medallero por tipo de título">
+                    <button type="button" class="pal-filter-pill active" data-med-filter="all">
+                        Todos ({{ palmares_data.medallero|length }})
+                    </button>
+                    <button type="button" class="pal-filter-pill" data-med-filter="liga">
+                        Campeones de Liga
+                    </button>
+                    <button type="button" class="pal-filter-pill" data-med-filter="copas">
+                        Campeones de Copa
+                    </button>
+                </div>
+
+                <button type="button"
+                        id="btnToggleMedalleroChart"
+                        class="btn-pal-tool"
+                        aria-expanded="false"
+                        aria-controls="medalleroChartPanel">
+                    <i class="fa-solid fa-chart-bar"></i> Gráfico Comparativo
+                </button>
+            </div>
+
+            <div id="medalleroChartPanel" class="medallero-chart-panel" hidden>
+                <div class="medallero-chart-wrap">
+                    <canvas id="palmaresMedalleroBarChart" aria-label="Gráfico comparativo de títulos oficiales por club"></canvas>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="medallero-table" id="medalleroTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 68px;" class="is-sorted" data-sort-key="pos" tabindex="0" aria-sort="ascending">Pos <span class="sort-indicator">▲</span></th>
+                            <th style="text-align: left;" data-sort-key="nombre" tabindex="0" aria-sort="none">Club Laureado <span class="sort-indicator">↕</span></th>
+                            <th data-sort-key="primera" tabindex="0" aria-sort="none">1ª Div <span class="sort-indicator">↕</span></th>
+                            <th data-sort-key="rey" tabindex="0" aria-sort="none">Copa Rey <span class="sort-indicator">↕</span></th>
+                            <th data-sort-key="supercopa" tabindex="0" aria-sort="none">Supercopa <span class="sort-indicator">↕</span></th>
+                            <th data-sort-key="federacion" tabindex="0" aria-sort="none">Federación <span class="sort-indicator">↕</span></th>
+                            <th data-sort-key="segunda" tabindex="0" aria-sort="none">2ª Div <span class="sort-indicator">↕</span></th>
+                            <th data-sort-key="regional" tabindex="0" aria-sort="none">Regional <span class="sort-indicator">↕</span></th>
+                            <th data-sort-key="total" tabindex="0" aria-sort="none">Total 🏆 <span class="sort-indicator">↕</span></th>
+                            <th style="text-align: left;">Detalle de Conquistas</th>
+                            <th style="width: 118px;">Vitrina</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in palmares_data.medallero %}
+                        <tr class="js-searchable-row"
+                            data-pos="{{ m.pos }}"
+                            data-nombre="{{ m.nombre }}"
+                            data-primera="{{ m.primera }}"
+                            data-rey="{{ m.rey }}"
+                            data-supercopa="{{ m.supercopa }}"
+                            data-federacion="{{ m.federacion }}"
+                            data-segunda="{{ m.segunda }}"
+                            data-regional="{{ m.regional }}"
+                            data-total="{{ m.total }}"
+                            data-conquistas="{{ m.conquistas|join(' | ') }}">
+                            <td>
+                                <span class="rank-medal {% if m.pos == 1 %}gold{% elif m.pos == 2 %}silver{% elif m.pos == 3 %}bronze{% endif %}">{{ m.pos }}º</span>
+                            </td>
+                            <td style="text-align: left;">
+                                <a href="/equipo/{{ m.id }}" class="winner-chip" style="border:none; box-shadow:none; padding:0; background:transparent;">
+                                    <img src="{{ m.escudo }}" alt="{{ m.nombre }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                                    <span>{{ m.nombre }}</span>
+                                </a>
+                            </td>
+                            <td>{% if m.primera > 0 %}<span class="title-count-badge">{{ m.primera }}</span>{% else %}<span class="title-zero">-</span>{% endif %}</td>
+                            <td>{% if m.rey > 0 %}<span class="title-count-badge">{{ m.rey }}</span>{% else %}<span class="title-zero">-</span>{% endif %}</td>
+                            <td>{% if m.supercopa > 0 %}<span class="title-count-badge">{{ m.supercopa }}</span>{% else %}<span class="title-zero">-</span>{% endif %}</td>
+                            <td>{% if m.federacion > 0 %}<span class="title-count-badge">{{ m.federacion }}</span>{% else %}<span class="title-zero">-</span>{% endif %}</td>
+                            <td>{% if m.segunda > 0 %}<span class="title-count-badge">{{ m.segunda }}</span>{% else %}<span class="title-zero">-</span>{% endif %}</td>
+                            <td>{% if m.regional > 0 %}<span class="title-count-badge">{{ m.regional }}</span>{% else %}<span class="title-zero">-</span>{% endif %}</td>
+                            <td><span class="total-titles-pill"><i class="fa-solid fa-trophy"></i> {{ m.total }}</span></td>
+                            <td style="text-align: left;">
+                                <div class="seasons-won-list">
+                                    {% for cq in m.conquistas %}
+                                    <span class="season-won-pill">{{ cq }}</span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td>
+                                <a href="/records?tab=vitrina&club={{ m.id }}" class="btn-vitrina-link" title="Ver vitrina de {{ m.nombre }} en Récords">
+                                    <i class="fa-solid fa-trophy"></i> Vitrina
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="empty-medallero" class="palmares-empty-state" hidden>
+                <i class="fa-solid fa-ranking-star fa-2x mb-2 text-muted"></i>
+                <h4 class="fw-bold mb-1">Sin clubes en el medallero para este filtro</h4>
+                <p class="mb-0">Ajusta la categoría de títulos o limpia la búsqueda actual.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PESTAÑA 3: GALERÍA DE CAMPEONES POR TEMPORADA -->
+    <section id="panel-galeria" class="palmares-tab-panel" role="tabpanel" aria-labelledby="tab-btn-galeria" hidden>
+        <div class="seasons-gallery-grid">
+            {% set comps_gala = [
+                ('primera', 'Primera División', '/static/trofeos/primera.png', '/primera'),
+                ('segunda', 'Segunda División', '/static/trofeos/liga.png', '/segunda'),
+                ('rey', 'Copa del Rey', '/static/trofeos/rey.png', '/coparey'),
+                ('supercopa', 'Supercopa ' ~ site_name, '/static/trofeos/supercopa.png', '/supercopa'),
+                ('federacion', 'Copa Federación', '/static/trofeos/federacion.png', '/federacion'),
+                ('regional', 'Copa Regional', '/static/trofeos/regional.png', '/regional')
+            ] %}
+            {% for g in palmares_data.galeria %}
+            <article class="season-gala-card js-searchable-row">
+                <div class="season-gala-header{% if g.estado == 'En Curso' %} is-live{% endif %}">
+                    <div>
+                        <span style="font-size:0.68rem; text-transform:uppercase; font-weight:800; color:{{ '#fda4af' if g.estado == 'En Curso' else '#fde68a' }};">{{ g.etiqueta }}</span>
+                        <h4 style="margin:0; font-size:1.2rem; font-weight:900;">{{ g.nombre }}</h4>
+                    </div>
+                    {% if g.estado == 'En Curso' %}
+                    <span class="season-pill-pro live">En Curso</span>
+                    {% else %}
+                    <span class="season-pill-pro">{{ g.ganados_count }} Campeones</span>
+                    {% endif %}
+                </div>
+                <div class="season-gala-body">
+                    {% for c_key, c_nom, c_img, c_url in comps_gala %}
+                    {% set camp_obj = g.campeones.get(c_key) %}
+                    {% if camp_obj %}
+                    <div class="gala-trophy-row">
+                        <div class="gala-comp-left">
+                            <img src="{{ c_img }}" alt="{{ c_nom }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                            <strong style="font-size:0.84rem;">{{ c_nom }}</strong>
+                        </div>
+                        <a href="/equipo/{{ camp_obj.id }}" class="winner-chip" style="padding:4px 10px;">
+                            <img src="{{ camp_obj.escudo }}" alt="{{ camp_obj.nombre }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                            <span>{{ camp_obj.nombre }}</span>
+                        </a>
+                    </div>
+                    {% elif g.estado == 'En Curso' %}
+                    <div class="gala-trophy-row">
+                        <div class="gala-comp-left">
+                            <img src="{{ c_img }}" alt="{{ c_nom }}" onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                            <strong style="font-size:0.84rem;">{{ c_nom }}</strong>
+                        </div>
+                        <a href="{{ c_url }}" class="pending-chip">
+                            <span><i class="fa-solid fa-hourglass-half me-1"></i> En disputa</span>
+                            {% if c_key == 'primera' and lider_p1 %}
+                            <small style="color:#e11d48; font-weight:800;">Líder: {{ lider_p1.nombre }}</small>
+                            {% elif c_key == 'segunda' and lider_p2 %}
+                            <small style="color:#0284c7; font-weight:800;">Líder: {{ lider_p2.nombre }}</small>
+                            {% endif %}
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <div id="empty-galeria" class="palmares-empty-state" style="border-radius: 16px; border: 1px solid #e2e8f0; margin-top: 16px;" hidden>
+            <i class="fa-solid fa-layer-group fa-2x mb-2 text-muted"></i>
+            <h4 class="fw-bold mb-1">Sin temporadas coincidentes en la galería</h4>
+            <p class="mb-0">Limpia el buscador superior para volver a mostrar todas las ediciones.</p>
+        </div>
+    </section>
+
+</div>
+<footer class="footer">
+    <div class="container">
+        <p>{{ site_footer }}</p>
+    </div>
+</footer>
+
+<script id="palmares-bootstrap-data" type="application/json">
+    {{ {"medallero": palmares_data.medallero}|tojson }}
+</script>
+<script src="/static/titulos.js?v=1"></script>
+</body>
+</html>

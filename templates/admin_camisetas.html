@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Camisetas - {{ site_name }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --accent: #e11d48;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .navbar { background: var(--primary); color: #fff; padding: 16px 0; border-bottom: 4px solid var(--accent); margin-bottom: 28px; }
+        .nav-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font-weight: 900; font-size: 1.15rem; text-transform: uppercase; }
+        .logo-badge { width: 40px; height: 40px; border-radius: 9px; background: var(--accent); display: flex; align-items: center; justify-content: center; }
+        .logo span { color: var(--accent); }
+        .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-nav { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; text-decoration: none; color: #e2e8f0; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); }
+        .btn-nav:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+        .hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 20px; padding: 26px 28px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .hero h2 { font-size: 1.55rem; font-weight: 900; margin-bottom: 6px; }
+        .hero p { color: #cbd5e1; font-size: 0.9rem; max-width: 720px; }
+
+        .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .tab-btn { padding: 11px 18px; border-radius: 12px; border: 1px solid var(--border); background: #fff; font-family: inherit; font-weight: 800; font-size: 0.88rem; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all .15s; }
+        .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 6px 14px rgba(15,23,42,0.18); }
+
+        .panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; margin-bottom: 28px; box-shadow: 0 8px 20px -10px rgba(15,23,42,0.08); }
+        .panel.active { display: block; }
+        .panel h3 { font-size: 1.1rem; font-weight: 900; margin-bottom: 8px; }
+        .panel-sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 18px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
+        .field label { display: block; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: #475569; margin-bottom: 6px; }
+        .field select, .field input[type="file"], .field input[type="text"] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.88rem; background: #fff; }
+        .btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 11px; border: none; background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; font-family: inherit; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+        .btn-primary:hover { filter: brightness(1.06); }
+        .btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--primary); font-family: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+        .btn-danger-xs { padding: 4px 8px; border-radius: 7px; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+        .btn-danger-xs:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+        .feedback { display: none; padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 0.86rem; margin-bottom: 18px; }
+        .feedback.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+        .feedback.err { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+        .generic-filter { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+        .filter-pill { padding: 7px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; font-size: 0.82rem; cursor: pointer; color: #475569; }
+        .filter-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+        .kits-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .kit-tile { border: 2px solid var(--border); border-radius: 14px; padding: 10px; text-align: center; cursor: pointer; background: #f8fafc; transition: all .15s; }
+        .kit-tile:hover { border-color: #94a3b8; transform: translateY(-2px); }
+        .kit-tile.selected { border-color: var(--accent); background: #fff1f2; box-shadow: 0 0 0 3px rgba(225,29,72,0.16); }
+        .kit-tile img { width: 84px; height: 84px; object-fit: contain; display: block; margin: 0 auto 6px; }
+        .kit-tile .kname { font-size: 0.76rem; font-weight: 800; color: var(--primary); }
+        .kit-tile .ktype { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+        .zip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+        .zip-item { border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: #f8fafc; display: flex; gap: 12px; align-items: center; }
+        .zip-item img { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 10px; border: 1px solid var(--border); padding: 4px; flex-shrink: 0; }
+        .zip-item .zmeta { flex: 1; min-width: 0; }
+        .zip-item .zname { font-size: 0.78rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+        .zip-item select { width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.78rem; margin-bottom: 5px; background: #fff; }
+
+        .clubs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-bottom: 40px; }
+        .club-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: 0 6px 14px -8px rgba(15,23,42,0.08); }
+        .club-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+        .club-head img { width: 32px; height: 32px; object-fit: contain; }
+        .club-head .cname { font-weight: 900; font-size: 0.92rem; }
+        .club-head .ccode { font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+        .club-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .slot-box { border: 1px dashed #cbd5e1; border-radius: 10px; padding: 8px 6px; text-align: center; background: #f8fafc; }
+        .slot-box.has-kit { border-style: solid; border-color: #cbd5e1; background: #fff; }
+        .slot-box img { width: 56px; height: 56px; object-fit: contain; display: block; margin: 4px auto; }
+        .slot-box .slabel { font-size: 0.68rem; font-weight: 800; color: #475569; text-transform: uppercase; }
+        .slot-box .sempty { font-size: 0.7rem; color: #94a3b8; padding: 18px 0; }
+
+        .empty-banner { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 16px 20px; border-radius: 14px; margin-bottom: 20px; font-size: 0.88rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-row">
+            <a href="/admin" class="logo">
+                <div class="logo-badge"><i class="fa-solid fa-shirt"></i></div>
+                <div>{{ site_brand_first }} <span>Admin</span></div>
+            </a>
+            <div class="nav-actions">
+                <a href="/admin" class="btn-nav"><i class="fa-solid fa-arrow-left"></i> Volver al Panel Admin</a>
+                <a href="/admin/equipos" class="btn-nav"><i class="fa-solid fa-shield-halved"></i> Equipos y Escudos</a>
+                <a href="/inicio" class="btn-nav"><i class="fa-solid fa-globe"></i> Portal Público</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <div>
+                <h2><i class="fa-solid fa-shirt" style="color: #fbbf24;"></i> Gestor de Camisetas de Clubes</h2>
+                <p>
+                    Importa equipaciones <strong>una a una</strong> o desde un <strong>archivo ZIP</strong> asignando cada imagen a su club,
+                    o selecciona entre las <strong>32 camisetas genéricas</strong> (16 locales y 16 visitantes). Se guardan automáticamente
+                    con el formato estándar <code>&lt;codigo&gt;1.png</code> (local), <code>&lt;codigo&gt;2.png</code> (visitante) y <code>&lt;codigo&gt;3.png</code>.
+                </p>
+            </div>
+        </div>
+
+        <div id="globalFeedback" class="feedback"></div>
+
+        {% if not clubes %}
+        <div class="empty-banner">
+            <i class="fa-solid fa-circle-info"></i>
+            Todavía no hay clubes registrados en la temporada activa. Puedes crear clubes en <a href="/admin/equipos" style="color:#92400e;font-weight:800;">Gestión de Equipos</a> o cargar la <strong>Demo Ficticia</strong> desde el <a href="/admin" style="color:#92400e;font-weight:800;">Panel Admin</a>.
+        </div>
+        {% endif %}
+
+        <div class="tabs">
+            <button type="button" class="tab-btn active" data-tab="tab-single"><i class="fa-solid fa-upload"></i> Subir 1 a 1</button>
+            <button type="button" class="tab-btn" data-tab="tab-zip"><i class="fa-solid fa-file-zipper"></i> Importar ZIP y Asignar</button>
+            <button type="button" class="tab-btn" data-tab="tab-generic"><i class="fa-solid fa-palette"></i> 32 Camisetas Genéricas (16 L + 16 V)</button>
+        </div>
+
+        <!-- TAB 1: SUBIR 1 A 1 -->
+        <div class="panel active" id="tab-single">
+            <h3>Subir camiseta individual</h3>
+            <p class="panel-sub">Sube una imagen (PNG, JPG o WEBP) y asígnala directamente a un club. Se normalizará a PNG transparente 256×256 con el nombre corto del club.</p>
+            <form id="singleKitForm">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Club destino</label>
+                        <select id="singleClub" required>
+                            <option value="">-- Seleccionar club --</option>
+                            {% for c in clubes %}
+                            <option value="{{ c.id }}">{{ c.nombre }} ({{ c.id|upper }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Equipación</label>
+                        <select id="singleSlot">
+                            <option value="1">1ª Equipación — Local (&lt;cod&gt;1.png)</option>
+                            <option value="2">2ª Equipación — Visitante (&lt;cod&gt;2.png)</option>
+                            <option value="3">3ª Equipación — Alternativa (&lt;cod&gt;3.png)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Archivo de imagen</label>
+                        <input type="file" id="singleFile" accept="image/png,image/jpeg,image/webp" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar Camiseta</button>
+            </form>
+        </div>
+
+        <!-- TAB 2: IMPORTAR ZIP -->
+        <div class="panel" id="tab-zip">
+            <h3>Importar lote desde archivo ZIP y asignar a clubes</h3>
+            <p class="panel-sub">Sube un ZIP con imágenes de camisetas. El sistema sugerirá el club automáticamente si el nombre coincide con el código corto (ej. <code>aur1.png</code>, <code>sol2.png</code>), y podrás ajustar cada imagen manualmente antes de guardar.</p>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Archivo ZIP con imágenes</label>
+                    <input type="file" id="zipFileInput" accept=".zip">
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" id="btnInspectZip"><i class="fa-solid fa-magnifying-glass"></i> Leer Imágenes del ZIP</button>
+                <button type="button" class="btn-primary" id="btnApplyZip" style="display:none;"><i class="fa-solid fa-check-double"></i> Guardar Asignaciones Seleccionadas</button>
+            </div>
+            <div id="zipPreviewGrid" class="zip-grid"></div>
+        </div>
+
+        <!-- TAB 3: GALERÍA 32 GENÉRICAS -->
+        <div class="panel" id="tab-generic">
+            <h3>Catálogo de 32 Camisetas Genéricas</h3>
+            <p class="panel-sub">Selecciona uno de los 16 diseños locales o 16 visitantes y asígnalo a cualquier club con un clic.</p>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Club destino</label>
+                    <select id="genericClub">
+                        <option value="">-- Seleccionar club --</option>
+                        {% for c in clubes %}
+                        <option value="{{ c.id }}">{{ c.nombre }} ({{ c.id|upper }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Equipación destino</label>
+                    <select id="genericSlot">
+                        <option value="1">1ª Equipación — Local (&lt;cod&gt;1.png)</option>
+                        <option value="2">2ª Equipación — Visitante (&lt;cod&gt;2.png)</option>
+                        <option value="3">3ª Equipación — Alternativa (&lt;cod&gt;3.png)</option>
+                    </select>
+                </div>
+                <div class="field" style="display:flex; align-items:flex-end;">
+                    <button type="button" class="btn-primary" id="btnAssignGeneric" style="width:100%; justify-content:center;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Asignar Camiseta Seleccionada
+                    </button>
+                </div>
+            </div>
+
+            <div class="generic-filter">
+                <button type="button" class="filter-pill active" data-filter="all">Todas (32)</button>
+                <button type="button" class="filter-pill" data-filter="local">Locales (16)</button>
+                <button type="button" class="filter-pill" data-filter="visitante">Visitantes (16)</button>
+            </div>
+
+            <div class="kits-gallery" id="genericGallery">
+                {% for k in genericas %}
+                <div class="kit-tile {% if loop.first %}selected{% endif %}" data-id="{{ k.id }}" data-tipo="{{ k.tipo }}">
+                    <img src="{{ k.url }}" alt="{{ k.nombre }}" loading="lazy">
+                    <div class="kname">{{ k.nombre }}</div>
+                    <div class="ktype">{{ k.tipo }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- RESUMEN DE CLUBES -->
+        <h3 style="font-size:1.15rem; font-weight:900; margin-bottom:14px;">
+            <i class="fa-solid fa-list-check" style="color:var(--accent);"></i> Camisetas actuales por club ({{ clubes|length }})
+        </h3>
+        <div class="clubs-grid" id="clubsGrid">
+            {% for c in clubes %}
+            <div class="club-card" data-club="{{ c.id }}">
+                <div class="club-head">
+                    <img src="/static/escudos/{{ c.id }}.png" alt="{{ c.nombre }}" onerror="this.src='/static/escudos/default.png'">
+                    <div>
+                        <div class="cname">{{ c.nombre }}</div>
+                        <div class="ccode">{{ c.id }} • {% if c.division == 1 %}1ª Div{% elif c.division == 2 %}2ª Div{% else %}Sin div{% endif %}</div>
+                    </div>
+                </div>
+                <div class="club-slots">
+                    {% for slot_num, slot_label in [(1, 'Local'), (2, 'Visitante'), (3, 'Tercera')] %}
+                    {% set info = c.kits[slot_num|string] %}
+                    <div class="slot-box {% if info.exists %}has-kit{% endif %}">
+                        <div class="slabel">{{ slot_label }} ({{ slot_num }})</div>
+                        {% if info.exists %}
+                        <img src="{{ info.url }}" alt="{{ c.id }}{{ slot_num }}">
+                        <button type="button" class="btn-danger-xs" onclick="deleteKit('{{ c.id }}', {{ slot_num }})">Quitar</button>
+                        {% else %}
+                        <div class="sempty">Sin asignar</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        const CLUBES_LIST = {{ clubes | tojson }};
+        let selectedGenericId = document.querySelector('.kit-tile.selected')?.dataset.id || 'local_01';
+        let lastZipFile = null;
+        let lastZipEntries = [];
+
+        function showFeedback(msg, isOk = true) {
+            const el = document.getElementById('globalFeedback');
+            el.textContent = msg;
+            el.className = 'feedback ' + (isOk ? 'ok' : 'err');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Generic gallery filter & selection
+        document.querySelectorAll('.filter-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                const f = pill.dataset.filter;
+                document.querySelectorAll('.kit-tile').forEach(tile => {
+                    tile.style.display = (f === 'all' || tile.dataset.tipo === f) ? '' : 'none';
+                });
+            });
+        });
+
+        document.querySelectorAll('.kit-tile').forEach(tile => {
+            tile.addEventListener('click', () => {
+                document.querySelectorAll('.kit-tile').forEach(t => t.classList.remove('selected'));
+                tile.classList.add('selected');
+                selectedGenericId = tile.dataset.id;
+                document.getElementById('genericSlot').value = tile.dataset.tipo === 'visitante' ? '2' : '1';
+            });
+        });
+
+        // Upload 1 by 1
+        document.getElementById('singleKitForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const club = document.getElementById('singleClub').value;
+            const slot = document.getElementById('singleSlot').value;
+            const file = document.getElementById('singleFile').files[0];
+            if (!club || !file) return showFeedback('Selecciona un club y un archivo de imagen.', false);
+
+            const fd = new FormData();
+            fd.append('codigo', club);
+            fd.append('slot', slot);
+            fd.append('imagen', file);
+            const res = await fetch('/api/admin/camisetas/subir', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!res.ok) return showFeedback(data.error || 'Error subiendo camiseta.', false);
+            showFeedback(data.mensaje, true);
+            setTimeout(() => location.reload(), 650);
+        });
+
+        // Assign generic kit
+        document.getElementById('btnAssignGeneric').addEventListener('click', async () => {
+            const club = document.getElementById('genericClub').value;
+            const slot = document.getElementById('genericSlot').value;
+            if (!club) return showFeedback('Selecciona un club destino primero.', false);
+
+            const res = await fetch('/api/admin/camisetas/generica', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ codigo: club, slot: parseInt(slot, 10), generic_id: selectedGenericId })
+            });
+            const data = await res.json();
+            if (!res.ok) return showFeedback(data.error || 'Error asignando camiseta.', false);
+            showFeedback(data.mensaje, true);
+            setTimeout(() => location.reload(), 650);
+        });
+
+        // Inspect ZIP
+        document.getElementById('btnInspectZip').addEventListener('click', async () => {
+            const file = document.getElementById('zipFileInput').files[0];
+            if (!file) return showFeedback('Selecciona un archivo .ZIP primero.', false);
+            lastZipFile = file;
+
+            const fd = new FormData();
+            fd.append('archivo_zip', file);
+            const res = await fetch('/api/admin/camisetas/zip-inspeccionar', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!res.ok) return showFeedback(data.error || 'Error leyendo ZIP.', false);
+
+            lastZipEntries = data.items || [];
+            const grid = document.getElementById('zipPreviewGrid');
+            grid.innerHTML = '';
+
+            const esc = (s) => String(s || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+            const clubOpts = ['<option value="">(Omitir esta imagen)</option>']
+                .concat(CLUBES_LIST.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)} (${esc(c.id.toUpperCase())})</option>`))
+                .join('');
+
+            lastZipEntries.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'zip-item';
+                const safeSrc = String(item.preview_data_url || '').startsWith('data:image/') ? item.preview_data_url : '';
+                card.innerHTML = `
+                    <img src="${esc(safeSrc)}" alt="${esc(item.filename)}">
+                    <div class="zmeta">
+                        <div class="zname" title="${esc(item.entry_name)}">${esc(item.filename)}</div>
+                        <select data-zip-club="${idx}">${clubOpts}</select>
+                        <select data-zip-slot="${idx}">
+                            <option value="1">Local (1)</option>
+                            <option value="2">Visitante (2)</option>
+                            <option value="3">Tercera (3)</option>
+                        </select>
+                    </div>
+                `;
+                grid.appendChild(card);
+                if (item.suggested_codigo) card.querySelector(`[data-zip-club="${idx}"]`).value = item.suggested_codigo;
+                card.querySelector(`[data-zip-slot="${idx}"]`).value = String(item.suggested_slot || 1);
+            });
+
+            document.getElementById('btnApplyZip').style.display = lastZipEntries.length ? 'inline-flex' : 'none';
+            showFeedback(`Se detectaron ${lastZipEntries.length} imágenes en el ZIP. Revisa o ajusta la asignación de cada club y pulsa Guardar.`, true);
+        });
+
+        // Apply ZIP assignments
+        document.getElementById('btnApplyZip').addEventListener('click', async () => {
+            if (!lastZipFile || !lastZipEntries.length) return;
+            const asignaciones = [];
+            lastZipEntries.forEach((item, idx) => {
+                const cod = document.querySelector(`[data-zip-club="${idx}"]`)?.value || '';
+                const slot = parseInt(document.querySelector(`[data-zip-slot="${idx}"]`)?.value || '1', 10);
+                if (cod) {
+                    asignaciones.push({ entry_name: item.entry_name, filename: item.filename, codigo: cod, slot });
+                }
+            });
+            if (!asignaciones.length) return showFeedback('Asigna al menos una imagen a un club.', false);
+
+            const fd = new FormData();
+            fd.append('archivo_zip', lastZipFile);
+            fd.append('asignaciones', JSON.stringify(asignaciones));
+            const res = await fetch('/api/admin/camisetas/zip-aplicar', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!res.ok) return showFeedback(data.error || 'Error aplicando importación ZIP.', false);
+            showFeedback(data.mensaje, true);
+            setTimeout(() => location.reload(), 750);
+        });
+
+        async function deleteKit(codigo, slot) {
+            if (!confirm(`¿Eliminar la camiseta ${codigo}${slot}.png?`)) return;
+            const res = await fetch(`/api/admin/camisetas/${codigo}/${slot}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (!res.ok) return showFeedback(data.error || 'Error eliminando camiseta.', false);
+            showFeedback(data.mensaje, true);
+            setTimeout(() => location.reload(), 500);
+        }
+    </script>
+</body>
+</html>

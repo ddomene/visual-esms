@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/inicio.css') }}">
+    <script defer src="{{ url_for('static', filename='inicio.js') }}"></script>
+    
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a; /* Azul noche profundo de la cabecera */
+            --primary-light: #1e293b;
+            --accent: #e11d48; /* Rojo deportivo / Crimson */
+            --accent-hover: #be123c;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* BARRA DE NAVEGACIÓN SUPERIOR */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+            /* Eliminamos el borde inferior para que se fusione perfectamente con los equipos */
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .nav-badge {
+            background-color: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        /* CORREGIDO: SECTOR DE EQUIPOS EN FONDO OSCURO COMPARTIDO */
+        .teams-ticker-zone {
+            background-color: var(--primary); /* Mismo fondo exacto que la cabecera */
+            padding: 4px 0 16px 0; /* Ajuste de espaciado */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+        
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1); /* Línea divisoria sutil en oscuro */
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--accent); /* Rojo para destacar Primera */
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15); /* Gris integrado para Segunda */
+            color: #cbd5e1;
+        }
+
+        .ticker-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        /* Tarjeta individual adaptada para flotar en el fondo oscuro */
+        .ticker-team-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            text-decoration: none;
+        }
+
+        /* Efecto premium iluminado al pasar el ratón */
+        .ticker-team-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background-color: rgba(225, 29, 72, 0.15); /* Resplandor rojo carmesí */
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        /* Marcador de posición para el escudo mini */
+        .mini-shield {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Adaptación móvil inteligente */
+        @media (max-width: 1200px) {
+            .ticker-grid {
+                display: flex;
+                overflow-x: auto;
+                scroll-behavior: smooth;
+                white-space: nowrap;
+                padding-bottom: 4px;
+            }
+            .ticker-team-card {
+                min-width: 60px;
+                flex-shrink: 0;
+            }
+            .ticker-grid::-webkit-scrollbar {
+                height: 4px;
+            }
+            .ticker-grid::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 10px;
+            }
+        }
+
+        /* HERO BANNER PRINCIPAL */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #020617 100%);
+            color: white;
+            padding: 50px 0;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-image: radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.12) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* PIE DE PÁGINA */
+        .footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            padding: 32px 0;
+            font-size: 0.85rem;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            margin-top: 60px;
+        }
+
+        /* Base común para ambas marquesinas */
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+        }
+
+        /* Animación y contenido del carrusel */
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite; /* 45s para que se desplace de forma suave y legible */
+        }
+
+        /* Tarjeta individual del equipo */
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        /* Círculo contenedor con el color del club */
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+
+        /* Bordes distintivos opacionales según la categoría */
+        .mini-shield.div-1 { border: 2px solid #fbbf24; } /* Borde Oro */
+        .mini-shield.div-2 { border: 2px solid #94a3b8; } /* Borde Plata */
+
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        /* Animación infinita */
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        .nav-admin-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-nav-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.2s ease;
+        }
+
+        .btn-nav-admin:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .btn-nav-admin.active-session {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #34d399;
+        }
+
+        .btn-nav-admin.active-session:hover {
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/inicio" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+            <div class="nav-admin-actions">
+                <!-- BUSCADOR GLOBAL SPOTLIGHT (Ctrl + K) -->
+                <button type="button" class="btn-spotlight-trigger" title="Buscar en todo el sitio (Ctrl+K)">
+                    <i class="fa-solid fa-magnifying-glass" style="color: #e11d48;"></i>
+                    <span class="spotlight-btn-label">Buscar...</span>
+                    <span class="spotlight-kbd-badge">Ctrl K</span>
+                </button>
+                <a href="/" class="btn-nav-admin" style="background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;">
+                    <i class="fa-solid fa-layer-group"></i> {{ temporada_actual.nombre }} • Cambiar Temporada
+                </a>
+                {% if session.get('is_admin') %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn-nav-admin active-session">
+                    <i class="fa-solid fa-user-shield"></i> Panel Admin
+                </a>
+                <a href="{{ url_for('logout') }}" class="btn-nav-admin" title="Cerrar sesión">
+                    <i class="fa-solid fa-right-from-bracket"></i> Salir
+                </a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn-nav-admin">
+                    <i class="fa-solid fa-lock"></i> Admin / Login
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    {% include '_spotlight.html' %}
+
+    <section class="teams-ticker-zone, hero">
+        <div class="container">
+            
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    {% set clubs_div12 = equipos.values() | selectattr('division', 'in', [1, 2, '1', '2']) | list | length if equipos else 0 %}
+    {% set ev_tones = {'liga': 'tone-crimson', 'primera': 'tone-crimson', 'segunda': 'tone-cyan', 'rey': 'tone-amber', 'coparey': 'tone-amber', 'federacion': 'tone-teal', 'regional': 'tone-orange', 'supercopa': 'tone-indigo'} %}
+    <main class="container home-main home-workspace">
+
+        {% if is_blank_state %}
+        <section style="margin-bottom: 22px; padding: 20px 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 2px solid #0d9488; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div>
+                <strong style="color: #5eead4; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px;">Modo en Blanco • Sin datos precargados</strong>
+                <h3 style="margin: 4px 0 6px; font-size: 1.15rem; font-weight: 900;">Comienza tu liga en {{ site_name }}</h3>
+                <p style="margin: 0; font-size: 0.86rem; color: #cbd5e1;">Añade tus clubes subiendo plantillas <code>.txt</code> o activa la demo ficticia (8 clubes, Liga y Copa) desde el Panel Admin.</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                {% if session.get('is_admin') %}
+                <button type="button" onclick="(async(b)=>{b.disabled=true;b.textContent='Creando demo...';const r=await fetch('/api/admin/demo/cargar',{method:'POST'});if(r.ok)location.reload();else{alert('Error al cargar demo');b.disabled=false;}})(this)" style="padding: 10px 16px; border-radius: 10px; border: none; background: #0d9488; color: #fff; font-weight: 800; cursor: pointer;">
+                    <i class="fa-solid fa-flask"></i> Cargar Demo Ficticia
+                </button>
+                <a href="/admin/equipos" style="padding: 10px 16px; border-radius: 10px; background: rgba(255,255,255,0.12); color: #fff; text-decoration: none; font-weight: 800;">
+                    <i class="fa-solid fa-shield-halved"></i> Añadir Clubes
+                </a>
+                {% else %}
+                <a href="/login?next=/admin" style="padding: 10px 16px; border-radius: 10px; background: #e11d48; color: #fff; text-decoration: none; font-weight: 800;">
+                    <i class="fa-solid fa-lock"></i> Ir al Panel Admin
+                </a>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- 1. BANNER CENTRAL DE BIENVENIDA -->
+        <section class="welcome-banner" aria-label="Resumen de temporada">
+            <div class="welcome-copy">
+                <div class="welcome-eyebrow">
+                    <span class="eyebrow-dot" aria-hidden="true"></span>
+                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                    <span>{{ temporada_actual.nombre }} Oficial • Ecosistema {{ site_name }} ({{ temporada_actual.estado }})</span>
+                </div>
+                <h2 class="welcome-title">
+                    Centro de Control y <span>Análisis Deportivo ({{ temporada_actual.id }})</span>
+                </h2>
+                <p class="welcome-subtitle">
+                    Consulta clasificaciones en vivo, cuadros eliminatorios, informes de partidos ESMS, valoración de plantillas, auditorías financieras y sincronización directa con el foro oficial.
+                </p>
+                <div class="welcome-actions">
+                    <a href="/competiciones" class="btn-hero-primary">
+                        <i class="fa-solid fa-trophy" aria-hidden="true"></i> Explorador de Competiciones
+                    </a>
+                    <a href="{{ url_for('buscador') }}" class="btn-hero-secondary">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscador de Jugadores
+                    </a>
+                    <a href="/records" class="btn-hero-gold">
+                        <i class="fa-solid fa-crown" aria-hidden="true"></i> Récords & Salón de la Fama
+                    </a>
+                </div>
+            </div>
+
+            <div class="welcome-stats-grid">
+                <a href="#competiciones-portal" class="stat-glass-card">
+                    <div class="stat-glass-icon tone-crimson">
+                        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="stat-glass-value"><span class="home-mono">{{ clubs_div12 }}</span> Clubes</div>
+                        <div class="stat-glass-label">1ª y 2ª División</div>
+                    </div>
+                </a>
+
+                <a href="/competiciones" class="stat-glass-card">
+                    <div class="stat-glass-icon tone-amber">
+                        <i class="fa-solid fa-crown" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="stat-glass-value"><span class="home-mono">{{ competiciones_activas|length }}</span> Torneos</div>
+                        <div class="stat-glass-label">Ligas y Copas Oficiales</div>
+                    </div>
+                </a>
+
+                <a href="/carrusel-en-vivo" class="stat-glass-card">
+                    <div class="stat-glass-icon tone-blue">
+                        <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="stat-glass-value">ESMS Live</div>
+                        <div class="stat-glass-label">Actas, Goles y Rankings</div>
+                    </div>
+                </a>
+
+                <a href="/mercado" class="stat-glass-card">
+                    <div class="stat-glass-icon tone-emerald">
+                        <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="stat-glass-value">Foro Sync</div>
+                        <div class="stat-glass-label">Plantillas y Finanzas</div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- 1.5. PRÓXIMOS EVENTOS PLANIFICADOS EN EL CALENDARIO -->
+        <section id="proximos-eventos" class="home-section">
+            <div class="block-header">
+                <div class="block-title-wrap">
+                    <div class="block-icon-badge tone-indigo">
+                        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h2 class="block-title">Próximos Eventos Planificados</h2>
+                        <p class="block-subtitle">Calendario oficial {{ site_name }} • Las 4 siguientes citas en agenda ({{ temporada_actual.nombre }})</p>
+                    </div>
+                </div>
+                <a href="/calendario" class="block-action-link">
+                    Ver Calendario Completo <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+
+            <div class="upcoming-events-strip">
+                {% if proximos_eventos %}
+                    {% for ev in proximos_eventos %}
+                    <a href="/calendario?mes={{ ev.mes_numero }}&anio={{ ev.anio_numero }}"
+                       class="next-event-card {{ ev_tones.get((ev.competicion or 'liga')|lower, 'tone-slate') }}"
+                       title="{{ ev.competicion_nombre }} • {{ ev.evento }}">
+                        <div class="next-event-card-top">
+                            <span class="next-event-date-chip">
+                                <i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ ev.fecha_corta }}
+                            </span>
+                            <span class="next-event-countdown {{ ev.countdown_class }}">
+                                {{ ev.countdown_texto or ev.estado }}
+                            </span>
+                        </div>
+
+                        <div class="next-event-trophy-stage">
+                            <img src="{{ ev.icono }}" alt="{{ ev.competicion_nombre }}" class="next-event-trophy" loading="lazy" decoding="async" data-fallback="trophy">
+                        </div>
+
+                        <h3 class="next-event-black-title">{{ ev.evento }}</h3>
+                        <span class="next-event-comp-tag">{{ ev.competicion_nombre }}</span>
+
+                        <div class="next-event-footer-note">
+                            <i class="fa-regular fa-clock" aria-hidden="true"></i> {{ ev.hora or '20:00' }}h ESMS
+                        </div>
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="events-empty-card">
+                        <i class="fa-solid fa-calendar-check events-empty-icon" aria-hidden="true"></i>
+                        <p class="events-empty-title">No hay eventos inmediatos planificados.</p>
+                        <a href="/admin/calendario" class="events-empty-link">Crear eventos en el panel de administración &rarr;</a>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- 2. ACCESO RÁPIDO A COMPETICIONES OFICIALES -->
+        <section id="competiciones-portal" class="home-section">
+            <div class="block-header">
+                <div class="block-title-wrap">
+                    <div class="block-icon-badge tone-crimson">
+                        <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h2 class="block-title">Competiciones Oficiales</h2>
+                        <p class="block-subtitle">Acceso directo a clasificaciones, jornadas, cuadros KO y estadísticas de cada torneo</p>
+                    </div>
+                </div>
+                <a href="/competiciones" class="block-action-link">
+                    Ver Hub de Competiciones <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+
+            <div class="competitions-strip">
+                {% if competiciones_activas %}
+                    {% for c in competiciones_activas %}
+                    <a href="{{ c.url }}" class="comp-quick-card {{ c.paleta.tone }}">
+                        <div class="comp-quick-top">
+                            <div class="comp-quick-icon">
+                                <img src="{{ c.trofeo }}" alt="{{ c.nombre }}" class="comp-quick-trophy-img" loading="lazy" decoding="async" data-fallback="trophy">
+                            </div>
+                            <span class="comp-quick-tag">{{ c.resumen.tag_corta }}</span>
+                        </div>
+                        <div>
+                            <div class="comp-quick-name">{{ c.nombre }}</div>
+                            <div class="comp-quick-meta">{{ c.resumen.meta_strip }}</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="events-empty-card" style="grid-column: 1 / -1;">
+                        <i class="fa-solid fa-trophy events-empty-icon" aria-hidden="true"></i>
+                        <p class="events-empty-title">No hay competiciones creadas todavía en {{ temporada_actual.nombre }}.</p>
+                        <a href="/admin/competiciones" class="events-empty-link">Crear competiciones o activar la Demo Ficticia en Admin &rarr;</a>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- 2.5. SELECCIONES NACIONALES & FÚTBOL INTERNACIONAL -->
+        <section id="selecciones-portal" class="home-section">
+            <div class="block-header">
+                <div class="block-title-wrap">
+                    <div class="block-icon-badge tone-blue">
+                        <i class="fa-solid fa-earth-americas" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h2 class="block-title">Selecciones Nacionales & Torneos Internacionales</h2>
+                        <p class="block-subtitle">Configuración y convocatoria de combinados nacionales con reglas oficiales ESMS</p>
+                    </div>
+                </div>
+                <a href="/convocatoria" class="block-action-link">
+                    Abrir Convocatorias <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+
+            <a href="/convocatoria" class="national-teams-banner">
+                <div class="nt-banner-main">
+                    <span class="nt-badge-estreno">
+                        <i class="fa-solid fa-globe" aria-hidden="true"></i> Fútbol Internacional • Selecciones {{ site_name }}
+                    </span>
+                    <h3 class="nt-banner-title">
+                        Convocatorias de <span>Selecciones Nacionales</span>
+                    </h3>
+                    <p class="nt-banner-desc">
+                        Selecciona cualquier país agrupado por continente (Europa, Sudamérica, África, etc.), consulta sus futbolistas ordenados como en el Buscador oficial, arma la lista de <strong>25 jugadores</strong> (máx. <strong>3 porteros</strong>) con drag & drop y descarga la plantilla <strong>.txt</strong> para ESMS con todas las estadísticas a 0.
+                    </p>
+                    <div class="nt-pills-row">
+                        <span class="nt-rule-pill"><i class="fa-solid fa-globe" aria-hidden="true"></i> Continente & País con Bandera</span>
+                        <span class="nt-rule-pill"><i class="fa-solid fa-users" aria-hidden="true"></i> Máx. 25 Convocados</span>
+                        <span class="nt-rule-pill"><i class="fa-solid fa-mitten" aria-hidden="true"></i> Máx. 3 Porteros</span>
+                        <span class="nt-rule-pill"><i class="fa-solid fa-hand-holding-hand" aria-hidden="true"></i> Arrastrar y Soltar</span>
+                        <span class="nt-rule-pill"><i class="fa-solid fa-file-code" aria-hidden="true"></i> Descarga .txt Oficial (stats a 0)</span>
+                    </div>
+                </div>
+
+                <div class="nt-banner-right">
+                    <div class="nt-flags-preview-stack" title="Principales selecciones disponibles">
+                        <img src="https://flagcdn.com/es.svg" alt="España" class="nt-flag-preview-circle" loading="lazy" decoding="async" data-fallback="flag">
+                        <img src="https://flagcdn.com/ar.svg" alt="Argentina" class="nt-flag-preview-circle" loading="lazy" decoding="async" data-fallback="flag">
+                        <img src="https://flagcdn.com/fr.svg" alt="Francia" class="nt-flag-preview-circle" loading="lazy" decoding="async" data-fallback="flag">
+                        <img src="https://flagcdn.com/br.svg" alt="Brasil" class="nt-flag-preview-circle" loading="lazy" decoding="async" data-fallback="flag">
+                        <img src="https://flagcdn.com/pt.svg" alt="Portugal" class="nt-flag-preview-circle" loading="lazy" decoding="async" data-fallback="flag">
+                        <img src="https://flagcdn.com/ma.svg" alt="Marruecos" class="nt-flag-preview-circle" loading="lazy" decoding="async" data-fallback="flag">
+                        <img src="https://flagcdn.com/uy.svg" alt="Uruguay" class="nt-flag-preview-circle" loading="lazy" decoding="async" data-fallback="flag">
+                    </div>
+                    <span class="btn-nt-action">
+                        <i class="fa-solid fa-clipboard-user" aria-hidden="true"></i> Crear Convocatoria Ahora &rarr;
+                    </span>
+                </div>
+            </a>
+        </section>
+
+        <!-- BARRA INTERACTIVA DE BÚSQUEDA Y FILTROS RÁPIDOS -->
+        <div class="home-filter-bar" role="region" aria-label="Filtrar herramientas y secciones {{ site_name }}">
+            <div class="home-search-wrap">
+                <i class="fa-solid fa-magnifying-glass home-search-icon" aria-hidden="true"></i>
+                <input type="search" id="homeModuleSearch" class="home-search-input" placeholder="Buscar herramienta o módulo..." aria-label="Buscar herramienta o módulo" autocomplete="off">
+                <kbd class="home-search-kbd" aria-hidden="true">/</kbd>
+                <button type="button" id="homeSearchClear" class="home-search-clear" aria-label="Limpiar búsqueda" hidden>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="home-filter-chips" role="group" aria-label="Filtrar por categoría">
+                <button type="button" class="home-filter-chip is-active" data-filter="all" aria-pressed="true">Todo (22)</button>
+                <button type="button" class="home-filter-chip" data-filter="analisis" aria-pressed="false">Análisis (4)</button>
+                <button type="button" class="home-filter-chip" data-filter="partido" aria-pressed="false">Partido & Simulación (5)</button>
+                <button type="button" class="home-filter-chip" data-filter="mercado" aria-pressed="false">Mercado & Finanzas (8)</button>
+                <button type="button" class="home-filter-chip" data-filter="historia" aria-pressed="false">Historia & Analítica (5)</button>
+            </div>
+
+            <div class="home-filter-meta" aria-live="polite">
+                <span id="homeFilterCount">22 herramientas disponibles</span>
+            </div>
+        </div>
+
+        <div id="homeEmptyFilter" class="home-empty-filter" hidden>
+            <div class="home-empty-filter-icon">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            </div>
+            <p class="home-empty-filter-title">No hay módulos que coincidan con tu filtro</p>
+            <p class="home-empty-filter-desc">Prueba con otra palabra clave (por ejemplo: salarios, carrusel, scouting, premios) o muestra todas las áreas.</p>
+            <button type="button" id="homeEmptyReset" class="home-empty-reset">Mostrar los 22 módulos</button>
+        </div>
+
+        <!-- 3. BLOQUE CENTRAL: HERRAMIENTAS + GESTIÓN, HISTORIA Y ANALÍTICA -->
+        <div class="dashboard-columns">
+
+            <!-- COLUMNA IZQUIERDA: INTELIGENCIA DEPORTIVA, PARTIDO Y MERCADO -->
+            <div class="tool-groups-stack">
+
+                <section class="tool-group" aria-labelledby="title-analisis">
+                    <div class="block-header">
+                        <div class="block-title-wrap">
+                            <div class="block-icon-badge tone-slate">
+                                <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h2 id="title-analisis" class="block-title">Herramientas de Análisis</h2>
+                                <p class="block-subtitle">Métricas avanzadas de rendimiento, potencial y control salarial</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-grid">
+                        <a href="{{ url_for('buscador') }}" class="feature-card tone-blue" data-module-card data-category="analisis" data-keywords="scouting jugadores filtro medias st tk ps sh edad nacionalidad">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Scouting</span>
+                                </div>
+                                <h3 class="feature-title">Buscador Avanzado de Jugadores</h3>
+                                <p class="feature-desc">
+                                    Filtra y localiza futbolistas de cualquier club por sus medias clave (St, Tk, Ps, Sh), edad, demarcación o nacionalidad.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Abrir buscador</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="{{ url_for('vista_potenciales') }}" class="feature-card tone-amber" data-module-card data-category="analisis" data-keywords="potencial ranking plantilla transfermarkt valoracion">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Plantilla Total</span>
+                                </div>
+                                <h3 class="feature-title">Ránking de Potencial Global</h3>
+                                <p class="feature-desc">
+                                    Valoración ponderada al estilo Transfermarkt con la fuerza neta acumulada de toda la plantilla jornada tras jornada.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Ver ranking completo</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/potencialesV2" class="feature-card tone-pink" data-module-card data-category="analisis" data-keywords="top 16 potencial competitivo portero jugadores campo">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-ranking-star" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Top 16 Efectivos</span>
+                                </div>
+                                <h3 class="feature-title">Ránking Competitivo (Top 16)</h3>
+                                <p class="feature-desc">
+                                    Mide el potencial competitivo real contabilizando únicamente al mejor portero y a los 15 mejores jugadores de campo.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Analizar Top 16</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="{{ url_for('totales') }}" class="feature-card tone-emerald" data-module-card data-category="analisis" data-keywords="finanzas salarios masa salarial fichas presupuesto">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-sack-dollar" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Finanzas</span>
+                                </div>
+                                <h3 class="feature-title">Auditoría de Masa Salarial</h3>
+                                <p class="feature-desc">
+                                    Comparativa detallada del gasto en fichas salariales primarias y secundarias entre los clubes de 1ª y 2ª División.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Consultar salarios</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="tool-group" aria-labelledby="title-partido">
+                    <div class="block-header">
+                        <div class="block-title-wrap">
+                            <div class="block-icon-badge tone-crimson">
+                                <i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h2 id="title-partido" class="block-title">Día de Partido & Simulación</h2>
+                                <p class="block-subtitle">Seguimiento en directo, proyecciones estocásticas y preparación táctica</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-grid">
+                        <a href="/carrusel-en-vivo" class="feature-card tone-crimson" data-module-card data-category="partido" data-keywords="carrusel en vivo matchcast goles directo minuto audio">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">En Vivo</span>
+                                </div>
+                                <h3 class="feature-title">Live Matchcast & Carrusel</h3>
+                                <p class="feature-desc">
+                                    Retransmisión minuto a minuto (0' a 90'+), avisos de goles simultáneos y tabla virtual en tiempo real.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Abrir carrusel</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/calculadora-liga" class="feature-card tone-cyan" data-module-card data-category="partido" data-keywords="calculadora liga run-in 1x2 monte carlo descenso titulo">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Proyección</span>
+                                </div>
+                                <h3 class="feature-title">Calculadora Run-In & Liga</h3>
+                                <p class="feature-desc">
+                                    Pronostica las jornadas restantes (1X2 interactivo), simulación Monte Carlo de desenlace y probabilidades de título o descenso.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Proyectar desenlace</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/simulador" class="feature-card tone-indigo" data-module-card data-category="partido" data-keywords="simulador pre-match xg monte carlo probabilidades previa">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-brain" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Monte Carlo</span>
+                                </div>
+                                <h3 class="feature-title">Simulador Pre-Match</h3>
+                                <p class="feature-desc">
+                                    Motor predictivo con cientos de iteraciones ESMS, probabilidades de victoria, xG, marcadores esperados y duelos individuales.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Simular partido</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/alineaciones" class="feature-card tone-green" data-module-card data-category="partido" data-keywords="alineaciones tactica pizarra once txt esms cambios">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Táctica</span>
+                                </div>
+                                <h3 class="feature-title">Generador de Alineaciones</h3>
+                                <p class="feature-desc">
+                                    Pizarra táctica para armar tu once titular, banquillo, roles y órdenes de cambio con exportación directa en formato TXT para ESMS.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Armar alineación</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/prensa" class="feature-card feature-card--wide tone-crimson" data-module-card data-category="partido" data-keywords="prensa diario deportivo cronicas ruedas de prensa periodico">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-newspaper" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Prensa Oficial</span>
+                                </div>
+                                <h3 class="feature-title">Diario Deportivo {{ site_name }}</h3>
+                                <p class="feature-desc">
+                                    Crónicas periodísticas narradas en 3 actos, ruedas de prensa de mánagers, termómetro de la jornada y repercusión mediática.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Leer diario deportivo</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="tool-group" aria-labelledby="title-mercado">
+                    <div class="block-header">
+                        <div class="block-title-wrap">
+                            <div class="block-icon-badge tone-cyan">
+                                <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h2 id="title-mercado" class="block-title">Dirección Deportiva, Mercado & Finanzas</h2>
+                                <p class="block-subtitle">Scouting avanzado, negociación de traspasos, cantera y control de solvencia</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-grid">
+                        <a href="/scouting" class="feature-card tone-cyan" data-module-card data-category="mercado" data-keywords="scouting clones transferlab radar sub-23 similitud">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-satellite-dish" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Scouting</span>
+                                </div>
+                                <h3 class="feature-title">Radar de Scouting & Clones</h3>
+                                <p class="feature-desc">
+                                    Buscador de gemelos de rendimiento por similitud vectorial, matriz calidad vs coste en 4 cuadrantes, radar hexagonal y perlas Sub-23.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Abrir TransferLab</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/mercado" class="feature-card tone-violet" data-module-card data-category="mercado" data-keywords="mercado fichajes transferibles agentes libres clausulas traspasos">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-right-left" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Mercado</span>
+                                </div>
+                                <h3 class="feature-title">Mercado de Fichajes</h3>
+                                <p class="feature-desc">
+                                    Listado oficial de transferibles, cotizaciones de futbolistas, agentes libres, historial de traspasos y cláusulas de rescisión.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Explorar mercado</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/managers" class="feature-card tone-emerald" data-module-card data-category="mercado" data-keywords="managers entrenadores banquillo rendimiento clubes libres">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Managers</span>
+                                </div>
+                                <h3 class="feature-title">Managers & Rendimiento</h3>
+                                <p class="feature-desc">
+                                    Consulta el rendimiento de los managers por equipo, los cambios de banquillo, los clubes libres y los regresos durante la temporada.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Abrir dashboard de Managers</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/admin/retiradas" class="feature-card tone-crimson" data-module-card data-category="mercado" data-keywords="retiradas jubilaciones veteranos bajadas media minutos">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-person-cane" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Control de plantilla</span>
+                                </div>
+                                <h3 class="feature-title">Retiradas y Bajadas de Media</h3>
+                                <p class="feature-desc">
+                                    Consulta los minutos de los jugadores veteranos, las bajadas proyectadas por edad y división, y las jubilaciones con sus ingresos estimados.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Abrir informe de retiradas</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/trade-machine" class="feature-card tone-amber" data-module-card data-category="mercado" data-keywords="trade machine trueque intercambios ofertas salarios top 16">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-handshake" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Negociación</span>
+                                </div>
+                                <h3 class="feature-title">Simulador «Trade Machine»</h3>
+                                <p class="feature-desc">
+                                    Calculadora inteligente de ofertas e intercambios con validación automática de presupuesto, masa salarial y potencial Top 16.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Negociar trueque</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/fair-play" class="feature-card tone-green" data-module-card data-category="mercado" data-keywords="fair play solvencia semaforo cierre ingresos multas">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Fair Play</span>
+                                </div>
+                                <h3 class="feature-title">Auditor de Fair Play & Cierre</h3>
+                                <p class="feature-desc">
+                                    Semáforo de solvencia (AAA a D), ratio salarial, liquidación de ingresos por torneo, multas disciplinarias y balance final de temporada.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Auditar solvencia</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/cantera" class="feature-card tone-teal" data-module-card data-category="mercado" data-keywords="cantera subidas kab tab pab sab puntos minutos">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-flask-vial" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Cantera</span>
+                                </div>
+                                <h3 class="feature-title">Centro de Cantera & Subidas</h3>
+                                <p class="feature-desc">
+                                    Seguimiento de puntos acumulados KAb, TAb, PAb, SAb, subidas inminentes a 1000 pts y calculadora de minutos de juego.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Monitorear cantera</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <a href="/comparador" class="feature-card tone-crimson" data-module-card data-category="mercado" data-keywords="comparador h2h cara a cara radar clubes futbolistas">
+                            <div>
+                                <div class="feature-card-head">
+                                    <div class="feature-icon">
+                                        <i class="fa-solid fa-code-compare" aria-hidden="true"></i>
+                                    </div>
+                                    <span class="feature-badge">Cara a Cara</span>
+                                </div>
+                                <h3 class="feature-title">Centro «Cara a Cara» (H2H)</h3>
+                                <p class="feature-desc">
+                                    Enfrenta clubes línea por línea para la previa del partido y compara hasta 3 futbolistas cara a cara con gráfico de radar.
+                                </p>
+                            </div>
+                            <div class="feature-footer">
+                                <span>Comparar rivales</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- COLUMNA DERECHA STICKY: HISTORIA + ANALÍTICA WEB -->
+            <aside class="home-sidebar-sticky" aria-label="Historia {{ site_name }} y analítica web">
+
+                <section class="tool-group" aria-labelledby="title-historia">
+                    <div class="block-header">
+                        <div class="block-title-wrap">
+                            <div class="block-icon-badge tone-amber">
+                                <i class="fa-solid fa-building-columns" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h2 id="title-historia" class="block-title">Gestión e Historia {{ site_name }}</h2>
+                                <p class="block-subtitle">Salón de la fama, palmarés, ascensos y gala de premios</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="history-stack">
+                        <a href="/records" class="horizontal-card tone-amber" data-module-card data-category="historia" data-keywords="records salon de la fama leyendas goleadas paradas repoker">
+                            <div class="horizontal-card-left">
+                                <div class="horizontal-icon">
+                                    <i class="fa-solid fa-crown" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <h3 class="horizontal-title">Récords & Salón de la Fama {{ site_name }} <span class="home-pill">Histórico</span></h3>
+                                    <p class="horizontal-desc">Libro oficial de récords e hitos históricos (mayores goleadas, récord de paradas, repókers), salón de leyendas, vitrina de trofeos y duelo de campeones.</p>
+                                </div>
+                            </div>
+                            <div class="horizontal-arrow"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div>
+                        </a>
+
+                        <a href="/palmares" class="horizontal-card tone-amber" data-module-card data-category="historia" data-keywords="palmares campeones subcampeones titulos trofeos">
+                            <div class="horizontal-card-left">
+                                <div class="horizontal-icon">
+                                    <i class="fa-solid fa-medal" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <h3 class="horizontal-title">Palmarés Histórico</h3>
+                                    <p class="horizontal-desc">Cuadro de honor con todos los campeones y subcampeones de Liga, Copa del Rey y torneos oficiales por temporada.</p>
+                                </div>
+                            </div>
+                            <div class="horizontal-arrow"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div>
+                        </a>
+
+                        <a href="/ascensos" class="horizontal-card tone-cyan" data-module-card data-category="historia" data-keywords="ascensos descensos promocion playoff categoria primera segunda">
+                            <div class="horizontal-card-left">
+                                <div class="horizontal-icon">
+                                    <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <h3 class="horizontal-title">Ascensos y Descensos</h3>
+                                    <p class="horizontal-desc">Registro histórico de promociones, play-offs y cambios de categoría entre 1ª y 2ª División.</p>
+                                </div>
+                            </div>
+                            <div class="horizontal-arrow"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div>
+                        </a>
+
+                        <a href="/premios" class="horizontal-card tone-amber" data-module-card data-category="historia" data-keywords="premios totw tots once ideal zamora pichichi asistencias golden boy">
+                            <div class="horizontal-card-left">
+                                <div class="horizontal-icon">
+                                    <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <h3 class="horizontal-title">Gala de Premios & Once Ideal <span class="home-pill home-pill--solid">Premios</span></h3>
+                                    <p class="horizontal-desc">Pizarra 2D con el Once de la jornada (TOTW/TOTS) y trofeos individuales: Zamora, Pichichi, Asistencias y Golden Boy.</p>
+                                </div>
+                            </div>
+                            <div class="horizontal-arrow"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="tool-group" aria-labelledby="title-estadisticas">
+                    <div class="block-header">
+                        <div class="block-title-wrap">
+                            <div class="block-icon-badge tone-cyan">
+                                <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h2 id="title-estadisticas" class="block-title">Analítica & Audiencia Web</h2>
+                                <p class="block-subtitle">Tráfico web, geolocalización por países y ranking de vistas</p>
+                            </div>
+                        </div>
+                        <a href="/estadisticas" class="block-action-link is-cyan">
+                            Dashboard <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                    <div class="history-stack">
+                        <a href="/estadisticas" class="horizontal-card horizontal-card--analytics tone-cyan" data-module-card data-category="historia" data-keywords="estadisticas visitas audiencia trafico paises ranking dashboard">
+                            <div class="horizontal-card-left">
+                                <div class="horizontal-icon">
+                                    <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <h3 class="horizontal-title">Estadísticas {{ site_name }} <span class="home-pill">En Vivo</span></h3>
+                                    <p class="horizontal-desc">Dashboard profesional con registro de visitas por países, evolución cronológica por fechas y ranking de vistas de más a menos visitadas para orientar mejoras.</p>
+                                </div>
+                            </div>
+                            <div class="horizontal-arrow"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div>
+                        </a>
+                    </div>
+                </section>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>{{ site_footer }}</p>
+        </div>
+    </footer>
+
+</body>
+</html>

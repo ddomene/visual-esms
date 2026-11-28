@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrusel en Vivo — {{ carrusel.comp_nombre }} ({{ carrusel.ronda_nombre }}) | {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/carrusel.css') }}">
+    <script src="{{ url_for('static', filename='carrusel.js') }}" defer></script>
+</head>
+<body>
+
+{% include '_header_nav.html' %}
+
+<main id="carruselWorkspace" class="carrusel-workspace" style="--comp-color: {{ carrusel.comp_color }};">
+
+    <!-- HERO BROADCAST OSCURO -->
+    <header class="carrusel-hero">
+        <div class="hero-broadcast-copy">
+            <div class="hero-badge-row">
+                <span class="on-air-pill">
+                    <span class="live-dot live-dot-sm" aria-hidden="true"></span>
+                    MULTICAMPO EN DIRECTO
+                </span>
+                <span id="heroCompChip" class="hero-comp-chip">
+                    <i id="heroCompIcon" class="fa-solid {{ carrusel.comp_icono }}" aria-hidden="true"></i>
+                    <span id="heroCompName">{{ carrusel.comp_nombre }}</span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span id="heroRoundName">{{ carrusel.ronda_nombre }}</span>
+                </span>
+            </div>
+
+            <h1 class="hero-title">Carrusel en Vivo</h1>
+            <p class="hero-desc">
+                Retransmisión simultánea minuto a minuto en todos los estadios con marcadores instantáneos,
+                tabla clasificatoria virtual, teletipo multimedia y alertas sonoras de gol.
+            </p>
+
+            <div class="hero-telemetry-pills">
+                <span id="heroTeleMatches" class="hero-tele-pill">
+                    <i class="fa-solid fa-futbol" aria-hidden="true"></i>
+                    <strong id="heroValMatches">{{ carrusel.total_partidos }}</strong> estadios
+                </span>
+                <span id="heroTeleEvents" class="hero-tele-pill">
+                    <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                    <strong id="heroValEvents">{{ carrusel.master_timeline | length }}</strong> jugadas
+                </span>
+                <span id="heroTeleGoals" class="hero-tele-pill">
+                    <i class="fa-solid fa-bullseye" aria-hidden="true"></i>
+                    <strong id="heroValGoals">{{ carrusel.total_goles }}</strong> goles
+                </span>
+            </div>
+        </div>
+
+        <div class="hero-controls-panel">
+            <div class="hero-controls-lbl">Cabina de Emisión y Seguimiento</div>
+            <div class="hero-controls-grid">
+                <div>
+                    <label class="hero-controls-lbl" for="selectCompeticion">Competición</label>
+                    <select id="selectCompeticion" class="select-carrusel" aria-label="Seleccionar competición">
+                        {% for key, cfg in config_competiciones.items() %}
+                        <option value="{{ key }}" {% if key == carrusel.comp_key %}selected{% endif %}>
+                            {{ cfg.nombre }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="hero-controls-lbl" for="selectRonda">Jornada / Eliminatoria</label>
+                    <div class="ronda-stepper">
+                        <button type="button" id="btnPrevRonda" class="stepper-nav-btn" title="Ronda anterior" aria-label="Ronda anterior">
+                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <select id="selectRonda" class="select-carrusel select-carrusel-compact" aria-label="Seleccionar jornada o eliminatoria">
+                            {% for j in carrusel.jornadas_disponibles %}
+                            <option value="{{ j.clave }}" {% if j.clave == carrusel.ronda_nombre %}selected{% endif %}>
+                                {{ j.etiqueta }}{% if not j.disponible %} (Pendiente){% endif %}
+                            </option>
+                            {% else %}
+                            <option value="default">Sin jornadas</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" id="btnNextRonda" class="stepper-nav-btn" title="Ronda siguiente" aria-label="Ronda siguiente">
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="hero-controls-lbl" for="selectMiClub">Seguimiento Mi Club</label>
+                    <select id="selectMiClub" class="select-carrusel" aria-label="Seleccionar club para seguimiento">
+                        <option value="">Ninguno (Vista Global)</option>
+                        {% set eqs_vista = {} %}
+                        {% for p in carrusel.partidos %}
+                            {% set _ = eqs_vista.update({p.local_id: p.local_nombre, p.visitante_id: p.visitante_nombre}) %}
+                        {% endfor %}
+                        {% for cid, cname in eqs_vista.items() | sort(attribute=1) %}
+                        <option value="{{ cid }}">{{ cname }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="hero-voice-row">
+                <div class="hero-voice-controls">
+                    <label class="hero-controls-lbl" for="selectVoiceCarrusel">Locutor</label>
+                    <select id="selectVoiceCarrusel" class="select-carrusel select-carrusel-voice" aria-label="Voz del locutor en directo">
+                        <option value="">Voz automática (Español)</option>
+                    </select>
+                    <button type="button" id="btnTestVoice" class="btn-hero-ghost btn-hero-sm" data-action="test-voice" title="Escuchar muestra de voz">
+                        <i class="fa-solid fa-headphones" aria-hidden="true"></i>
+                        <span>Probar</span>
+                    </button>
+                </div>
+                <span id="voiceQualityBadge" class="voice-quality-badge is-cloud" hidden></span>
+            </div>
+
+            <div class="hero-actions-row">
+                <button type="button" id="btnToggleTheme" class="btn-hero-ghost" data-action="toggle-theme" aria-pressed="false">
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                    <span>Modo Estudio TV</span>
+                </button>
+                <button type="button" id="btnShortcuts" class="btn-hero-ghost" data-action="open-shortcuts">
+                    <i class="fa-solid fa-keyboard" aria-hidden="true"></i>
+                    <span>Atajos</span>
+                </button>
+                <button type="button" id="btnFullscreen" class="btn-hero-ghost" data-action="toggle-fullscreen">
+                    <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                    <span>Pantalla Completa</span>
+                </button>
+                {% set hub_map = {'primera': '/primera', 'segunda': '/segunda', 'federacion': '/federacion', 'rey': '/coparey', 'regional': '/regional', 'supercopa': '/supercopa'} %}
+                <a id="btnExitToLeague" class="btn-hero-ghost" href="{{ hub_map.get(carrusel.comp_key, '/clasificacion') }}">
+                    <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                    <span>Volver a Competición</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- SALA PREVIA AL PITIDO INICIAL -->
+    <section id="preCarruselScreen" class="pre-carrusel-screen" aria-label="Configuración previa al directo">
+        <div id="preReadyBox" {% if carrusel.total_partidos == 0 %}hidden{% endif %}>
+            <div class="pre-icon-large">
+                <i id="preCompIcon" class="fa-solid {{ carrusel.comp_icono }}" aria-hidden="true"></i>
+            </div>
+            <h2 id="preTitle" class="pre-title">{{ carrusel.comp_nombre }} — {{ carrusel.ronda_nombre }}</h2>
+            <p class="pre-desc">
+                Conexión multicampo con marcadores simultáneos, alertas de gol, modo televisión y tabla clasificatoria virtual en vivo.
+            </p>
+
+            <div class="pre-stats-deck">
+                <div class="pre-stat-card">
+                    <div id="preStatPartidos" class="pre-stat-val">{{ carrusel.total_partidos }}</div>
+                    <div class="pre-stat-lbl">Partidos</div>
+                </div>
+                <div class="pre-stat-card">
+                    <div id="preStatEventos" class="pre-stat-val">{{ carrusel.master_timeline | length }}</div>
+                    <div class="pre-stat-lbl">Jugadas Críticas</div>
+                </div>
+                <div class="pre-stat-card">
+                    <div id="preStatGoles" class="pre-stat-val">{{ carrusel.total_goles }}</div>
+                    <div class="pre-stat-lbl">Goles Totales</div>
+                </div>
+            </div>
+
+            <div class="pre-duration-heading">Ritmo de retransmisión</div>
+            <div class="duration-pills" role="group" aria-label="Duración de la retransmisión">
+                <button type="button" class="dur-pill" data-duration="60">60s · Exprés</button>
+                <button type="button" class="dur-pill active" data-duration="120">120s · Estándar</button>
+                <button type="button" class="dur-pill" data-duration="180">180s · Radio</button>
+                <button type="button" class="dur-pill" data-duration="300">300s · Íntegro</button>
+            </div>
+
+            <div class="pre-cta-row">
+                <button type="button" id="btnStartCarrusel" class="btn-start-carrusel" data-action="start-carrusel">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i>
+                    <span>Comenzar Retransmisión</span>
+                </button>
+                <button type="button" id="btnSkipFinal" class="btn-skip-final" data-action="skip-final">
+                    <i class="fa-solid fa-forward-fast" aria-hidden="true"></i>
+                    <span>Ir al Marcador Final</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="prePendingBox" class="pre-pending-box" {% if carrusel.total_partidos > 0 %}hidden{% endif %}>
+            <div class="pre-icon-large">
+                <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+            </div>
+            <h2 class="pre-title">Ronda pendiente de simulación</h2>
+            <p class="pre-desc">
+                Esta jornada o eliminatoria todavía no dispone de actas simuladas en la temporada actual.
+            </p>
+            <div class="pre-cta-row">
+                <button type="button" class="btn-start-carrusel" data-action="go-latest-round">
+                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                    <span>Volver a última jornada disponible</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="pre-footer-note">
+            Atajos: <kbd>Espacio</kbd> Pausa &middot; <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> Minutos &middot; <kbd>G</kbd> Siguiente Gol &middot; <kbd>T</kbd> Modo Estudio &middot; <kbd>F</kbd> Pantalla Completa &middot; <kbd>?</kbd> Ayuda
+        </div>
+    </section>
+
+    <!-- ÁREA EN DIRECTO: HUD + KPI + ESTADIOS + TELETIPO + CLASIFICACIÓN -->
+    <div id="liveHudContainer" hidden>
+
+        <!-- HUD SUPERIOR + TIMELINE -->
+        <section id="broadcastHud" class="carrusel-hud" aria-label="Panel de control en directo">
+            <div class="hud-top-row">
+                <div class="timer-block">
+                    <div id="minuteDisplay" class="minute-display">0'</div>
+                    <div class="hud-status-meta">
+                        <span id="periodBadge" class="period-badge period-1h">1.ª PARTE</span>
+                        <span id="hudStatusDesc" class="hud-status-desc">
+                            Minuto a minuto sincronizado en {{ carrusel.total_partidos }} estadios
+                        </span>
+                    </div>
+                </div>
+
+                <div class="hud-controls">
+                    <div class="hud-btn-group">
+                        <button type="button" id="btnPlayPause" class="hud-btn hud-btn-primary" data-action="toggle-play" aria-pressed="false">
+                            <i class="fa-solid fa-play" aria-hidden="true"></i>
+                            <span>Reproducir</span>
+                        </button>
+                        <button type="button" id="btnPrevMin" class="hud-btn" data-action="step-minute" data-delta="-1" title="Retroceder 1 minuto">
+                            <i class="fa-solid fa-backward-step" aria-hidden="true"></i>
+                            <span>-1'</span>
+                        </button>
+                        <button type="button" id="btnNextMin" class="hud-btn" data-action="step-minute" data-delta="1" title="Avanzar 1 minuto">
+                            <span>+1'</span>
+                            <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" id="btnNextGoal" class="hud-btn" data-action="next-goal" title="Saltar al siguiente gol (G)">
+                            <i class="fa-solid fa-futbol hud-btn-icon-amber" aria-hidden="true"></i>
+                            <span>Gol</span>
+                        </button>
+                        <button type="button" id="btnSpeedToggle" class="hud-btn" data-action="cycle-speed" title="Velocidad de reproducción">
+                            1x
+                        </button>
+                    </div>
+
+                    <div class="hud-btn-group">
+                        <button type="button" id="btnSonido" class="hud-btn active" data-action="toggle-sound" aria-pressed="true" title="Sonido ambiental y alertas (M)">
+                            <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" id="btnVoz" class="hud-btn" data-action="toggle-voice" aria-pressed="false" title="Locución por voz en español (V)">
+                            <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" id="btnWatchMode" class="hud-btn" data-action="toggle-watch" aria-pressed="false" title="Auto-Live: vigilar nuevas jornadas">
+                            <i class="fa-solid fa-arrows-rotate hud-btn-icon-spin" aria-hidden="true"></i>
+                            <span>Auto</span>
+                        </button>
+                        <button type="button" id="btnCompactView" class="hud-btn" data-action="toggle-compact" aria-pressed="false" title="Vista compacta multicampo (C)">
+                            <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" id="btnCopySummary" class="hud-btn" data-action="copy-summary" title="Copiar marcadores de la jornada">
+                            <i class="fa-solid fa-copy hud-btn-icon-muted" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" id="btnHudFullscreen" class="hud-btn" data-action="toggle-fullscreen" title="Pantalla Completa (F)">
+                            <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" id="btnRestartCarrusel" class="hud-btn" data-action="restart-carrusel" title="Reiniciar retransmisión al minuto 0">
+                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="timelineTrack" class="matchday-progress-wrapper" aria-label="Línea temporal interactiva del partido">
+                <div id="timelineBar" class="matchday-progress-bar">
+                    <div id="timelineFill" class="matchday-progress-fill"></div>
+                    <div id="timelineMarkers"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TIRA DE TELEMETRÍA EN VIVO -->
+        <section id="kpiBanner" class="kpi-banner" aria-label="Indicadores en tiempo real">
+            <div class="kpi-item">
+                <i class="fa-solid fa-futbol kpi-ic-goal" aria-hidden="true"></i>
+                <span class="kpi-muted">Goles hasta ahora:</span>
+                <strong id="kpiTotalGoles">0</strong>
+            </div>
+            <div class="kpi-item">
+                <i class="fa-solid fa-fire-flame-curved kpi-ic-fire" aria-hidden="true"></i>
+                <span class="kpi-muted">Promedio / campo:</span>
+                <strong id="kpiPromedioGoles">0.00</strong>
+            </div>
+            <div class="kpi-item">
+                <i class="fa-solid fa-bolt kpi-ic-goal" aria-hidden="true"></i>
+                <span class="kpi-muted">Partido más goleador:</span>
+                <strong id="kpiPartidoTop">—</strong>
+            </div>
+            <div class="kpi-item">
+                <i class="fa-solid fa-crown kpi-ic-pichichi" aria-hidden="true"></i>
+                <span class="kpi-muted">Pichichi provisional:</span>
+                <strong id="kpiPichichi">—</strong>
+            </div>
+        </section>
+
+        <!-- CABECERA MULTICAMPA + FILTROS RÁPIDOS -->
+        <div class="stadiums-section-bar">
+            <div class="stadiums-section-title">
+                <i class="fa-solid fa-tv" aria-hidden="true"></i>
+                <span>Campos en Conexión Simultánea</span>
+                <span id="badgePartidosCount" class="stadiums-count-badge">
+                    {{ carrusel.total_partidos }} {{ 'partido' if carrusel.total_partidos == 1 else 'partidos' }}
+                </span>
+            </div>
+
+            <div class="stadiums-filter-strip" role="group" aria-label="Filtrar estadios en directo">
+                <button type="button" class="stadium-filter-chip active" data-stadium-filter="ALL">Todos</button>
+                <button type="button" class="stadium-filter-chip" data-stadium-filter="GOALS">Con goles</button>
+                <button type="button" class="stadium-filter-chip" data-stadium-filter="DRAWS">Empates</button>
+                <button type="button" class="stadium-filter-chip" data-stadium-filter="MY_CLUB">Mi Club</button>
+            </div>
+        </div>
+
+        <!-- REJILLA DE ESTADIOS -->
+        <section id="stadiumsGrid" class="stadiums-grid" aria-label="Marcadores en directo">
+            {% for p in carrusel.partidos %}
+            <article class="stadium-card" data-partido-id="{{ p.id }}" data-local-id="{{ p.local_id }}" data-visitante-id="{{ p.visitante_id }}">
+                <div class="stadium-header-row">
+                    <span class="stadium-status" id="status-{{ p.id }}">EN JUEGO</span>
+                    <div class="stadium-actions">
+                        <button type="button" class="btn-stadium-stats" data-action="open-stats" data-partido-id="{{ p.id }}" title="Estadísticas del partido" aria-label="Estadísticas de {{ p.local_nombre }} vs {{ p.visitante_nombre }}">
+                            <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
+                        </button>
+                        <a href="{{ p.url_reporte }}" class="link-stadium-report" title="Abrir crónica completa">
+                            <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="match-teams-box">
+                    <div class="team-col">
+                        <img src="{{ p.local_escudo }}" alt="{{ p.local_nombre }}" class="team-crest-sm" loading="lazy">
+                        <span class="team-name-live" title="{{ p.local_nombre }}">{{ p.local_nombre }}</span>
+                    </div>
+                    <div class="live-score-pill" id="score-{{ p.id }}">0 - 0</div>
+                    <div class="team-col">
+                        <img src="{{ p.visitante_escudo }}" alt="{{ p.visitante_nombre }}" class="team-crest-sm" loading="lazy">
+                        <span class="team-name-live" title="{{ p.visitante_nombre }}">{{ p.visitante_nombre }}</span>
+                    </div>
+                </div>
+
+                <div class="stadium-events-list" id="events-{{ p.id }}">
+                    <span class="stadium-events-muted">Sin incidencias</span>
+                </div>
+
+                <div class="stadium-footer">
+                    <button type="button" class="stadium-footer-btn" data-action="open-stats" data-partido-id="{{ p.id }}">
+                        <i class="fa-solid fa-chart-bar" aria-hidden="true"></i> Ver estadísticas
+                    </button>
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+
+        <div id="stadiumsFilterEmpty" class="stadiums-filter-empty" hidden>
+            Ningún estadio coincide con el filtro actual.
+            <button type="button" class="btn-panel-chip" data-action="reset-stadium-filter">Mostrar todos los estadios</button>
+        </div>
+
+        <!-- DISEÑO INFERIOR EN 2 COLUMNAS: TELETIPO + CLASIFICACIÓN / COPA -->
+        <section class="carrusel-bottom-layout" aria-label="Teletipo y clasificación instantánea">
+
+            <!-- COLUMNA IZQUIERDA: TELETIPO EN DIRECTO -->
+            <div class="card-panel-carrusel">
+                <div class="card-panel-head">
+                    <div class="card-panel-title">
+                        <i class="fa-solid fa-microphone-lines ic-mic" aria-hidden="true"></i>
+                        <span>Teletipo en Directo</span>
+                    </div>
+                    <div class="feed-filter-group" role="group" aria-label="Filtrar teletipo">
+                        <button type="button" class="btn-panel-chip active" data-feed-filter="ALL">Todo</button>
+                        <button type="button" class="btn-panel-chip" data-feed-filter="GOALS">Goles y Rojas</button>
+                        <button type="button" class="btn-panel-chip" data-feed-filter="MY_CLUB">Mi Club</button>
+                    </div>
+                </div>
+                <div id="tickerFeedBox" class="ticker-feed-box">
+                    <div class="ticker-placeholder">
+                        <i class="fa-solid fa-satellite-dish" aria-hidden="true"></i>
+                        <p>Esperando el pitido inicial de la jornada...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: CLASIFICACIÓN VIRTUAL O ELIMINATORIAS -->
+            <div class="card-panel-carrusel">
+                <div class="card-panel-head">
+                    <div id="standingsPanelTitle" class="card-panel-title">
+                        <i class="fa-solid {{ 'fa-trophy' if carrusel.es_liga else 'fa-sitemap' }} ic-standings" aria-hidden="true"></i>
+                        <span>{{ 'Clasificación en Vivo' if carrusel.es_liga else 'Cuadro de Eliminatoria' }}</span>
+                    </div>
+                    <span id="compRoundBadge" class="comp-round-pill">{{ carrusel.comp_nombre }} &middot; {{ carrusel.ronda_nombre }}</span>
+                </div>
+
+                <div id="standingImpactAlert" class="standing-impact-banner" hidden></div>
+
+                <div id="virtualStandingsSection" {% if not carrusel.es_liga %}hidden{% endif %}>
+                    <div class="virtual-standings-toolbar">
+                        <div class="virtual-zone-legend">
+                            <span class="legend-item"><span class="legend-dot dot-blue"></span> Champions / Ascenso</span>
+                            <span class="legend-item"><span class="legend-dot dot-amber"></span> Europa / Playoff</span>
+                            <span class="legend-item"><span class="legend-dot dot-emerald"></span> Conference</span>
+                            <span class="legend-item"><span class="legend-dot dot-crimson"></span> Descenso</span>
+                        </div>
+                        <div class="virtual-filter-group" role="group" aria-label="Filtrar clasificación virtual">
+                            <button type="button" class="btn-filter-v active" data-virtual-filter="ALL">Todos</button>
+                            <button type="button" class="btn-filter-v" data-virtual-filter="TOP">Zona Alta</button>
+                            <button type="button" class="btn-filter-v" data-virtual-filter="REL">Descenso</button>
+                            <button type="button" class="btn-filter-v" data-virtual-filter="CLUB">Mi Club</button>
+                        </div>
+                    </div>
+
+                    <div class="virtual-scroll-wrap">
+                        <table class="table-virtual">
+                            <thead>
+                                <tr>
+                                    <th>Pos</th>
+                                    <th class="col-club">Club</th>
+                                    <th>G</th>
+                                    <th>E</th>
+                                    <th>P</th>
+                                    <th>Pts</th>
+                                    <th>En Vivo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="virtualStandingsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="cupTiesSection" {% if carrusel.es_liga %}hidden{% endif %}>
+                    <div id="cupTiesContainer" class="cup-ties-scroll"></div>
+                </div>
+            </div>
+        </section>
+
+    </div><!-- /#liveHudContainer -->
+
+</main>
+
+<!-- TOAST EXCLUSIVO DE GOLES Y EXPULSIONES -->
+<div id="broadcastGoalToast" class="broadcast-goal-toast" role="status" aria-live="polite" hidden>
+    <div class="toast-flash-icon">
+        <i class="fa-solid fa-futbol" aria-hidden="true"></i>
+    </div>
+    <div>
+        <div class="toast-headline">GOL EN DIRECTO</div>
+        <div class="toast-detail">Actualización del marcador</div>
+    </div>
+</div>
+
+<!-- CONTENEDOR SEPARADO DE NOTIFICACIONES UI -->
+<div id="carruselToastContainer" aria-live="polite"></div>
+
+<!-- MODO CINE TV DE REPLAY -->
+<div id="liveCinemaOverlay" class="live-cinema-overlay" role="dialog" aria-modal="true" aria-labelledby="cinemaEventMainTitle" hidden>
+    <div id="cinemaCardContainer" class="cinema-card-container theme-gol">
+        <div class="cinema-tv-header">
+            <div class="cinema-tv-badge">
+                <span class="cinema-rec-dot" aria-hidden="true"></span>
+                <span id="cinemaTvTitle">SEÑAL EN DIRECTO</span>
+            </div>
+            <div class="cinema-tv-badge">
+                <span id="cinemaMinuteTag" class="cinema-minute-tag">MIN 0'</span>
+                <button type="button" id="btnCloseCinema" class="cinema-close-btn" data-action="close-cinema" aria-label="Cerrar repetición">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+        <div class="cinema-content-body">
+            <div id="cinemaIconStage" class="cinema-event-icon-stage"></div>
+            <div id="cinemaEventBadge" class="cinema-event-badge-label is-gol">GOOOOOL</div>
+            <h3 id="cinemaEventMainTitle" class="cinema-event-main-title is-gol">JUGADOR</h3>
+            <p id="cinemaEventSubtitle" class="cinema-event-subtitle"></p>
+            <div id="cinemaActorsRow" class="cinema-actors-row"></div>
+            <video id="cinemaVideoPlayer" class="cinema-video-player" muted playsinline hidden></video>
+        </div>
+        <div class="cinema-timer-bar">
+            <div id="cinemaTimerFill" class="cinema-timer-fill"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL NATIVO ACCESIBLE: ESTADÍSTICAS DEL PARTIDO -->
+<div id="modalMatchStats" class="carrusel-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalMatchTitle" hidden>
+    <div class="carrusel-modal-dialog">
+        <div class="carrusel-modal-header">
+            <div>
+                <h2 id="modalMatchTitle" class="carrusel-modal-title">Estadísticas del Partido</h2>
+                <div id="modalMatchScore" class="carrusel-modal-score">0 - 0</div>
+            </div>
+            <button type="button" class="carrusel-modal-close" data-action="close-modal" aria-label="Cerrar ventana de estadísticas">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div id="modalMatchStatsBody" class="carrusel-modal-body"></div>
+        <div class="carrusel-modal-footer">
+            <a id="modalFullReportLink" href="#" class="btn-modal-link">
+                <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>
+                <span>Abrir crónica completa</span>
+            </a>
+            <button type="button" class="btn-modal-secondary" data-action="close-modal">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL NATIVO ACCESIBLE: ATAJOS DE TECLADO -->
+<div id="modalShortcuts" class="carrusel-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalShortcutsTitle" hidden>
+    <div class="carrusel-modal-dialog is-sm">
+        <div class="carrusel-modal-header">
+            <h2 id="modalShortcutsTitle" class="carrusel-modal-title">Atajos de Cabina</h2>
+            <button type="button" class="carrusel-modal-close" data-action="close-modal" aria-label="Cerrar ayuda de atajos">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="carrusel-modal-body">
+            <table class="modal-shortcuts-table">
+                <tbody>
+                    <tr><td><span class="carrusel-kbd">Espacio</span></td><td>Pausar o reanudar retransmisión</td></tr>
+                    <tr><td><span class="carrusel-kbd">&larr;</span> / <span class="carrusel-kbd">&rarr;</span></td><td>Retroceder o avanzar 1 minuto</td></tr>
+                    <tr><td><span class="carrusel-kbd">G</span></td><td>Saltar al siguiente gol</td></tr>
+                    <tr><td><span class="carrusel-kbd">C</span></td><td>Alternar vista compacta multicampo</td></tr>
+                    <tr><td><span class="carrusel-kbd">M</span></td><td>Silenciar o activar audio</td></tr>
+                    <tr><td><span class="carrusel-kbd">V</span></td><td>Activar o desactivar locución por voz</td></tr>
+                    <tr><td><span class="carrusel-kbd">T</span></td><td>Cambiar entre Modo Claro Editorial y Estudio TV</td></tr>
+                    <tr><td><span class="carrusel-kbd">F</span></td><td>Activar o salir de Pantalla Completa</td></tr>
+                    <tr><td><span class="carrusel-kbd">?</span> / <span class="carrusel-kbd">Esc</span></td><td>Mostrar esta ayuda / cerrar ventanas activas</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="carrusel-modal-footer">
+            <button type="button" class="btn-modal-secondary" data-action="close-modal">Entendido</button>
+        </div>
+    </div>
+</div>
+
+<!-- PAYLOAD BOOTSTRAP DESACOPLADO -->
+<script type="application/json" id="carruselBootstrapData">{{ carrusel | tojson }}</script>
+
+{% include '_footer.html' %}
+
+</body>
+</html>

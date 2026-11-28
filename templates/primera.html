@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primera División — Sitio Oficial de la Competición | {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/primera.css') }}">
+
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #e11d48;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #d97706;
+            --gold-bright: #fbbf24;
+            --gold-light: #fef3c7;
+
+            /* Primera División Theme */
+            --prim-main: #d97706;
+            --prim-dark: #b45309;
+            --prim-light: #fffbeb;
+            --prim-border: #fde68a;
+            --prim-crimson: #e11d48;
+
+            /* Zones */
+            --champions: #2563eb;
+            --europa: #f59e0b;
+            --playout: #ea580c;
+            --descenso: #dc2626;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* =========================================================
+           NAVBAR Y TICKER SUPERIOR (INTACTOS)
+           ========================================================= */
+        .navbar *, .teams-ticker-zone * { box-sizing: border-box; }
+        .navbar h1 { margin: 0; }
+
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+            border-bottom: 4px solid var(--prim-main);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--prim-main);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .logo-text span { color: var(--prim-main); }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link-btn {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link-btn:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link-btn.active {
+            color: white;
+            background-color: var(--prim-main);
+            border-color: var(--prim-main);
+        }
+
+        /* TICKER / MARQUESINA DE EQUIPOS */
+        .teams-ticker-zone {
+            background-color: var(--primary);
+            padding: 4px 0 16px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--prim-main);
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+        }
+
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            width: 100%;
+        }
+
+        .marquee-content {
+            display: inline-flex;
+            gap: 8px;
+            animation: marquee 45s linear infinite;
+        }
+
+        .marquee:hover .marquee-content {
+            animation-play-state: paused;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .ticker-team-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .mini-shield {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px;
+        }
+
+        .mini-shield img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR (INTACTO) -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+            <div class="nav-links">
+                <!-- BUSCADOR GLOBAL SPOTLIGHT (Ctrl + K) -->
+                <button type="button" class="btn-spotlight-trigger" title="Buscar en todo el sitio (Ctrl+K)">
+                    <i class="fa-solid fa-magnifying-glass" style="color: #e11d48;"></i>
+                    <span class="spotlight-btn-label">Buscar...</span>
+                    <span class="spotlight-kbd-badge">Ctrl K</span>
+                </button>
+                <a href="/competiciones"  class="nav-link-btn"><i class="fas fa-sitemap"></i> Todas las Competiciones</a>
+                <a href="/primera" class="nav-link-btn active">1ª División</a>
+                <a href="/segunda" class="nav-link-btn">2ª División</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- TICKER DE EQUIPOS (INTACTO) -->
+    <section class="teams-ticker-zone">
+        <div class="container">
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# Cálculo dinámico de KPIs de 1ª División #}
+    {%- set ns = namespace(partidos_jugados=0, goles_totales=0, ultima_j=1) -%}
+    {%- for j in jornadas -%}
+        {%- for p in j.partidos -%}
+            {%- if p.goles_local is not none and p.goles_visitante is not none -%}
+                {%- set ns.partidos_jugados = ns.partidos_jugados + 1 -%}
+                {%- set ns.goles_totales = ns.goles_totales + (p.goles_local|int) + (p.goles_visitante|int) -%}
+                {%- if j.numero > ns.ultima_j -%}{%- set ns.ultima_j = j.numero -%}{%- endif -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endfor -%}
+    {%- set media_goles = (ns.goles_totales / ns.partidos_jugados)|round(2) if ns.partidos_jugados > 0 else '0.00' -%}
+    {%- set lider = tabla[0] if tabla and tabla|length > 0 else none -%}
+    {%- set vuelta_activa = 2 if ns.ultima_j > 15 else 1 -%}
+
+    <main class="container prim-workspace" data-ultima-jornada="{{ ns.ultima_j }}">
+        <!-- HERO BANNER OFICIAL -->
+        <header class="prim-hero">
+            <div class="prim-hero-grid">
+                <div>
+                    <div class="prim-hero-badges">
+                        <span class="prim-hero-pill"><i class="fa-solid fa-crown"></i> Máxima Categoría {{ site_name }}</span>
+                        <span class="prim-hero-pill prim-hero-pill--muted"><i class="fa-solid fa-calendar-check"></i> Jornada Actual: J{{ ns.ultima_j }} / 30</span>
+                        <span class="prim-hero-pill prim-hero-pill--muted"><i class="fa-solid fa-bolt"></i> Playout 13º vs 14º • 2 Descensos Directos</span>
+                    </div>
+
+                    {%- if session.get('is_admin') -%}
+                    <div class="prim-admin-bar">
+                        <button type="button" class="prim-admin-btn prim-admin-btn--zip" data-open-zip data-zip-comp="Primera" data-zip-round="J{{ ns.ultima_j }}" title="Importar paquete ZIP con actas de partidos (ej: Primera_J20.zip)">
+                            <i class="fa-solid fa-file-arrow-up"></i> Importar ZIP de Jornada
+                        </button>
+                        <a href="/cargar_resultados/primera" class="prim-admin-btn prim-admin-btn--sync" title="Abrir panel oficial de resultados de 1ª División">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Cargar Resultados Foro
+                        </a>
+                    </div>
+                    {%- endif -%}
+
+                    <h1 class="prim-hero-title">Primera División</h1>
+                    <p class="prim-hero-subtitle">
+                        Campeonato regular de 16 clubes a 30 jornadas (ida y vuelta). El líder se corona campeón, los puestos 15º y 16º descienden directamente y el 13º se mide al 14º en un Playout definitivo por la permanencia.
+                    </p>
+
+                    <div class="prim-kpi-grid">
+                        <div class="prim-kpi-card">
+                            <div class="prim-kpi-val prim-kpi-val--club">{{ lider.nombre if lider else 'Por Definir' }}</div>
+                            <div class="prim-kpi-label">Líder Actual ({{ lider.pts if lider else 0 }} PTS)</div>
+                        </div>
+                        <div class="prim-kpi-card">
+                            <div class="prim-kpi-val prim-mono">J{{ ns.ultima_j }} / 30</div>
+                            <div class="prim-kpi-label">{{ ns.partidos_jugados }} Partidos Jugados</div>
+                        </div>
+                        <div class="prim-kpi-card">
+                            <div class="prim-kpi-val prim-mono">{{ ns.goles_totales }}</div>
+                            <div class="prim-kpi-label">Goles Anotados</div>
+                        </div>
+                        <div class="prim-kpi-card">
+                            <div class="prim-kpi-val prim-mono">{{ media_goles }}</div>
+                            <div class="prim-kpi-label">Media Goles / Partido</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="prim-trophy-showcase">
+                    <img src="/static/trofeos/primera.png" alt="Logo Oficial Primera División" data-fallback="trophy">
+                    <span class="prim-trophy-caption">Logo Oficial 1ª Div</span>
+                </div>
+            </div>
+
+            <div class="prim-roadmap">
+                <div class="prim-roadmap-step {% if ns.ultima_j > 15 %}is-done{% else %}is-active{% endif %}">
+                    <div class="prim-step-icon"><i class="fa-solid {% if ns.ultima_j > 15 %}fa-check{% else %}fa-flag{% endif %}"></i></div>
+                    <div class="prim-step-meta">
+                        <span class="prim-step-title">1. Primera Vuelta</span>
+                        <span class="prim-step-sub">Jornadas 1 a 15</span>
+                    </div>
+                </div>
+                <div class="prim-roadmap-step {% if ns.ultima_j == 30 %}is-done{% elif ns.ultima_j > 15 %}is-active{% endif %}">
+                    <div class="prim-step-icon"><i class="fa-solid {% if ns.ultima_j == 30 %}fa-check{% else %}fa-fire{% endif %}"></i></div>
+                    <div class="prim-step-meta">
+                        <span class="prim-step-title">2. Segunda Vuelta</span>
+                        <span class="prim-step-sub">Jornadas 16 a 30</span>
+                    </div>
+                </div>
+                <div class="prim-roadmap-step {% if partido_playout and partido_playout.goles_local is not none %}is-done{% elif partido_playout or ns.ultima_j == 30 %}is-active{% endif %}">
+                    <div class="prim-step-icon"><i class="fa-solid fa-bolt"></i></div>
+                    <div class="prim-step-meta">
+                        <span class="prim-step-title">3. Playout Salvación</span>
+                        <span class="prim-step-sub">13º vs 14º (Partido Único)</span>
+                    </div>
+                </div>
+                <div class="prim-roadmap-step {% if ns.ultima_j == 30 %}is-active{% endif %}">
+                    <div class="prim-step-icon"><i class="fa-solid fa-trophy"></i></div>
+                    <div class="prim-step-meta">
+                        <span class="prim-step-title">4. Campeón y Plazas</span>
+                        <span class="prim-step-sub">Título, Copas y Descensos</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- PESTAÑAS PRINCIPALES -->
+        <div class="prim-tabs-bar" role="tablist" aria-label="Secciones de Primera División">
+            <button type="button" id="tab-btn-clasificacion" class="prim-tab-btn active" role="tab" aria-selected="true" aria-controls="seccion-clasificacion" data-tab="clasificacion">
+                <i class="fa-solid fa-list-ol"></i>
+                <span>Clasificación Oficial</span>
+                <span class="prim-tab-pill">16</span>
+            </button>
+            <button type="button" id="tab-btn-playout" class="prim-tab-btn" role="tab" aria-selected="false" aria-controls="seccion-playout" data-tab="playout">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Playout Permanencia</span>
+                <span class="prim-tab-pill">13º–14º</span>
+            </button>
+            <button type="button" id="tab-btn-jornadas" class="prim-tab-btn" role="tab" aria-selected="false" aria-controls="seccion-jornadas" data-tab="jornadas">
+                <i class="fa-solid fa-calendar-week"></i>
+                <span>Jornadas de Liga</span>
+                <span class="prim-tab-pill">J1–J30</span>
+            </button>
+        </div>
+
+        <div class="prim-main-layout">
+            <div class="prim-left-col">
+
+                <!-- 1. SECCIÓN: CLASIFICACIÓN OFICIAL PRO -->
+                <section id="seccion-clasificacion" class="phase-content-panel" role="tabpanel" aria-labelledby="tab-btn-clasificacion">
+                    {%- if tabla and tabla|length >= 16 -%}
+                    {%- set eq_lider = tabla[0] -%}
+                    {%- set eq_segundo = tabla[1] -%}
+                    {%- set eq_ataque = (tabla|sort(attribute='gf', reverse=true)|first) -%}
+                    {%- set eq_defensa = (tabla|sort(attribute='gc')|first) -%}
+                    {%- set eq_salvado = tabla[11] -%}
+                    {%- set eq_playout = tabla[12] -%}
+                    <div class="prim-spotlight-grid">
+                        <a href="/equipo/{{ eq_lider.id }}" class="prim-spotlight-card prim-spotlight-card--gold" title="Ver ficha de {{ eq_lider.nombre }}">
+                            <div class="prim-spotlight-crest">
+                                <img src="{{ eq_lider.escudo }}" alt="{{ eq_lider.nombre }}" loading="lazy" data-fallback="shield">
+                            </div>
+                            <div class="prim-spotlight-info">
+                                <span class="prim-spotlight-tag"><i class="fa-solid fa-crown"></i> Líder Provisional</span>
+                                <span class="prim-spotlight-team">{{ eq_lider.nombre }}</span>
+                                <div class="prim-spotlight-meta">
+                                    <span class="prim-spotlight-val">{{ eq_lider.pts }} PTS</span>
+                                    <span class="prim-spotlight-sub">+{{ eq_lider.pts - eq_segundo.pts }} pts sobre 2º ({{ eq_segundo.nombre }})</span>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="/equipo/{{ eq_ataque.id }}" class="prim-spotlight-card prim-spotlight-card--emerald" title="Ver ficha de {{ eq_ataque.nombre }}">
+                            <div class="prim-spotlight-crest">
+                                <img src="{{ eq_ataque.escudo }}" alt="{{ eq_ataque.nombre }}" loading="lazy" data-fallback="shield">
+                            </div>
+                            <div class="prim-spotlight-info">
+                                <span class="prim-spotlight-tag"><i class="fa-solid fa-futbol"></i> Mejor Ataque</span>
+                                <span class="prim-spotlight-team">{{ eq_ataque.nombre }}</span>
+                                <div class="prim-spotlight-meta">
+                                    <span class="prim-spotlight-val">{{ eq_ataque.gf }} Goles</span>
+                                    <span class="prim-spotlight-sub">{{ (eq_ataque.gf / (eq_ataque.pj if eq_ataque.pj > 0 else 1))|round(2) }} goles/PJ</span>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="/equipo/{{ eq_defensa.id }}" class="prim-spotlight-card prim-spotlight-card--blue" title="Ver ficha de {{ eq_defensa.nombre }}">
+                            <div class="prim-spotlight-crest">
+                                <img src="{{ eq_defensa.escudo }}" alt="{{ eq_defensa.nombre }}" loading="lazy" data-fallback="shield">
+                            </div>
+                            <div class="prim-spotlight-info">
+                                <span class="prim-spotlight-tag"><i class="fa-solid fa-shield-halved"></i> Muro Defensivo</span>
+                                <span class="prim-spotlight-team">{{ eq_defensa.nombre }}</span>
+                                <div class="prim-spotlight-meta">
+                                    <span class="prim-spotlight-val">{{ eq_defensa.gc }} Encajados</span>
+                                    <span class="prim-spotlight-sub">{{ (eq_defensa.gc / (eq_defensa.pj if eq_defensa.pj > 0 else 1))|round(2) }} GC/PJ</span>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="/equipo/{{ eq_salvado.id }}" class="prim-spotlight-card prim-spotlight-card--orange" title="Ver ficha de {{ eq_salvado.nombre }}">
+                            <div class="prim-spotlight-crest">
+                                <img src="{{ eq_salvado.escudo }}" alt="{{ eq_salvado.nombre }}" loading="lazy" data-fallback="shield">
+                            </div>
+                            <div class="prim-spotlight-info">
+                                <span class="prim-spotlight-tag"><i class="fa-solid fa-bolt"></i> Corte Salvación (12º vs 13º)</span>
+                                <span class="prim-spotlight-team">12º {{ eq_salvado.nombre }} ({{ eq_salvado.pts }}p)</span>
+                                <div class="prim-spotlight-meta">
+                                    <span class="prim-spotlight-val">+{{ eq_salvado.pts - eq_playout.pts }} pts</span>
+                                    <span class="prim-spotlight-sub">sobre 13º {{ eq_playout.nombre }} ({{ eq_playout.pts }}p)</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {%- endif -%}
+
+                    <!-- CARTELERA DE LA PRÓXIMA JORNADA -->
+                    {%- if ticker_proxima and ticker_proxima.partidos -%}
+                    <section class="prim-ticker-card" id="ticker-proxima-jornada">
+                        <div class="prim-ticker-header">
+                            <div class="prim-ticker-title-group">
+                                <span class="prim-ticker-badge"><i class="fa-solid fa-calendar-day"></i> Próxima Fecha</span>
+                                <h2 class="prim-ticker-title">Cartelera Oficial — {{ ticker_proxima.jornada_titulo }}</h2>
+                                <span class="prim-ticker-count">{{ ticker_proxima.total_partidos }} Partidos</span>
+                            </div>
+                            <div class="prim-ticker-controls">
+                                <button type="button" class="prim-ticker-action" data-goto-tab="jornadas" title="Abrir calendario completo de jornadas">
+                                    <i class="fa-solid fa-calendar-week"></i> Ver Calendario
+                                </button>
+                                <a href="/simulador" class="prim-ticker-action" title="Simular la previa de la jornada">
+                                    <i class="fa-solid fa-bolt"></i> Simulador
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="prim-ticker-grid" id="leagueTickerTrack">
+                            {%- for p in ticker_proxima.partidos -%}
+                            <article class="prim-capsule" title="{{ p.local_nombre }} vs {{ p.visitante_nombre }} ({{ p.estadio }})">
+                                <div class="prim-capsule-top">
+                                    <span class="prim-capsule-stadium prim-truncate" title="{{ p.estadio }}">
+                                        <i class="fa-solid fa-location-dot"></i> {{ p.estadio }}
+                                    </span>
+                                    <div class="prim-capsule-top-meta">
+                                        {%- if p.ya_jugado -%}
+                                        <span class="prim-capsule-score">{{ p.marcador }}</span>
+                                        <span class="prim-capsule-status prim-capsule-status--done">Final</span>
+                                        {%- else -%}
+                                        <span class="prim-capsule-vs">VS</span>
+                                        <span class="prim-capsule-status prim-capsule-status--scheduled">Agendado</span>
+                                        {%- endif -%}
+                                    </div>
+                                </div>
+
+                                <div class="prim-capsule-matchup">
+                                    <div class="prim-capsule-team">
+                                        <div class="prim-capsule-club">
+                                            <img src="{{ p.local_escudo }}" alt="{{ p.local_nombre }}" class="prim-capsule-crest" loading="lazy" data-fallback="shield">
+                                            <a href="/equipo/{{ p.local_id }}" class="prim-capsule-name">{{ p.local_nombre }}</a>
+                                        </div>
+                                        {%- if p.local_pos -%}
+                                        <span class="prim-capsule-pos">{{ p.local_pos }}º ({{ p.local_pts }}p)</span>
+                                        {%- endif -%}
+                                    </div>
+
+                                    <div class="prim-capsule-team">
+                                        <div class="prim-capsule-club">
+                                            <img src="{{ p.visitante_escudo }}" alt="{{ p.visitante_nombre }}" class="prim-capsule-crest" loading="lazy" data-fallback="shield">
+                                            <a href="/equipo/{{ p.visitante_id }}" class="prim-capsule-name">{{ p.visitante_nombre }}</a>
+                                        </div>
+                                        {%- if p.visitante_pos -%}
+                                        <span class="prim-capsule-pos">{{ p.visitante_pos }}º ({{ p.visitante_pts }}p)</span>
+                                        {%- endif -%}
+                                    </div>
+                                </div>
+
+                                <div class="prim-capsule-actions">
+                                    {%- if p.ya_jugado and p.url_reporte -%}
+                                    <a href="{{ p.url_reporte }}" class="prim-cap-btn prim-cap-btn--report">
+                                        <i class="fa-solid fa-newspaper"></i> Crónica
+                                    </a>
+                                    {%- else -%}
+                                    <a href="{{ p.url_simulador }}" class="prim-cap-btn prim-cap-btn--sim" title="Simular previa del partido">
+                                        <i class="fa-solid fa-bolt"></i> Simular
+                                    </a>
+                                    <a href="{{ p.url_h2h }}" class="prim-cap-btn prim-cap-btn--h2h" title="Cara a cara">
+                                        <i class="fa-solid fa-code-compare"></i> H2H
+                                    </a>
+                                    {%- endif -%}
+                                </div>
+                            </article>
+                            {%- endfor -%}
+                        </div>
+                    </section>
+                    {%- endif -%}
+
+                    <!-- TABLA OFICIAL -->
+                    <div class="prim-card">
+                        <div class="prim-card-header">
+                            <div>
+                                <div class="prim-card-title-row">
+                                    <h2 class="prim-card-title"><i class="fa-solid fa-table"></i> Tabla Oficial — Primera División {{ site_name }}</h2>
+                                    <span class="prim-progress-chip">
+                                        Jornada {{ ns.ultima_j }} / 30 ({{ ((ns.ultima_j / 30) * 100)|round(0)|int }}%)
+                                    </span>
+                                </div>
+                                <p class="prim-card-sub">
+                                    Pulsa sobre las píldoras de <strong>Últimos 5</strong> para abrir la crónica oficial o alterna entre clasificación general, en casa y visitante.
+                                </p>
+                            </div>
+
+                            <div class="prim-standings-tools">
+                                <div class="prim-search-box">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="search" id="prim-table-search" class="prim-search-input" placeholder="Buscar club..." aria-label="Filtrar club en la clasificación">
+                                    <button type="button" id="prim-table-search-clear" class="prim-search-clear is-hidden" aria-label="Limpiar búsqueda">&times;</button>
+                                </div>
+
+                                <div class="prim-mode-pills" id="standings-filter-bar" role="tablist" aria-label="Modo de clasificación">
+                                    <button type="button" class="prim-mode-btn active" role="tab" aria-selected="true" data-mode="total">
+                                        <i class="fa-solid fa-globe"></i> General
+                                    </button>
+                                    <button type="button" class="prim-mode-btn" role="tab" aria-selected="false" data-mode="casa">
+                                        <i class="fa-solid fa-house-chimney"></i> En Casa
+                                    </button>
+                                    <button type="button" class="prim-mode-btn" role="tab" aria-selected="false" data-mode="fuera">
+                                        <i class="fa-solid fa-plane-departure"></i> Visitante
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="prim-legend">
+                            <div class="prim-legend-groups">
+                                <div class="prim-legend-item">
+                                    <span class="prim-legend-dot prim-legend-dot--champ"></span>
+                                    <span>1º: Campeón</span>
+                                </div>
+                                <div class="prim-legend-item">
+                                    <span class="prim-legend-dot prim-legend-dot--playout"></span>
+                                    <span>13º–14º: Playout Salvación</span>
+                                </div>
+                                <div class="prim-legend-item">
+                                    <span class="prim-legend-dot prim-legend-dot--desc"></span>
+                                    <span>15º–16º: Descenso Directo</span>
+                                </div>
+                            </div>
+                            <span id="prim-standings-mode-note" class="prim-mode-banner is-hidden"></span>
+                            <span class="prim-legend-tiebreak">
+                                <i class="fa-solid fa-circle-info"></i> Criterio desempate: PTS → DIF → GF
+                            </span>
+                        </div>
+
+                        <div class="prim-table-scroll">
+                            <table class="prim-table" id="tabla-clasificacion-pro">
+                                <thead>
+                                    <tr>
+                                        <th class="th-pos">Pos</th>
+                                        <th class="th-team">Club</th>
+                                        <th title="Partidos Jugados">PJ</th>
+                                        <th title="Partidos Ganados">PG</th>
+                                        <th title="Partidos Empatados">PE</th>
+                                        <th title="Partidos Perdidos">PP</th>
+                                        <th title="Goles a Favor">GF</th>
+                                        <th title="Goles en Contra">GC</th>
+                                        <th title="Diferencia de Goles">DIF</th>
+                                        <th title="Porcentaje de Puntos Ganados">% Rend</th>
+                                        <th title="Puntos Totales">PTS</th>
+                                        <th title="Últimos 5 Partidos Disputados (izquierda a derecha)">Últimos 5 (Forma)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {%- for fila in tabla -%}
+                                    {%- set pos_num = fila.puesto|int -%}
+                                    {%- set casa = fila.casa if fila.casa is defined else {'pj':0,'pg':0,'pe':0,'pp':0,'gf':0,'gc':0,'dif':0,'pts':0} -%}
+                                    {%- set fuera = fila.fuera if fila.fuera is defined else {'pj':0,'pg':0,'pe':0,'pp':0,'gf':0,'gc':0,'dif':0,'pts':0} -%}
+                                    <tr class="standings-row {% if pos_num == 1 %}zone-champ{% elif pos_num in [13, 14] %}zone-playout{% elif pos_num >= 15 %}zone-desc{% endif %}"
+                                        data-orig-pos="{{ pos_num }}"
+                                        data-team-name="{{ fila.nombre }}"
+                                        data-total-pj="{{ fila.pj }}" data-total-pg="{{ fila.pg }}" data-total-pe="{{ fila.pe }}" data-total-pp="{{ fila.pp }}" data-total-gf="{{ fila.gf }}" data-total-gc="{{ fila.gc }}" data-total-dif="{{ fila.dif }}" data-total-pts="{{ fila.pts }}"
+                                        data-casa-pj="{{ casa.pj }}" data-casa-pg="{{ casa.pg }}" data-casa-pe="{{ casa.pe }}" data-casa-pp="{{ casa.pp }}" data-casa-gf="{{ casa.gf }}" data-casa-gc="{{ casa.gc }}" data-casa-dif="{{ casa.dif }}" data-casa-pts="{{ casa.pts }}"
+                                        data-fuera-pj="{{ fuera.pj }}" data-fuera-pg="{{ fuera.pg }}" data-fuera-pe="{{ fuera.pe }}" data-fuera-pp="{{ fuera.pp }}" data-fuera-gf="{{ fuera.gf }}" data-fuera-gc="{{ fuera.gc }}" data-fuera-dif="{{ fuera.dif }}" data-fuera-pts="{{ fuera.pts }}">
+                                        <td class="td-pos"><span class="pos-badge js-pos">{{ fila.puesto }}</span></td>
+                                        <td class="td-team">
+                                            <div class="team-cell-inner">
+                                                <a href="/equipo/{{ fila.id }}" class="team-link-pro">
+                                                    <span class="team-shield-box">
+                                                        <img src="{{ fila.escudo }}" alt="{{ fila.nombre }}" loading="lazy" data-fallback="shield">
+                                                    </span>
+                                                    <span>{{ fila.nombre }}</span>
+                                                </a>
+                                                <span class="js-zone-tag">
+                                                    {%- if pos_num == 1 -%}
+                                                    <span class="zone-tag-pill tag-champ"><i class="fa-solid fa-crown"></i> Líder</span>
+                                                    {%- elif pos_num in [13, 14] -%}
+                                                    <span class="zone-tag-pill tag-po">Playout</span>
+                                                    {%- elif pos_num >= 15 -%}
+                                                    <span class="zone-tag-pill tag-desc">Descenso</span>
+                                                    {%- endif -%}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="js-pj">{{ fila.pj }}</td>
+                                        <td class="js-pg">{{ fila.pg }}</td>
+                                        <td class="js-pe">{{ fila.pe }}</td>
+                                        <td class="js-pp">{{ fila.pp }}</td>
+                                        <td class="js-gf">{{ fila.gf }}</td>
+                                        <td class="js-gc">{{ fila.gc }}</td>
+                                        <td>
+                                            <span class="dif-pill js-dif {% if fila.dif > 0 %}dif-pos{% elif fila.dif < 0 %}dif-neg{% else %}dif-zero{% endif %}">
+                                                {%- if fila.dif > 0 -%}+{{ fila.dif }}{%- else -%}{{ fila.dif }}{%- endif -%}
+                                            </span>
+                                        </td>
+                                        <td class="rend-cell js-rend">{{ fila.rendimiento if fila.rendimiento is defined else 0 }}%</td>
+                                        <td>
+                                            <div class="pts-cell-wrap">
+                                                <span class="pts-pill js-pts">{{ fila.pts }}</span>
+                                                <progress class="prim-pts-progress js-pts-bar" value="{{ fila.pct_lider if fila.pct_lider is defined else 100 }}" max="100" title="{{ fila.pct_lider if fila.pct_lider is defined else 100 }}% respecto al líder" aria-label="{{ fila.pct_lider if fila.pct_lider is defined else 100 }}% respecto al líder"></progress>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-pills-wrap">
+                                                {%- if fila.racha is defined and fila.racha -%}
+                                                    {%- for item_r in fila.racha -%}
+                                                    <a href="{{ item_r.url }}" class="form-pill {% if item_r.res == 'V' %}form-v{% elif item_r.res == 'E' %}form-e{% else %}form-d{% endif %} {% if loop.last %}is-last{% endif %}" title="{{ item_r.detalle }} (Pulsa para ver crónica)">{{ item_r.res }}</a>
+                                                    {%- endfor -%}
+                                                {%- else -%}
+                                                    <span class="form-pill form-none">-</span>
+                                                {%- endif -%}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {%- if pos_num == 1 -%}
+                                    <tr class="zone-cutoff-row cutoff-champ js-cutoff-row">
+                                        <td colspan="12"><i class="fa-solid fa-crown"></i> Corte Campeón de Liga — Zona de Permanencia (2º al 12º)</td>
+                                    </tr>
+                                    {%- elif pos_num == 12 -%}
+                                    <tr class="zone-cutoff-row cutoff-playout js-cutoff-row">
+                                        <td colspan="12"><i class="fa-solid fa-bolt"></i> Límite Salvación Directa — Zona de Playout por la Permanencia (13º vs 14º)</td>
+                                    </tr>
+                                    {%- elif pos_num == 14 -%}
+                                    <tr class="zone-cutoff-row cutoff-desc js-cutoff-row">
+                                        <td colspan="12"><i class="fa-solid fa-triangle-exclamation"></i> Zona Roja — Descenso Directo a Segunda División (15º y 16º)</td>
+                                    </tr>
+                                    {%- endif -%}
+                                    {%- endfor -%}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="prim-table-empty" class="prim-empty-box is-hidden">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <h4>No hay clubes que coincidan con tu búsqueda</h4>
+                            <p>Prueba otro nombre o limpia el filtro para recuperar los 16 equipos de Primera División.</p>
+                            <button type="button" id="prim-table-empty-reset" class="prim-empty-reset-btn">Limpiar búsqueda</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. SECCIÓN: PLAYOUT DE PERMANENCIA (13º vs 14º) -->
+                <section id="seccion-playout" class="phase-content-panel is-hidden" role="tabpanel" aria-labelledby="tab-btn-playout" hidden>
+                    <div class="prim-playout-arena">
+                        <div class="prim-playout-header">
+                            <div>
+                                <h2 class="prim-playout-title"><i class="fa-solid fa-fire-flame-curved"></i> Final por la Permanencia (Playout 13º vs 14º)</h2>
+                                <p class="prim-playout-sub">
+                                    Duelo directo a partido único al término de las 30 jornadas entre el 13º y el 14º clasificado.
+                                </p>
+                            </div>
+                            <span class="prim-seed-badge prim-seed-13">
+                                <i class="fa-solid fa-futbol"></i> Eliminatoria a Partido Único
+                            </span>
+                        </div>
+
+                        <div class="prim-playout-vs-grid">
+                            <!-- LOCAL (13º) -->
+                            {%- if equipo_13 -%}
+                            <a href="/equipo/{{ equipo_13.id }}" class="prim-playout-team-box" title="Ver ficha de {{ equipo_13.nombre }}">
+                                <span class="prim-seed-badge prim-seed-13">13º Clasificado Actual</span>
+                                <img src="{{ equipo_13.escudo }}" alt="{{ equipo_13.nombre }}" loading="lazy" data-fallback="shield">
+                                <span class="prim-playout-team-name">{{ equipo_13.nombre }}</span>
+                                <span class="prim-playout-team-stats">{{ equipo_13.pts }} PTS • {{ equipo_13.pj }} PJ • GF {{ equipo_13.gf }} / GC {{ equipo_13.gc }} • DIF {{ equipo_13.dif }}</span>
+                            </a>
+                            {%- else -%}
+                            <div class="prim-playout-team-box prim-playout-team-box--tbd">
+                                <span class="prim-seed-badge prim-seed-13">13º Clasificado Actual</span>
+                                <img src="" alt="13º Primera" loading="lazy" data-fallback="shield">
+                                <span class="prim-playout-team-name">13º Primera</span>
+                            </div>
+                            {%- endif -%}
+
+                            <!-- CENTRO: MARCADOR O VS -->
+                            <div class="prim-playout-score-center">
+                                {%- if partido_playout and partido_playout.goles_local is not none -%}
+                                <a href="/reporte/Primera/Playout/{{ partido_playout.slug }}" class="prim-playout-score" title="Ver crónica del Playout">
+                                    {{ partido_playout.goles_local }} - {{ partido_playout.goles_visitante }}
+                                </a>
+                                <span class="prim-playout-kicker">Marcador Final</span>
+                                {%- else -%}
+                                <div class="prim-playout-score">VS</div>
+                                <span class="prim-playout-kicker">Todo o Nada</span>
+                                {%- if equipo_13 and equipo_14 -%}
+                                <div class="prim-playout-quick">
+                                    <a href="/simulador?eq1={{ equipo_13.id }}&eq2={{ equipo_14.id }}" class="prim-playout-action" title="Simular previa del Playout">
+                                        <i class="fa-solid fa-bolt"></i> Simular
+                                    </a>
+                                    <a href="/comparador?eq1={{ equipo_13.id }}&eq2={{ equipo_14.id }}" class="prim-playout-action" title="Comparar historial cara a cara">
+                                        <i class="fa-solid fa-code-compare"></i> H2H
+                                    </a>
+                                </div>
+                                {%- endif -%}
+                                {%- endif -%}
+                            </div>
+
+                            <!-- VISITANTE (14º) -->
+                            {%- if equipo_14 -%}
+                            <a href="/equipo/{{ equipo_14.id }}" class="prim-playout-team-box" title="Ver ficha de {{ equipo_14.nombre }}">
+                                <span class="prim-seed-badge prim-seed-14">14º Clasificado Actual</span>
+                                <img src="{{ equipo_14.escudo }}" alt="{{ equipo_14.nombre }}" loading="lazy" data-fallback="shield">
+                                <span class="prim-playout-team-name">{{ equipo_14.nombre }}</span>
+                                <span class="prim-playout-team-stats">{{ equipo_14.pts }} PTS • {{ equipo_14.pj }} PJ • GF {{ equipo_14.gf }} / GC {{ equipo_14.gc }} • DIF {{ equipo_14.dif }}</span>
+                            </a>
+                            {%- else -%}
+                            <div class="prim-playout-team-box prim-playout-team-box--tbd">
+                                <span class="prim-seed-badge prim-seed-14">14º Clasificado Actual</span>
+                                <img src="" alt="14º Primera" loading="lazy" data-fallback="shield">
+                                <span class="prim-playout-team-name">14º Primera</span>
+                            </div>
+                            {%- endif -%}
+                        </div>
+
+                        <div class="prim-playout-rules">
+                            <div class="prim-rule-card prim-rule-winner">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <div>
+                                    <strong>Vencedor de la Eliminatoria</strong>
+                                    <span>Asegura la Permanencia en Primera División</span>
+                                </div>
+                            </div>
+                            <div class="prim-rule-card prim-rule-loser">
+                                <i class="fa-solid fa-circle-down"></i>
+                                <div>
+                                    <strong>Perdedor de la Eliminatoria</strong>
+                                    <span>Desciende a Segunda División (3ª Plaza de Descenso)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. SECCIÓN: JORNADAS DE LIGA (J1 A J30) -->
+                <section id="seccion-jornadas" class="phase-content-panel is-hidden" role="tabpanel" aria-labelledby="tab-btn-jornadas" hidden>
+                    <div class="prim-card">
+                        <div class="prim-card-header">
+                            <div>
+                                <h2 class="prim-card-title"><i class="fa-solid fa-calendar-days"></i> Calendario y Resultados (J1 a J30)</h2>
+                                <p class="prim-card-sub">
+                                    Mostrando por defecto la última jornada disputada (Jornada {{ ns.ultima_j }}).
+                                </p>
+                            </div>
+
+                            <div class="prim-jornadas-tools">
+                                {%- if session.get('is_admin') -%}
+                                <button type="button" class="prim-admin-btn--light-amber" data-open-zip data-zip-comp="Primera" data-zip-round="J{{ ns.ultima_j }}" title="Subir e importar paquete ZIP (ej: Primera_J20.zip)">
+                                    <i class="fa-solid fa-file-arrow-up"></i> Importar ZIP
+                                </button>
+                                {%- endif -%}
+
+                                <div class="prim-vuelta-tabs">
+                                    <button type="button" class="vuelta-btn {% if vuelta_activa == 1 %}active{% endif %}" id="btn-vuelta-1" aria-pressed="{{ 'true' if vuelta_activa == 1 else 'false' }}">1ª Vuelta (J1–J15)</button>
+                                    <button type="button" class="vuelta-btn {% if vuelta_activa == 2 %}active{% endif %}" id="btn-vuelta-2" aria-pressed="{{ 'true' if vuelta_activa == 2 else 'false' }}">2ª Vuelta (J16–J30)</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="prim-round-controls-bar">
+                            <div class="prim-round-stepper">
+                                <button type="button" id="prim-prev-round" class="prim-step-btn" title="Jornada anterior">
+                                    <i class="fa-solid fa-chevron-left"></i> Anterior
+                                </button>
+                                <span id="prim-stepper-label" class="prim-progress-chip">Jornada {{ ns.ultima_j }} / 30</span>
+                                <button type="button" id="prim-next-round" class="prim-step-btn" title="Jornada siguiente">
+                                    Siguiente <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                                <button type="button" id="prim-latest-round" class="prim-step-btn prim-step-btn--latest" title="Ir a la última jornada disputada">
+                                    <i class="fa-solid fa-rotate-right"></i> Última (J{{ ns.ultima_j }})
+                                </button>
+                            </div>
+
+                            <select id="prim-jornada-club-filter" class="prim-club-select" aria-label="Filtrar jornadas por club">
+                                <option value="all">Todos los clubes (8 partidos)</option>
+                                {%- for club in tabla|sort(attribute='nombre') -%}
+                                <option value="{{ club.id }}">{{ club.nombre }}</option>
+                                {%- endfor -%}
+                            </select>
+                        </div>
+
+                        <!-- SELECTOR DE JORNADAS 1 A 15 -->
+                        <div class="jornadas-nav-bar {% if vuelta_activa != 1 %}is-hidden{% endif %}" id="bar-vuelta-1">
+                            {%- for j in jornadas if j.numero <= 15 -%}
+                            {%- set j_played = j.partidos and (j.partidos[0].goles_local is not none) -%}
+                            <button type="button" class="j-btn {% if j_played %}is-played{% elif j.partidos %}is-scheduled{% endif %} {% if j.numero == ns.ultima_j %}active{% endif %}" data-jornada="{{ j.numero }}" data-target="jornada-content-{{ j.numero }}">J{{ j.numero }}</button>
+                            {%- endfor -%}
+                        </div>
+
+                        <!-- SELECTOR DE JORNADAS 16 A 30 -->
+                        <div class="jornadas-nav-bar {% if vuelta_activa != 2 %}is-hidden{% endif %}" id="bar-vuelta-2">
+                            {%- for j in jornadas if j.numero > 15 -%}
+                            {%- set j_played = j.partidos and (j.partidos[0].goles_local is not none) -%}
+                            <button type="button" class="j-btn {% if j_played %}is-played{% elif j.partidos %}is-scheduled{% endif %} {% if j.numero == ns.ultima_j %}active{% endif %}" data-jornada="{{ j.numero }}" data-target="jornada-content-{{ j.numero }}">J{{ j.numero }}</button>
+                            {%- endfor -%}
+                        </div>
+
+                        <!-- CONTENIDO DE PARTIDOS POR JORNADA -->
+                        <div class="jornadas-container">
+                            {%- for j in jornadas -%}
+                            <div id="jornada-content-{{ j.numero }}" class="j-content-panel {% if j.numero != ns.ultima_j %}is-hidden{% endif %}" {% if j.numero != ns.ultima_j %}hidden{% endif %}>
+                                {%- if j.partidos -%}
+                                    <div class="round-card">
+                                        {%- set esta_j_jugada = j.partidos and (j.partidos[0].goles_local is not none) -%}
+                                        <div class="round-header">
+                                            <span class="round-header-title"><i class="fa-solid fa-futbol"></i> Jornada {{ j.numero }} — Primera División</span>
+                                            <div class="round-actions">
+                                                {%- if esta_j_jugada -%}
+                                                <a href="/premios?comp=primera&j=J{{ j.numero }}" class="round-action-btn round-action-btn--once" title="Once Ideal de esta Jornada">
+                                                    <i class="fa-solid fa-users-rectangle"></i> Once Ideal
+                                                </a>
+                                                <a href="/carrusel/primera/J{{ j.numero }}" class="round-action-btn round-action-btn--carrusel" title="Vivir jornada en directo con carrusel sonoro y clasificación virtual">
+                                                    <i class="fa-solid fa-tower-broadcast"></i> Carrusel en Vivo
+                                                </a>
+                                                <a href="/api/resultados/exportar_zip?competicion=Primera&ronda=J{{ j.numero }}" class="round-action-btn round-action-btn--zip" title="Bajar Primera_J{{ j.numero }}.zip con todos los partidos">
+                                                    <i class="fa-solid fa-file-zipper"></i> Bajar ZIP
+                                                </a>
+                                                {%- else -%}
+                                                <span class="prim-badge-scheduled">
+                                                    <i class="fa-solid fa-calendar-days"></i> Calendario Programado
+                                                </span>
+                                                {%- endif -%}
+                                                <span class="round-count-badge js-round-count">{{ j.partidos|length }} Partidos</span>
+                                            </div>
+                                        </div>
+                                        {%- for partido in j.partidos -%}
+                                        {%- set loc_w = partido.goles_local is not none and (partido.goles_local|int > partido.goles_visitante|int) -%}
+                                        {%- set vis_w = partido.goles_local is not none and (partido.goles_visitante|int > partido.goles_local|int) -%}
+                                        <div class="match-row" data-home-id="{{ partido.local.codigo or '' }}" data-away-id="{{ partido.visitante.codigo or '' }}">
+                                            {%- if partido.local.codigo -%}
+                                            <a href="/equipo/{{ partido.local.codigo }}" class="match-team {% if loc_w %}is-winner{% endif %}" title="Ver ficha de {{ partido.local.nombre }}">
+                                                <img src="/static/escudos/{{ partido.local.escudo }}" alt="{{ partido.local.nombre }}" loading="lazy" data-fallback="shield">
+                                                <span class="prim-truncate">{{ partido.local.nombre }}</span>
+                                            </a>
+                                            {%- else -%}
+                                            <div class="match-team {% if loc_w %}is-winner{% endif %}">
+                                                <img src="/static/escudos/{{ partido.local.escudo }}" alt="{{ partido.local.nombre }}" loading="lazy" data-fallback="shield">
+                                                <span class="prim-truncate">{{ partido.local.nombre }}</span>
+                                            </div>
+                                            {%- endif -%}
+
+                                            <div>
+                                                {%- if partido.goles_local is not none -%}
+                                                <a href="/reporte/Primera/J{{ j.numero }}/{{ partido.slug }}" class="match-score" title="Ver acta y crónica del partido">{{ partido.goles_local }} - {{ partido.goles_visitante }}</a>
+                                                {%- else -%}
+                                                <span class="match-score match-score--vs">VS</span>
+                                                {%- endif -%}
+                                            </div>
+
+                                            {%- if partido.visitante.codigo -%}
+                                            <a href="/equipo/{{ partido.visitante.codigo }}" class="match-team away {% if vis_w %}is-winner{% endif %}" title="Ver ficha de {{ partido.visitante.nombre }}">
+                                                <img src="/static/escudos/{{ partido.visitante.escudo }}" alt="{{ partido.visitante.nombre }}" loading="lazy" data-fallback="shield">
+                                                <span class="prim-truncate">{{ partido.visitante.nombre }}</span>
+                                            </a>
+                                            {%- else -%}
+                                            <div class="match-team away {% if vis_w %}is-winner{% endif %}">
+                                                <img src="/static/escudos/{{ partido.visitante.escudo }}" alt="{{ partido.visitante.nombre }}" loading="lazy" data-fallback="shield">
+                                                <span class="prim-truncate">{{ partido.visitante.nombre }}</span>
+                                            </div>
+                                            {%- endif -%}
+
+                                            <div class="match-action-cell">
+                                                {%- if partido.goles_local is not none -%}
+                                                <a href="/reporte/Primera/J{{ j.numero }}/{{ partido.slug }}" class="btn-cronica">
+                                                    <i class="fa-solid fa-file-lines"></i> Crónica
+                                                </a>
+                                                {%- else -%}
+                                                <span class="match-pending-chip">Pendiente</span>
+                                                {%- endif -%}
+                                            </div>
+                                        </div>
+                                        {%- endfor -%}
+                                    </div>
+                                {%- else -%}
+                                    <div class="prim-empty-box">
+                                        <i class="fa-solid fa-calendar-xmark"></i>
+                                        <h4>Jornada {{ j.numero }} Pendiente</h4>
+                                        <p>Los partidos de esta fecha se cargarán automáticamente al registrarse la jornada.</p>
+                                    </div>
+                                {%- endif -%}
+                            </div>
+                            {%- endfor -%}
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- SIDEBAR: LÍDERES ESTADÍSTICOS EN VIVO -->
+            <aside class="prim-sidebar" aria-label="Líderes estadísticos de Primera División">
+                <div class="prim-sidebar-card">
+                    <h2 class="prim-widget-title"><i class="fa-solid fa-chart-line"></i> Líderes 1ª División</h2>
+                    <p class="prim-widget-sub">
+                        Futbolistas más determinantes de la máxima categoría en goles, asistencias y premios MVP.
+                    </p>
+
+                    <div class="mini-stat-tabs" role="tablist" aria-label="Categorías de líderes">
+                        <button type="button" id="stat-tab-goles" class="mini-stat-tab active" role="tab" aria-selected="true" aria-controls="panel-prim-goles" data-stat-panel="panel-prim-goles">Goles</button>
+                        <button type="button" id="stat-tab-asis" class="mini-stat-tab" role="tab" aria-selected="false" aria-controls="panel-prim-asis" data-stat-panel="panel-prim-asis">Asist.</button>
+                        <button type="button" id="stat-tab-mvp" class="mini-stat-tab" role="tab" aria-selected="false" aria-controls="panel-prim-mvp" data-stat-panel="panel-prim-mvp">MVP</button>
+                    </div>
+
+                    {%- set top_goles = ranking.goleadores(5) if ranking is defined and ranking else [] -%}
+                    {%- set top_asis = ranking.asistentes(5) if ranking is defined and ranking else [] -%}
+                    {%- set top_mvp = ranking.mvp(5) if ranking is defined and ranking else [] -%}
+
+                    <div id="panel-prim-goles" class="leader-list stat-mini-panel" role="tabpanel" aria-labelledby="stat-tab-goles">
+                        {%- if top_goles -%}
+                            {%- for item in top_goles -%}
+                            <div class="leader-row {% if loop.first %}rank-1{% endif %}">
+                                <div class="leader-left">
+                                    <span class="leader-pos">{{ loop.index }}</span>
+                                    <img src="/static/escudos/{{ item.equipo.escudo if item.equipo else '' }}" alt="{{ item.equipo.nombre if item.equipo else '' }}" loading="lazy" data-fallback="shield">
+                                    <div class="leader-name-wrap">
+                                        <span class="leader-name">{{ item.nombre|replace('_', ' ') }}</span>
+                                        {%- if item.equipo and item.equipo.codigo -%}
+                                        <a href="/equipo/{{ item.equipo.codigo }}" class="leader-team-link">{{ item.equipo.nombre }} • {{ item.partidos }} PJ</a>
+                                        {%- else -%}
+                                        <span class="leader-team-link">{{ item.equipo.nombre if item.equipo else '' }} • {{ item.partidos }} PJ</span>
+                                        {%- endif -%}
+                                    </div>
+                                </div>
+                                <span class="leader-val" title="Goles anotados">{{ item.goles }} <i class="fa-solid fa-futbol"></i></span>
+                            </div>
+                            {%- endfor -%}
+                        {%- else -%}
+                            <div class="prim-empty-box"><p>Sin goles registrados aún.</p></div>
+                        {%- endif -%}
+                    </div>
+
+                    <div id="panel-prim-asis" class="leader-list stat-mini-panel is-hidden" role="tabpanel" aria-labelledby="stat-tab-asis" hidden>
+                        {%- if top_asis -%}
+                            {%- for item in top_asis -%}
+                            <div class="leader-row {% if loop.first %}rank-1{% endif %}">
+                                <div class="leader-left">
+                                    <span class="leader-pos">{{ loop.index }}</span>
+                                    <img src="/static/escudos/{{ item.equipo.escudo if item.equipo else '' }}" alt="{{ item.equipo.nombre if item.equipo else '' }}" loading="lazy" data-fallback="shield">
+                                    <div class="leader-name-wrap">
+                                        <span class="leader-name">{{ item.nombre|replace('_', ' ') }}</span>
+                                        {%- if item.equipo and item.equipo.codigo -%}
+                                        <a href="/equipo/{{ item.equipo.codigo }}" class="leader-team-link">{{ item.equipo.nombre }} • {{ item.partidos }} PJ</a>
+                                        {%- else -%}
+                                        <span class="leader-team-link">{{ item.equipo.nombre if item.equipo else '' }} • {{ item.partidos }} PJ</span>
+                                        {%- endif -%}
+                                    </div>
+                                </div>
+                                <span class="leader-val" title="Asistencias">{{ item.asistencias }} <i class="fa-solid fa-shoe-prints"></i></span>
+                            </div>
+                            {%- endfor -%}
+                        {%- else -%}
+                            <div class="prim-empty-box"><p>Sin asistencias registradas aún.</p></div>
+                        {%- endif -%}
+                    </div>
+
+                    <div id="panel-prim-mvp" class="leader-list stat-mini-panel is-hidden" role="tabpanel" aria-labelledby="stat-tab-mvp" hidden>
+                        {%- if top_mvp -%}
+                            {%- for item in top_mvp -%}
+                            <div class="leader-row {% if loop.first %}rank-1{% endif %}">
+                                <div class="leader-left">
+                                    <span class="leader-pos">{{ loop.index }}</span>
+                                    <img src="/static/escudos/{{ item.equipo.escudo if item.equipo else '' }}" alt="{{ item.equipo.nombre if item.equipo else '' }}" loading="lazy" data-fallback="shield">
+                                    <div class="leader-name-wrap">
+                                        <span class="leader-name">{{ item.nombre|replace('_', ' ') }}</span>
+                                        {%- if item.equipo and item.equipo.codigo -%}
+                                        <a href="/equipo/{{ item.equipo.codigo }}" class="leader-team-link">{{ item.equipo.nombre }} • {{ item.partidos }} PJ</a>
+                                        {%- else -%}
+                                        <span class="leader-team-link">{{ item.equipo.nombre if item.equipo else '' }} • {{ item.partidos }} PJ</span>
+                                        {%- endif -%}
+                                    </div>
+                                </div>
+                                <span class="leader-val" title="Premios MVP">{{ item.mvp }} <i class="fa-solid fa-star"></i></span>
+                            </div>
+                            {%- endfor -%}
+                        {%- else -%}
+                            <div class="prim-empty-box"><p>Sin MVPs registrados aún.</p></div>
+                        {%- endif -%}
+                    </div>
+
+                    <a href="/estadisticas/primera" class="btn-stats-main">
+                        Ver Ranking Completo <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='primera.js') }}" defer></script>
+    {% if session.get('is_admin') %}
+    {% include '_modal_zip_jornada.html' %}
+    {% endif %}
+    {% include '_footer.html' %}
+</body>
+</html>

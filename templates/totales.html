@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_name }} - Control de Masas Salariales</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a; /* Azul noche profundo de la cabecera */
+            --primary-light: #1e293b;
+            --accent: #e11d48; /* Rojo deportivo / Crimson */
+            --accent-hover: #be123c;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #d97706;
+            --tm-navy: #1a3151;
+            --tm-blue: #2c82c9;
+            --tm-grey: #f4f6f8;
+            --tm-border: #dee2e6;
+            --primera-color: #2c82c9;
+            --segunda-color: #27ae60;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+      
+        body {
+            background-color: var(--tm-grey);
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* BARRA DE NAVEGACIÓN SUPERIOR */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+            /* Eliminamos el borde inferior para que se fusione perfectamente con los equipos */
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .nav-badge {
+            background-color: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        /* CORREGIDO: SECTOR DE EQUIPOS EN FONDO OSCURO COMPARTIDO */
+        .teams-ticker-zone {
+            background-color: var(--primary); /* Mismo fondo exacto que la cabecera */
+            padding: 4px 0 16px 0; /* Ajuste de espaciado */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+        
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1); /* Línea divisoria sutil en oscuro */
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--accent); /* Rojo para destacar Primera */
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15); /* Gris integrado para Segunda */
+            color: #cbd5e1;
+        }
+
+        .ticker-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        /* Tarjeta individual adaptada para flotar en el fondo oscuro */
+        .ticker-team-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            text-decoration: none;
+        }
+
+        /* Efecto premium iluminado al pasar el ratón */
+        .ticker-team-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background-color: rgba(225, 29, 72, 0.15); /* Resplandor rojo carmesí */
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        /* Marcador de posición para el escudo mini */
+        .mini-shield {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Adaptación móvil inteligente */
+        @media (max-width: 1200px) {
+            .ticker-grid {
+                display: flex;
+                overflow-x: auto;
+                scroll-behavior: smooth;
+                white-space: nowrap;
+                padding-bottom: 4px;
+            }
+            .ticker-team-card {
+                min-width: 60px;
+                flex-shrink: 0;
+            }
+            .ticker-grid::-webkit-scrollbar {
+                height: 4px;
+            }
+            .ticker-grid::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 10px;
+            }
+        }
+
+        /* HERO BANNER PRINCIPAL */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #020617 100%);
+            color: white;
+            padding: 50px 0;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-image: radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.12) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 700px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background-color: rgba(225, 29, 72, 0.2);
+            color: #fda4af;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(225, 29, 72, 0.3);
+        }
+
+        .hero-title {
+            font-size: 2.3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        /* GRID DEL SISTEMA / SECCIONES PRINCIPALES */
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-light);
+        }
+
+        .section-title i {
+            color: var(--accent);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 8fr 4fr;
+            gap: 32px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 992px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* TARJETAS DE ACCESO (CARDS) */
+        .cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .module-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.02);
+        }
+
+        .module-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px -3px rgba(15, 23, 42, 0.08);
+            border-color: #cbd5e1;
+        }
+
+        .module-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .module-icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary-light);
+            transition: all 0.2s;
+        }
+
+        .module-card:hover .module-icon-box {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .module-texts {
+            max-width: 520px;
+        }
+
+        .module-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .module-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .module-arrow {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .module-card:hover .module-arrow {
+            background-color: var(--accent);
+            color: white;
+            transform: translateX(4px);
+        }
+
+      
+        /* PIE DE PÁGINA */
+        .footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            padding: 32px 0;
+            font-size: 0.85rem;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            margin-top: 60px;
+        }
+
+        /* Contenedor maestro del doble Ticker */
+        .ticker-container {
+            width: 100%;
+            background: #ffffff;
+            border-bottom: 2px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Base común para ambas marquesinas */
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+        }
+
+       
+        /* Animación y contenido del carrusel */
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite; /* 45s para que se desplace de forma suave y legible */
+        }
+
+        /* Tarjeta individual del equipo */
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        /* Círculo contenedor con el color del club */
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+
+        /* Bordes distintivos opacionales según la categoría */
+        .mini-shield.div-1 { border: 2px solid #fbbf24; } /* Borde Oro */
+        .mini-shield.div-2 { border: 2px solid #94a3b8; } /* Borde Plata */
+
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        /* Animación infinita */
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/totales.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+            <div class="nav-badge">
+                <i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 4px;"></i> Sistema Online
+            </div>
+        </div>
+    </nav>
+
+    <section class="teams-ticker-zone, hero">
+        <div class="container">
+            
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+{% macro tot_row_attrs(e, use_div_rank=False) -%}
+    {%- set sal = e.salario or 0 -%}
+    {%- set efic = ((e.potencial or 0) / sal) if sal > 0 else 0 -%}
+    {%- set rank_val = e.rank_div if use_div_rank else e.rank_global -%}
+    data-equipo="{{ e.corto }}"
+    data-nombre="{{ e.equipo }}"
+    data-name="{{ e.equipo|lower }}"
+    data-rank="{{ rank_val }}"
+    data-div="{{ e.division }}"
+    data-rango="{{ e.rango_liga|upper }}"
+    data-rangocopa="{{ e.rango_copa|upper }}"
+    data-fichas="{{ e.num_jugadores or 0 }}"
+    data-sec="{{ e.num_secundaria or 0 }}"
+    data-estrella="{{ '%.2f'|format(e.estrella_salario or 0) }}"
+    data-estrella-nombre="{{ e.estrella|replace('_', ' ') }}"
+    data-media="{{ '%.2f'|format(e.salario_medio or 0) }}"
+    data-pot="{{ '%.2f'|format(e.potencial or 0) }}"
+    data-efic="{{ '%.2f'|format(efic) }}"
+    data-sal="{{ '%.2f'|format(sal) }}"
+    data-anual="{{ '%.2f'|format(e.salario_anual or 0) }}"
+    data-search="{{ e.equipo|lower }} {{ e.corto|lower }} {{ e.estrella|replace('_', ' ')|lower }} {{ e.estrella|lower }} rango {{ e.rango_liga|lower }}"
+{%- endmacro %}
+
+{% macro render_leader_card(e, div_label, accent_cls) -%}
+{% set sal = e.salario or 0 %}
+{% set efic = ((e.potencial or 0) / sal) if sal > 0 else 0 %}
+<article class="tot-leader-card" style="--club-color: {{ e.color or '#142139' }};">
+    <div class="tot-leader-top">
+        <div class="tot-leader-left">
+            <div class="tot-leader-crest">
+                <img src="/static/escudos/{{ e.corto }}.png" alt="{{ e.equipo }}" onerror="this.src='/static/escudos/default.png'">
+            </div>
+            <div>
+                <div class="tot-leader-kicker">
+                    <i class="fa-solid fa-crown {{ accent_cls }}"></i>
+                    <span>Mayor Masa Salarial &middot; {{ div_label }}</span>
+                    <span class="tot-rango-dot" style="background-color: {{ e.color_rango_liga }}; width: 17px; height: 17px; font-size: 0.62rem;">{{ e.rango_liga }}</span>
+                </div>
+                <h3 class="tot-leader-name">
+                    <a href="/calculadora/{{ e.corto }}">{{ e.equipo }}</a>
+                </h3>
+                <div class="tot-leader-meta-line">
+                    <strong class="num-mono">{{ e.num_jugadores }}</strong> fichas (<span class="num-mono">{{ e.num_secundaria }}</span> sec.) &middot;
+                    Media <strong class="num-mono">{{ "%.2f"|format(e.salario_medio) }} M€</strong> &middot;
+                    Pot. <strong class="num-mono">{{ "%.1f"|format(e.potencial) }}</strong> (<span class="num-mono">{{ "%.2f"|format(efic) }}</span> pts/M€)
+                </div>
+            </div>
+        </div>
+        <div class="tot-leader-figures">
+            <div class="tot-leader-sal">{{ "%.2f"|format(e.salario) }} M€</div>
+            <div class="tot-leader-anual">{{ "%.2f"|format(e.salario_anual) }} M€ / año</div>
+        </div>
+    </div>
+
+    <div class="tot-leader-bottom">
+        <div class="tot-leader-links">
+            <a href="/calculadora/{{ e.corto }}" class="tot-pill-link"><i class="fa-solid fa-calculator"></i> Calc.</a>
+            <a href="/equipo/{{ e.corto }}" class="tot-pill-link"><i class="fa-solid fa-users"></i> Plantilla</a>
+            <a href="/presupuesto/{{ e.corto }}" class="tot-pill-link"><i class="fa-solid fa-wallet"></i> Presup.</a>
+        </div>
+        {% if e.estrella and e.estrella != '-' %}
+        <a href="/jugador/{{ e.corto }}/{{ e.estrella }}" class="tot-star-chip" title="Ficha salarial más alta del club">
+            <i class="fa-solid fa-star text-warning" style="font-size: 0.64rem;"></i>
+            <span>{{ e.estrella|replace('_', ' ') }}</span>
+            <span class="tot-star-val">{{ "%.2f"|format(e.estrella_salario) }}M</span>
+        </a>
+        {% endif %}
+    </div>
+</article>
+{%- endmacro %}
+
+{% macro render_division_salary_box(col_id, table_id, badge_id, empty_id, foot_label_id, foot_sum_id, foot_anual_id, title_text, icon_cls, is_segunda, clubs, total_div, anual_div, media_div, div_name_short) -%}
+<div class="col-xl-6" id="{{ col_id }}">
+    <div class="tot-table-card">
+        <div class="tot-table-header {% if is_segunda %}is-segunda{% endif %}">
+            <h2 class="tot-table-title">
+                <i class="{{ icon_cls }}"></i> {{ title_text }}
+            </h2>
+            <span class="tot-count-badge" id="{{ badge_id }}">{{ clubs|length }} Equipos</span>
+        </div>
+        <div class="tot-table-scroll">
+            <table class="tot-table" id="{{ table_id }}">
+                <thead>
+                    <tr>
+                        <th class="text-center tot-sortable" data-sort="rank" style="width: 44px;"># <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="tot-sortable tot-sticky-col" data-sort="name">Club / Entidad <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="text-center tot-sortable" data-sort="rango" title="Rango Liga / Rango Copa">Rango <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="text-center tot-sortable" data-sort="fichas" title="Total fichas y contratos con tarifa secundaria">
+                            <div>Fichas <i class="fa-solid fa-sort tot-sort-icon"></i></div>
+                            <div class="tot-subsort-group">
+                                <button type="button" class="tot-subsort-btn" data-subsort="fichas">Tot</button>
+                                <button type="button" class="tot-subsort-btn" data-subsort="sec">Sec</button>
+                            </div>
+                        </th>
+                        <th class="text-center tot-sortable tot-split-single-only" data-sort="estrella">Estrella (M€) <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="text-end tot-sortable" data-sort="media">Media/Jug. <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="text-end tot-sortable tot-split-single-only" data-sort="efic">
+                            <div>Pot. / Efic. <i class="fa-solid fa-sort tot-sort-icon"></i></div>
+                            <div class="tot-subsort-group">
+                                <button type="button" class="tot-subsort-btn" data-subsort="pot">Pts</button>
+                                <button type="button" class="tot-subsort-btn" data-subsort="efic">pts/M€</button>
+                            </div>
+                        </th>
+                        <th class="text-end tot-sortable" data-sort="sal">1/2 Temp. <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="text-end pe-3 tot-sortable" data-sort="anual">Anual <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in clubs %}
+                    {% set sal = e.salario or 0 %}
+                    {% set efic = ((e.potencial or 0) / sal) if sal > 0 else 0 %}
+                    <tr class="club-sal-row" {{ tot_row_attrs(e, True) }}>
+                        <td class="text-center">
+                            <div class="tot-rank-cell">
+                                <span class="tot-sort-idx d-none"></span>
+                                {% if e.rank_div == 1 %}<span class="tot-rank-medal tot-medal-1">1</span>
+                                {% elif e.rank_div == 2 %}<span class="tot-rank-medal tot-medal-2">2</span>
+                                {% elif e.rank_div == 3 %}<span class="tot-rank-medal tot-medal-3">3</span>
+                                {% else %}<span class="num-mono fw-bold text-secondary">{{ e.rank_div }}</span>{% endif %}
+                            </div>
+                        </td>
+                        <td class="tot-sticky-col">
+                            <div class="tot-club-cell">
+                                <span class="tot-club-bar" style="--club-color: {{ e.color or '#142139' }};"></span>
+                                <img src="/static/escudos/{{ e.corto }}.png" alt="{{ e.equipo }}" class="tot-club-logo" onerror="this.src='/static/escudos/default.png'">
+                                <div class="tot-club-info">
+                                    <a href="/calculadora/{{ e.corto }}" class="tot-club-link">{{ e.equipo }}</a>
+                                    <div class="tot-club-sub">
+                                        <a href="/equipo/{{ e.corto }}" class="tot-mini-action">Plantilla</a>
+                                        <span>&middot;</span>
+                                        <a href="/presupuesto/{{ e.corto }}" class="tot-mini-action">Presupuesto</a>
+                                        <span>&middot;</span>
+                                        <button type="button" class="tot-cmp-btn" data-equipo="{{ e.corto }}" data-nombre="{{ e.equipo }}" title="Añadir al comparador 1-a-1">+ Cmp</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="tot-rango-wrap" title="Rango Liga {{ e.rango_liga }} / Copas {{ e.rango_copa }}">
+                                <span class="tot-rango-dot" style="background-color: {{ e.color_rango_liga }};">{{ e.rango_liga }}</span>
+                                <span class="tot-copa-tag">C:{{ e.rango_copa }}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="tot-fichas-cell" title="{{ e.num_jugadores }} fichas · {{ e.num_secundaria }} con tarifa Secundaria (>4)">
+                                <span class="tot-fichas-num">{{ e.num_jugadores }}</span>
+                                <span class="tot-sec-tag {% if (e.num_secundaria or 0) >= 6 %}is-high{% endif %}">{{ e.num_secundaria }} sec.</span>
+                            </div>
+                        </td>
+                        <td class="text-center tot-split-single-only">
+                            {% if e.estrella and e.estrella != '-' %}
+                            <a href="/jugador/{{ e.corto }}/{{ e.estrella }}" class="tot-star-chip">
+                                <i class="fa-solid fa-star text-warning" style="font-size: 0.62rem;"></i>
+                                <span>{{ e.estrella|replace('_', ' ') }}</span>
+                                <span class="tot-star-val">{{ "%.2f"|format(e.estrella_salario) }}M</span>
+                            </a>
+                            {% else %}
+                            <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end num-mono fw-semibold text-secondary">{{ "%.2f"|format(e.salario_medio) }} M€</td>
+                        <td class="text-end tot-split-single-only">
+                            <div class="tot-pot-cell">
+                                <span class="tot-pot-val">{{ "%.1f"|format(e.potencial) }} pts</span>
+                                <span class="tot-efic-val {% if efic >= 6.5 %}is-elite{% endif %}">{{ "%.2f"|format(efic) }} pts/M€</span>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <div class="tot-pct-wrap">
+                                <div class="tot-pct-bar d-none d-sm-block" title="{{ e.pct_div }}% del techo de {{ div_name_short }}">
+                                    <div class="tot-pct-fill" style="width: {{ e.pct_div }}%;"></div>
+                                </div>
+                                <span class="tot-salary-pill">{{ "%.2f"|format(e.salario) }} M€</span>
+                            </div>
+                        </td>
+                        <td class="text-end pe-3 tot-anual-val">
+                            {{ "%.2f"|format(e.salario_anual) }} M€
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="5" class="ps-3 text-uppercase small text-secondary" id="{{ foot_label_id }}">
+                            Total {{ div_name_short }} ({{ clubs|length }} clubes &middot; Media: {{ "%.2f"|format(media_div) }} M€)
+                        </td>
+                        <td class="tot-split-single-only"></td>
+                        <td class="tot-split-single-only"></td>
+                        <td class="text-end">
+                            <span class="tot-salary-pill" id="{{ foot_sum_id }}">{{ "%.2f"|format(total_div) }} M€</span>
+                        </td>
+                        <td class="text-end pe-3 tot-anual-val" id="{{ foot_anual_id }}">
+                            {{ "%.2f"|format(anual_div) }} M€
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="tot-empty-state d-none" id="{{ empty_id }}">
+            <i class="fa-solid fa-magnifying-glass-minus d-block"></i>
+            <div class="fw-bold text-dark mb-1">Ningún club coincide en esta división</div>
+            <button type="button" class="tot-tool-btn mt-1 tot-empty-reset">Restablecer filtros</button>
+        </div>
+    </div>
+</div>
+{%- endmacro %}
+
+{% set ns = namespace(sum_fichas=0, sum_sec=0) %}
+{% for x in todos %}
+    {% set ns.sum_fichas = ns.sum_fichas + (x.num_jugadores or 0) %}
+    {% set ns.sum_sec = ns.sum_sec + (x.num_secundaria or 0) %}
+{% endfor %}
+
+<main class="container tot-workspace" id="totWorkspace">
+
+    <!-- 1. SHOWCASE OSCURO FINANCIERO + KPI GRID + SUBNAV -->
+    <section class="tot-showcase">
+        <div class="tot-showcase-body">
+            <div class="tot-identity">
+                <div class="tot-showcase-icon">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                </div>
+                <div>
+                    <div class="tot-badges-row">
+                        <span class="tot-badge-pill is-emerald">
+                            <i class="fa-solid fa-building-columns"></i> Observatorio Financiero {{ site_name }}
+                        </span>
+                        <span class="tot-badge-pill">
+                            {{ todos|length }} Clubes Auditados
+                        </span>
+                        <span class="tot-badge-pill">
+                            {{ ns.sum_fichas }} Fichas &middot; {{ ns.sum_sec }} Tarifa Secundaria
+                        </span>
+                    </div>
+                    <h1 class="tot-showcase-title">Control de Masas Salariales por División</h1>
+                    <p class="tot-showcase-sub">
+                        Auditoría oficial de gasto en nóminas (1/2 temporada y proyección anual), baremos salariales, tarifa secundaria y relación inversión-potencial.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tot-kpi-grid">
+                <div class="tot-kpi-card is-hero-cap">
+                    <div class="tot-kpi-label">
+                        <span>Masa {{ site_name }} (1/2 Temp.)</span>
+                        <i class="fa-solid fa-globe text-success"></i>
+                    </div>
+                    <div class="tot-kpi-value">{{ "%.2f"|format(total_global) }} M€</div>
+                    <div class="tot-kpi-sub">Anual: <strong>{{ "%.2f"|format(anual_global) }} M€</strong> &middot; Med: <strong>{{ "%.2f"|format(media_global) }}</strong></div>
+                </div>
+
+                <div class="tot-kpi-card">
+                    <div class="tot-kpi-label">
+                        <span>Volumen 1ª Div ({{ primera|length }})</span>
+                        <i class="fa-solid fa-trophy text-warning"></i>
+                    </div>
+                    <div class="tot-kpi-value">{{ "%.2f"|format(total_primera) }} M€</div>
+                    <div class="tot-kpi-sub">Media: <strong>{{ "%.2f"|format(media_primera) }} M€</strong> &middot; Anual {{ "%.1f"|format(anual_primera) }}</div>
+                </div>
+
+                <div class="tot-kpi-card">
+                    <div class="tot-kpi-label">
+                        <span>Volumen 2ª Div ({{ segunda|length }})</span>
+                        <i class="fa-solid fa-shield-halved" style="color: #34d399;"></i>
+                    </div>
+                    <div class="tot-kpi-value">{{ "%.2f"|format(total_segunda) }} M€</div>
+                    <div class="tot-kpi-sub">Media: <strong>{{ "%.2f"|format(media_segunda) }} M€</strong> &middot; Anual {{ "%.1f"|format(anual_segunda) }}</div>
+                </div>
+
+                {% if primera %}
+                <a href="/calculadora/{{ primera[0].corto }}" class="tot-kpi-card is-link">
+                    <div class="tot-kpi-label">
+                        <span>Techo 1ª Div</span>
+                        <i class="fa-solid fa-crown text-warning"></i>
+                    </div>
+                    <div class="tot-kpi-value">
+                        <img src="/static/escudos/{{ primera[0].corto }}.png" alt="{{ primera[0].equipo }}" class="tot-kpi-crest" onerror="this.src='/static/escudos/default.png'">
+                        <span>{{ "%.2f"|format(primera[0].salario) }} M€</span>
+                    </div>
+                    <div class="tot-kpi-sub"><strong>{{ primera[0].equipo }}</strong> &middot; {{ "%.2f"|format(primera[0].salario_anual) }} M€/año</div>
+                </a>
+                {% endif %}
+
+                {% if segunda %}
+                <a href="/calculadora/{{ segunda[0].corto }}" class="tot-kpi-card is-link">
+                    <div class="tot-kpi-label">
+                        <span>Techo 2ª Div</span>
+                        <i class="fa-solid fa-medal" style="color: #34d399;"></i>
+                    </div>
+                    <div class="tot-kpi-value">
+                        <img src="/static/escudos/{{ segunda[0].corto }}.png" alt="{{ segunda[0].equipo }}" class="tot-kpi-crest" onerror="this.src='/static/escudos/default.png'">
+                        <span>{{ "%.2f"|format(segunda[0].salario) }} M€</span>
+                    </div>
+                    <div class="tot-kpi-sub"><strong>{{ segunda[0].equipo }}</strong> &middot; {{ "%.2f"|format(segunda[0].salario_anual) }} M€/año</div>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <nav class="tot-subnav" aria-label="Navegación Observatorio Salarial">
+            <div class="tot-subnav-links">
+                <a href="/totales" class="tot-subnav-link is-active">
+                    <i class="fa-solid fa-sack-dollar"></i> Masas Salariales
+                </a>
+                <a href="/primera" class="tot-subnav-link">
+                    <i class="fa-solid fa-medal"></i> Clasificación 1ª
+                </a>
+                <a href="/segunda" class="tot-subnav-link">
+                    <i class="fa-solid fa-bullseye"></i> Clasificación 2ª
+                </a>
+                <a href="/palmares" class="tot-subnav-link">
+                    <i class="fa-solid fa-trophy"></i> Palmarés
+                </a>
+                <a href="/potenciales" class="tot-subnav-link">
+                    <i class="fa-solid fa-chart-line"></i> Potenciales
+                </a>
+                <a href="/potencialesV2" class="tot-subnav-link">
+                    <i class="fa-solid fa-star"></i> Top 16 V2
+                </a>
+                <a href="/comparador" class="tot-subnav-link">
+                    <i class="fa-solid fa-scale-balanced"></i> Comparador
+                </a>
+                <a href="/scouting" class="tot-subnav-link">
+                    <i class="fa-solid fa-radar"></i> Scouting
+                </a>
+                <a href="/buscador" class="tot-subnav-link">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscador
+                </a>
+            </div>
+        </nav>
+    </section>
+
+    <!-- 2. TARJETAS DE LÍDERES FINANCIEROS -->
+    {% if primera and segunda %}
+    <section class="tot-leaders-grid" aria-label="Líderes salariales por división">
+        {{ render_leader_card(primera[0], '1ª División', 'text-warning') }}
+        {{ render_leader_card(segunda[0], '2ª División', 'text-success') }}
+    </section>
+    {% endif %}
+
+    <!-- 3. TOOLBAR INTERACTIVA DE VISTAS, RANGOS Y ACCIONES -->
+    <section class="tot-toolbar" aria-label="Filtros y herramientas de salarios">
+        <div class="tot-toolbar-row">
+            <div class="tot-pill-group" id="totalesViewPills">
+                <span class="tot-group-label">Vista:</span>
+                <button type="button" class="tot-filter-pill active" data-view="SPLIT">
+                    <i class="fa-solid fa-columns"></i> Comparativa 1ª y 2ª
+                </button>
+                <button type="button" class="tot-filter-pill" data-view="DIV1">
+                    <i class="fa-solid fa-trophy text-warning"></i> Solo 1ª ({{ primera|length }})
+                </button>
+                <button type="button" class="tot-filter-pill" data-view="DIV2">
+                    <i class="fa-solid fa-shield-halved text-success"></i> Solo 2ª ({{ segunda|length }})
+                </button>
+                <button type="button" class="tot-filter-pill" data-view="GLOBAL">
+                    <i class="fa-solid fa-ranking-star text-info"></i> Global Unificado ({{ todos|length }})
+                </button>
+            </div>
+
+            <div class="tot-pill-group" id="totalesRangoPills">
+                <span class="tot-group-label">Rango:</span>
+                <button type="button" class="tot-filter-pill tot-rango-pill active" data-rango="ALL">Todos</button>
+                <button type="button" class="tot-filter-pill tot-rango-pill" data-rango="A"><span class="tot-rango-dot-sm" style="background: #00C853;"></span> A</button>
+                <button type="button" class="tot-filter-pill tot-rango-pill" data-rango="B"><span class="tot-rango-dot-sm" style="background: #2c82c9;"></span> B</button>
+                <button type="button" class="tot-filter-pill tot-rango-pill" data-rango="C"><span class="tot-rango-dot-sm" style="background: #f59e0b;"></span> C</button>
+                <button type="button" class="tot-filter-pill tot-rango-pill" data-rango="D"><span class="tot-rango-dot-sm" style="background: #e11d48;"></span> D</button>
+            </div>
+
+            <div class="tot-toolbar-right">
+                <div class="tot-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="clubSalarySearch" class="tot-search-input" placeholder="Buscar club, estrella o rango...">
+                    <button type="button" id="btnClearSalarySearch" class="tot-search-clear d-none" title="Limpiar búsqueda"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <button type="button" id="btnResetFilters" class="tot-tool-btn is-reset d-none">
+                    <i class="fa-solid fa-filter-circle-xmark"></i> Limpiar
+                </button>
+                <button type="button" id="btnResetSort" class="tot-tool-btn is-reset d-none">
+                    <i class="fa-solid fa-arrow-rotate-left"></i> Orden Oficial
+                </button>
+                <button type="button" id="btnToggleCharts" class="tot-tool-btn" aria-expanded="false" aria-controls="totAnalyticsPanel">
+                    <i class="fa-solid fa-chart-column"></i> Análisis Gráfico
+                </button>
+                <button type="button" id="btnExportCsv" class="tot-tool-btn" title="Descargar clasificación visible en CSV">
+                    <i class="fa-solid fa-file-csv"></i> CSV
+                </button>
+            </div>
+        </div>
+
+        <div class="tot-compare-bar d-none" id="totCompareBar">
+            <div class="tot-compare-slots" id="totCompareSlots"></div>
+            <div id="totCompareActionWrap" class="d-flex align-items-center"></div>
+        </div>
+    </section>
+
+    <!-- 4. PANEL ANALÍTICO PLEGABLE (CHART.JS — CERRADO POR DEFECTO) -->
+    <section class="tot-analytics-panel d-none" id="totAnalyticsPanel" aria-label="Laboratorio gráfico financiero">
+        <div class="tot-analytics-header">
+            <h2 class="tot-analytics-title">
+                <i class="fa-solid fa-chart-pie text-success"></i>
+                <span>Laboratorio Gráfico Salarial {{ site_name }}</span>
+                <span class="tot-count-badge" id="totChartSubtitle">Global {{ site_name }}</span>
+            </h2>
+            <div class="tot-chart-tabs" id="totChartTabs">
+                <button type="button" class="tot-chart-tab active" data-chart="stack">
+                    <i class="fa-solid fa-bars-staggered me-1"></i> Estrella vs Resto de Plantilla
+                </button>
+                <button type="button" class="tot-chart-tab" data-chart="scatter">
+                    <i class="fa-solid fa-braille me-1"></i> Masa Salarial vs Potencial Deportivo
+                </button>
+            </div>
+        </div>
+        <div class="tot-analytics-body">
+            <div class="tot-chart-canvas-wrap" id="totChartCanvasWrap">
+                <canvas id="totAnalyticsCanvas"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. VISTA POR DIVISIONES (1ª Y 2ª DIVISIÓN) -->
+    <div class="row g-3" id="splitDivisionContainer">
+        {{ render_division_salary_box(
+            'colPrimeraDiv', 'tablePrimera', 'badgeCountPrimera', 'emptyPrimera',
+            'footLabelPrimera', 'footSumPrimera', 'footAnualPrimera',
+            'Primera División · Masas Salariales', 'fa-solid fa-trophy text-warning',
+            False, primera, total_primera, anual_primera, media_primera, '1ª División'
+        ) }}
+        {{ render_division_salary_box(
+            'colSegundaDiv', 'tableSegunda', 'badgeCountSegunda', 'emptySegunda',
+            'footLabelSegunda', 'footSumSegunda', 'footAnualSegunda',
+            'Segunda División · Masas Salariales', 'fa-solid fa-shield-halved text-success',
+            True, segunda, total_segunda, anual_segunda, media_segunda, '2ª División'
+        ) }}
+    </div>
+
+    <!-- 6. VISTA RANKING GLOBAL UNIFICADO (32 CLUBES Visual ESMS) -->
+    <div class="tot-table-card d-none" id="globalRankingContainer">
+        <div class="tot-table-header is-global">
+            <h2 class="tot-table-title">
+                <i class="fa-solid fa-ranking-star text-warning"></i> Ranking General Unificado de Masas Salariales {{ site_name }} (1ª y 2ª División)
+            </h2>
+            <span class="tot-count-badge" id="badgeCountGlobal">{{ todos|length }} Clubes</span>
+        </div>
+        <div class="tot-table-scroll">
+            <table class="tot-table" id="tableGlobal">
+                <thead>
+                    <tr>
+                        <th class="text-center tot-sortable" data-sort="rank" style="width: 50px;"># <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="tot-sortable tot-sticky-col" data-sort="name">Club / Entidad <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="text-center tot-sortable" data-sort="div">Div. <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="text-center tot-sortable" data-sort="rango" title="Rango Liga / Rango Copa">Rango <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="text-center tot-sortable" data-sort="fichas">
+                            <div>Fichas / Sec. <i class="fa-solid fa-sort tot-sort-icon"></i></div>
+                            <div class="tot-subsort-group">
+                                <button type="button" class="tot-subsort-btn" data-subsort="fichas">Tot</button>
+                                <button type="button" class="tot-subsort-btn" data-subsort="sec">Sec</button>
+                            </div>
+                        </th>
+                        <th class="text-center tot-sortable" data-sort="estrella">Ficha Más Alta <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="text-end tot-sortable" data-sort="media">Salario Medio <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="text-end tot-sortable" data-sort="efic">
+                            <div>Potencial / Efic. <i class="fa-solid fa-sort tot-sort-icon"></i></div>
+                            <div class="tot-subsort-group">
+                                <button type="button" class="tot-subsort-btn" data-subsort="pot">Pts</button>
+                                <button type="button" class="tot-subsort-btn" data-subsort="efic">pts/M€</button>
+                            </div>
+                        </th>
+                        <th class="text-end tot-sortable" data-sort="sal">Masa 1/2 Temp. <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                        <th class="text-end pe-3 tot-sortable" data-sort="anual">Proyección Anual <i class="fa-solid fa-sort tot-sort-icon"></i></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in todos %}
+                    {% set sal = e.salario or 0 %}
+                    {% set efic = ((e.potencial or 0) / sal) if sal > 0 else 0 %}
+                    <tr class="club-sal-row" {{ tot_row_attrs(e, False) }}>
+                        <td class="text-center">
+                            <div class="tot-rank-cell">
+                                <span class="tot-sort-idx d-none"></span>
+                                {% if e.rank_global == 1 %}<span class="tot-rank-medal tot-medal-1">1</span>
+                                {% elif e.rank_global == 2 %}<span class="tot-rank-medal tot-medal-2">2</span>
+                                {% elif e.rank_global == 3 %}<span class="tot-rank-medal tot-medal-3">3</span>
+                                {% else %}<span class="num-mono fw-bold text-secondary">{{ e.rank_global }}</span>{% endif %}
+                            </div>
+                        </td>
+                        <td class="tot-sticky-col">
+                            <div class="tot-club-cell">
+                                <span class="tot-club-bar" style="--club-color: {{ e.color or '#142139' }};"></span>
+                                <img src="/static/escudos/{{ e.corto }}.png" alt="{{ e.equipo }}" class="tot-club-logo" onerror="this.src='/static/escudos/default.png'">
+                                <div class="tot-club-info">
+                                    <a href="/calculadora/{{ e.corto }}" class="tot-club-link">{{ e.equipo }}</a>
+                                    <div class="tot-club-sub">
+                                        <a href="/equipo/{{ e.corto }}" class="tot-mini-action">Plantilla</a>
+                                        <span>&middot;</span>
+                                        <a href="/presupuesto/{{ e.corto }}" class="tot-mini-action">Presupuesto</a>
+                                        <span>&middot;</span>
+                                        <a href="/potencial_equipo/{{ e.corto }}" class="tot-mini-action">Potencial</a>
+                                        <span>&middot;</span>
+                                        <button type="button" class="tot-cmp-btn" data-equipo="{{ e.corto }}" data-nombre="{{ e.equipo }}" title="Añadir al comparador 1-a-1">+ Cmp</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="tot-div-pill {{ 'is-d1' if e.division == 1 else 'is-d2' }}">{{ e.division_nombre }}</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="tot-rango-wrap" title="Rango Liga {{ e.rango_liga }} / Copas {{ e.rango_copa }}">
+                                <span class="tot-rango-dot" style="background-color: {{ e.color_rango_liga }};">{{ e.rango_liga }}</span>
+                                <span class="tot-copa-tag">C:{{ e.rango_copa }}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="tot-fichas-cell" title="{{ e.num_jugadores }} fichas · {{ e.num_secundaria }} con tarifa Secundaria (>4)">
+                                <span class="tot-fichas-num">{{ e.num_jugadores }}</span>
+                                <span class="tot-sec-tag {% if (e.num_secundaria or 0) >= 6 %}is-high{% endif %}">{{ e.num_secundaria }} sec.</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            {% if e.estrella and e.estrella != '-' %}
+                            <a href="/jugador/{{ e.corto }}/{{ e.estrella }}" class="tot-star-chip">
+                                <i class="fa-solid fa-star text-warning" style="font-size: 0.62rem;"></i>
+                                <span>{{ e.estrella|replace('_', ' ') }}</span>
+                                <span class="tot-star-val">{{ "%.2f"|format(e.estrella_salario) }}M</span>
+                            </a>
+                            {% else %}
+                            <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end num-mono fw-semibold text-secondary">{{ "%.2f"|format(e.salario_medio) }} M€</td>
+                        <td class="text-end">
+                            <div class="tot-pot-cell">
+                                <span class="tot-pot-val">{{ "%.2f"|format(e.potencial) }} pts</span>
+                                <span class="tot-efic-val {% if efic >= 6.5 %}is-elite{% endif %}">{{ "%.2f"|format(efic) }} pts/M€</span>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <div class="tot-pct-wrap">
+                                <div class="tot-pct-bar" title="{{ e.pct_global }}% del máximo {{ site_name }}">
+                                    <div class="tot-pct-fill" style="width: {{ e.pct_global }}%;"></div>
+                                </div>
+                                <span class="tot-salary-pill">{{ "%.2f"|format(e.salario) }} M€</span>
+                            </div>
+                        </td>
+                        <td class="text-end pe-3 tot-anual-val">
+                            {{ "%.2f"|format(e.salario_anual) }} M€
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="8" class="ps-4 text-uppercase small text-secondary" id="footLabelGlobal">
+                            Volumen Total {{ site_name }} ({{ todos|length }} Clubes &middot; Media Global: {{ "%.2f"|format(media_global) }} M€)
+                        </td>
+                        <td class="text-end">
+                            <span class="tot-salary-pill" id="footSumGlobal">{{ "%.2f"|format(total_global) }} M€</span>
+                        </td>
+                        <td class="text-end pe-3 tot-anual-val" id="footAnualGlobal">
+                            {{ "%.2f"|format(anual_global) }} M€
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="tot-empty-state d-none" id="emptyGlobal">
+            <i class="fa-solid fa-magnifying-glass-minus d-block"></i>
+            <div class="fw-bold text-dark mb-1">Ningún club coincide con los filtros actuales</div>
+            <button type="button" class="tot-tool-btn mt-1 tot-empty-reset">Restablecer filtros</button>
+        </div>
+    </div>
+
+</main>
+
+<script src="{{ url_for('static', filename='totales.js') }}"></script>
+
+
+
+    <footer class="footer">
+        <div class="container">
+            <p>{{ site_footer }}</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

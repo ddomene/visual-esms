@@ -1,0 +1,1541 @@
+<!-- ===================================================================
+     INSPECTOR Y VALIDADOR DE FOTOS DE JUGADORES (QA & 8 FOTOS)
+     Permite revisar una imagen cada vez, aprobar fotos
+     válidas o regenerar introduciendo un nombre alternativo y eligiendo
+     entre 8 fotos propuestas.
+     =================================================================== -->
+<style>
+.inspector-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 10650;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    animation: inspectorFadeIn 0.25s ease-out;
+}
+
+@keyframes inspectorFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.inspector-modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 1240px;
+    border-radius: 20px;
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 94vh;
+    animation: inspectorSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes inspectorSlideUp {
+    from { transform: translateY(30px) scale(0.97); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.inspector-modal-header {
+    background: linear-gradient(135deg, #0f172a 0%, #0e7490 100%);
+    color: #ffffff;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #06b6d4;
+}
+
+.inspector-modal-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+}
+
+.inspector-modal-badge {
+    background: rgba(6, 182, 212, 0.25);
+    border: 1px solid rgba(6, 182, 212, 0.5);
+    color: #a5f3fc;
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.inspector-modal-close {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #cbd5e1;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.2s ease;
+}
+
+.inspector-modal-close:hover {
+    background: rgba(225, 29, 72, 0.85);
+    color: #ffffff;
+}
+
+.inspector-modal-body {
+    padding: 20px 28px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: #f8fafc;
+}
+
+/* KPI STRIP */
+.inspector-kpi-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.inspector-kpi-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+
+.inspector-kpi-num {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.1;
+}
+
+.inspector-kpi-lbl {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+/* FILTROS TOOLBAR */
+.inspector-toolbar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.inspector-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.inspector-search-input {
+    width: 260px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.85rem;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+.inspector-search-input:focus {
+    outline: none;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.inspector-select {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.85rem;
+    font-family: inherit;
+    background: #ffffff;
+    color: #0f172a;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s ease;
+}
+
+.inspector-select:focus {
+    outline: none;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.inspector-status-pill {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.inspector-status-pill:hover {
+    background: #f1f5f9;
+}
+
+.inspector-status-pill.active {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+}
+
+/* GRID DE JUGADORES */
+.inspector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+    min-height: 280px;
+}
+
+.inspector-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.inspector-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.06);
+}
+
+.inspector-card.status-aprobada {
+    border-color: #86efac;
+}
+
+.inspector-card.status-rechazada {
+    border-color: #fca5a5;
+}
+
+.inspector-card.status-pendiente {
+    border-color: #fde68a;
+}
+
+.inspector-card.status-sin_foto {
+    border-color: #e2e8f0;
+    opacity: 0.85;
+}
+
+.inspector-badge-status {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+.inspector-badge-aprobada {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.inspector-badge-pendiente {
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.inspector-badge-rechazada {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.inspector-badge-sin_foto {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+}
+
+.inspector-photo-wrapper {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 8px 0 10px 0;
+    background: #f8fafc;
+    border: 3px solid #f1f5f9;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.inspector-card.status-aprobada .inspector-photo-wrapper {
+    border-color: #22c55e;
+}
+
+.inspector-card.status-pendiente .inspector-photo-wrapper {
+    border-color: #f59e0b;
+}
+
+.inspector-photo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.inspector-player-name {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0f172a;
+    text-align: center;
+    margin-bottom: 2px;
+    line-height: 1.2;
+}
+
+.inspector-player-sub {
+    font-size: 0.72rem;
+    color: #64748b;
+    margin-bottom: 8px;
+    font-family: monospace;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.inspector-pos-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    font-family: inherit;
+    border: 1px solid transparent;
+}
+
+.inspector-pos-pill.pos-GK { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+.inspector-pos-pill.pos-DF { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+.inspector-pos-pill.pos-DM,
+.inspector-pos-pill.pos-MF,
+.inspector-pos-pill.pos-AM { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.inspector-pos-pill.pos-FW { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
+
+.inspector-nat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #1e293b;
+    font-family: inherit;
+    line-height: 1.4;
+}
+
+.inspector-nat-flag {
+    width: 16px;
+    height: 11px;
+    object-fit: cover;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+
+.inspector-club-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 12px;
+}
+
+.inspector-club-crest {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+.inspector-actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    margin-top: auto;
+}
+
+.inspector-btn-approve {
+    background: #22c55e;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: background 0.15s ease;
+}
+
+.inspector-btn-approve:hover {
+    background: #16a34a;
+}
+
+.inspector-btn-approve.is-approved {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+
+.inspector-btn-reject {
+    background: #dc2626;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: background 0.15s ease;
+}
+
+.inspector-btn-reject:hover {
+    background: #b91c1c;
+}
+
+.inspector-btn-search8 {
+    background: #0284c7;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: background 0.15s ease;
+}
+
+.inspector-btn-search8:hover {
+    background: #0369a1;
+}
+
+/* PAGINACIÓN */
+.inspector-pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.inspector-page-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+}
+
+.inspector-page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ===================================================================
+   SUBMODAL: SELECTOR DE 8 FOTOS CANDIDATAS
+   =================================================================== */
+.candidatas-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 10700;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    animation: inspectorFadeIn 0.2s ease-out;
+}
+
+.candidatas-modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 960px;
+    border-radius: 18px;
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 92vh;
+}
+
+.candidatas-header {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #0284c7;
+}
+
+.candidatas-body {
+    padding: 20px 24px;
+    overflow-y: auto;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.candidatas-search-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.candidatas-input {
+    flex-grow: 1;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.92rem;
+    font-family: inherit;
+}
+
+.candidatas-input:focus {
+    outline: none;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.candidatas-search-btn {
+    background: #0284c7;
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.candidatas-search-btn:hover {
+    background: #0369a1;
+}
+
+.candidatas-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    min-height: 220px;
+}
+
+@media (max-width: 860px) {
+    .candidatas-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.candidata-item {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.candidata-item:hover {
+    border-color: #0284c7;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(2, 132, 199, 0.15);
+}
+
+.candidata-img-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #f1f5f9;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.candidata-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.candidata-item:hover .candidata-img {
+    transform: scale(1.05);
+}
+
+.candidata-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.85), transparent);
+    padding: 8px 10px 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.candidata-badge-fuente {
+    background: rgba(2, 132, 199, 0.9);
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.candidata-badge-fuente.fuente-transfermarkt { background: #0a3a60; }
+.candidata-badge-fuente.fuente-thesportsdb { background: #059669; }
+.candidata-badge-fuente.fuente-wikipedia { background: #475569; }
+.candidata-badge-fuente.fuente-wikimedia { background: #7c3aed; }
+
+.candidata-footer {
+    padding: 8px 10px;
+    background: #ffffff;
+    border-top: 1px solid #f1f5f9;
+    text-align: center;
+}
+
+.candidata-select-btn {
+    width: 100%;
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.candidata-item:hover .candidata-select-btn {
+    background: #0284c7;
+}
+
+/* TOAST FLOTANTE */
+.inspector-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    border-left: 4px solid #22c55e;
+    font-size: 0.85rem;
+    font-weight: 600;
+    z-index: 10800;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    animation: inspectorFadeIn 0.2s ease-out;
+}
+</style>
+
+<!-- VISTA PRINCIPAL: INSPECTOR DE FOTOS -->
+<main id="modalInspectorCaras" class="inspector-modal-backdrop">
+    <div class="inspector-modal-card">
+        <!-- HEADER -->
+        <div class="inspector-modal-header">
+            <div>
+                <h3 class="inspector-modal-title">
+                    <i class="fa-solid fa-camera-rotate" style="color: #38bdf8;"></i>
+                    Inspector y Validador de Fotos de Jugadores
+                    <span class="inspector-modal-badge">Control de Calidad QA</span>
+                </h3>
+                <div style="font-size: 0.76rem; color: #cbd5e1; margin-top: 4px;">
+                    Revisa las fotos una a una. Las rechazadas quedan guardadas en su lista para buscarles otra imagen más adelante.
+                </div>
+            </div>
+            <button type="button" class="inspector-modal-close" onclick="cerrarInspectorCaras()" title="Volver al panel de administración">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- BODY -->
+        <div class="inspector-modal-body">
+            <!-- 1. KPI BAR -->
+            <div class="inspector-kpi-bar">
+                <div class="inspector-kpi-item">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <div class="inspector-kpi-num" id="insKpiTotal">--</div>
+                        <div class="inspector-kpi-lbl">Total Jugadores</div>
+                    </div>
+                </div>
+
+                <div class="inspector-kpi-item">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <div class="inspector-kpi-num" style="color: #16a34a;" id="insKpiAprobadas">--</div>
+                        <div class="inspector-kpi-lbl">Aprobadas Oficiales</div>
+                    </div>
+                </div>
+
+                <div class="inspector-kpi-item">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <div class="inspector-kpi-num" style="color: #d97706;" id="insKpiPendientes">--</div>
+                        <div class="inspector-kpi-lbl">Pendientes Revisión</div>
+                    </div>
+                </div>
+
+                <div class="inspector-kpi-item">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: #fee2e2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                    <div>
+                        <div class="inspector-kpi-num" style="color: #dc2626;" id="insKpiRechazadas">--</div>
+                        <div class="inspector-kpi-lbl">Rechazadas</div>
+                    </div>
+                </div>
+
+                <div class="inspector-kpi-item">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: #f1f5f9; color: #64748b; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                        <i class="fa-solid fa-user-xmark"></i>
+                    </div>
+                    <div>
+                        <div class="inspector-kpi-num" style="color: #64748b;" id="insKpiSinFoto">--</div>
+                        <div class="inspector-kpi-lbl">Sin Foto Real</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. TOOLBAR FILTROS -->
+            <div class="inspector-toolbar">
+                <div class="inspector-filter-group">
+                    <input type="text" id="insSearchInput" class="inspector-search-input" placeholder="Buscar por nombre, ID o club...">
+                    
+                    <!-- SELECT 1: DIVISIÓN -->
+                    <select id="insDivisionSelect" class="inspector-select" onchange="insCambiarDivision()" title="Filtrar por División">
+                        <option value="todos">🌐 Todas las Divisiones</option>
+                        <option value="1">🏆 1ª División (Primera)</option>
+                        <option value="2">🥈 2ª División (Segunda)</option>
+                    </select>
+
+                    <!-- SELECT 2: EQUIPO (CASCADA) -->
+                    <select id="insClubSelect" class="inspector-select" onchange="insFiltrar()" title="Filtrar por Equipo">
+                        <option value="todos">Todos los Clubes (1ª y 2ª)</option>
+                        <optgroup label="🏆 Primera División">
+                            <option value="ath">Athletic Club</option>
+                            <option value="atm">Atlético de Madrid</option>
+                            <option value="fcb">Barcelona</option>
+                            <option value="cad">Cádiz CF</option>
+                            <option value="cel">Celta de Vigo</option>
+                            <option value="ala">Deportivo Alavés</option>
+                            <option value="esp">Espanyol</option>
+                            <option value="gir">Girona FC</option>
+                            <option value="las">Las Palmas</option>
+                            <option value="osa">Osasuna</option>
+                            <option value="bet">Real Betis</option>
+                            <option value="rma">Real Madrid</option>
+                            <option value="rso">Real Sociedad</option>
+                            <option value="val">Valencia CF</option>
+                            <option value="vll">Valladolid</option>
+                            <option value="vil">Villarreal CF</option>
+                        </optgroup>
+                        <optgroup label="🥈 Segunda División">
+                            <option value="cas">Castellón</option>
+                            <option value="dep">Deportivo de La Coruña</option>
+                            <option value="elc">Elche CF</option>
+                            <option value="get">Getafe CF</option>
+                            <option value="gra">Granada CF</option>
+                            <option value="leg">Leganés</option>
+                            <option value="lev">Levante UD</option>
+                            <option value="mll">Mallorca</option>
+                            <option value="rac">Racing Santander</option>
+                            <option value="ray">Rayo Vallecano</option>
+                            <option value="ovi">Real Oviedo</option>
+                            <option value="zar">Real Zaragoza</option>
+                            <option value="eib">SD Eibar</option>
+                            <option value="sev">Sevilla FC</option>
+                            <option value="spo">Sporting de Gijón</option>
+                            <option value="alm">UD Almería</option>
+                        </optgroup>
+                    </select>
+
+                    <!-- SELECT 3: POSICIÓN -->
+                    <select id="insPosSelect" class="inspector-select" onchange="insFiltrar()" title="Filtrar por Posición">
+                        <option value="todos">⚽ Todas las Posiciones</option>
+                        <option value="GK">🧤 Porteros (GK)</option>
+                        <option value="DF">🛡️ Defensas (DF)</option>
+                        <option value="MED">⚙️ Centrocampistas (Todos)</option>
+                        <option value="DM">&nbsp;&nbsp;&nbsp;↳ Medio Defensivo (DM)</option>
+                        <option value="MF">&nbsp;&nbsp;&nbsp;↳ Centrocampista (MF)</option>
+                        <option value="AM">&nbsp;&nbsp;&nbsp;↳ Medio Ofensivo (AM)</option>
+                        <option value="FW">⚡ Delanteros (FW)</option>
+                    </select>
+                </div>
+
+                <div class="inspector-filter-group">
+                    <button type="button" class="inspector-status-pill" data-status="todos" onclick="insSetEstado(this, 'todos')">
+                        Todos
+                    </button>
+                    <button type="button" class="inspector-status-pill active" data-status="pendiente" onclick="insSetEstado(this, 'pendiente')">
+                        ⏳ Pendientes
+                    </button>
+                    <button type="button" class="inspector-status-pill" data-status="aprobada" onclick="insSetEstado(this, 'aprobada')">
+                        ✓ Aprobadas
+                    </button>
+                    <button type="button" class="inspector-status-pill" data-status="rechazada" onclick="insSetEstado(this, 'rechazada')">
+                        ✕ Rechazadas
+                    </button>
+                    <button type="button" class="inspector-status-pill" data-status="sin_foto" onclick="insSetEstado(this, 'sin_foto')">
+                        ✕ Sin Foto
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. JUGADOR ACTUAL -->
+            <div id="insGridContainer" class="inspector-grid">
+                <!-- Se llena dinámicamente -->
+            </div>
+
+            <!-- 4. PAGINACIÓN -->
+            <div class="inspector-pagination-bar">
+                <div style="font-size: 0.8rem; color: #64748b;" id="insPaginacionInfo">
+                    Mostrando -- de -- jugadores
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="insBtnPrev" class="inspector-page-btn" onclick="insCambiarPagina(-1)" aria-label="Foto anterior">
+                        <i class="fa-solid fa-chevron-left me-1"></i> Anterior
+                    </button>
+                    <span id="insPageCurrent" style="font-size: 0.82rem; font-weight: 700; color: #0f172a;">Jugador -- / --</span>
+                    <button type="button" id="insBtnNext" class="inspector-page-btn" onclick="insCambiarPagina(1)" aria-label="Foto siguiente">
+                        Siguiente <i class="fa-solid fa-chevron-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- ===================================================================
+     SUBMODAL: SELECTOR DE 8 FOTOS CANDIDATAS
+     =================================================================== -->
+<div id="modalSelector8Fotos" class="candidatas-modal-backdrop" onclick="candidatasClickBackdrop(event)">
+    <div class="candidatas-modal-card" onclick="event.stopPropagation()">
+        <!-- HEADER -->
+        <div class="candidatas-header">
+            <div>
+                <h4 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-images text-info"></i>
+                    Proponer 8 Fotos Oficiales: <span id="candPlayerTitle" class="text-warning">Jugador</span>
+                </h4>
+                <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 2px;">
+                    Busca fotos en Transfermarkt, TheSportsDB, Wikipedia y Wikimedia. Elige 1 y quedará guardada y aprobada automáticamente.
+                </div>
+            </div>
+            <button type="button" class="inspector-modal-close" onclick="cerrarSelector8Fotos()" title="Cerrar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- BODY -->
+        <div class="candidatas-body">
+            <!-- BUSCADOR CON NOMBRE ALTERNATIVO -->
+            <div class="candidatas-search-box">
+                <div style="display: flex; flex-direction: column; flex-grow: 1; gap: 4px;">
+                    <label style="font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase;">
+                        Nombre de búsqueda alternativo (editable):
+                    </label>
+                    <input type="text" id="candAltNameInput" class="candidatas-input" placeholder="Escribe el nombre del jugador (ej: Bryan Zaragoza, Kylian Mbappé)...">
+                </div>
+                <button type="button" id="candBtnSearch" class="candidatas-search-btn" onclick="ejecutarBusqueda8Fotos()">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscar 8 Fotos
+                </button>
+            </div>
+
+            <!-- MENSAJE DE ESTADO / SPINNER -->
+            <div id="candStatusMsg" style="display: none; padding: 12px; background: #e0f2fe; border-radius: 10px; font-size: 0.82rem; color: #0369a1; font-weight: 600; text-align: center;">
+                <i class="fa-solid fa-spinner fa-spin me-2"></i> Consultando fuentes oficiales para proponer 8 fotos...
+            </div>
+
+            <!-- GRID DE 8 FOTOS PROPUESTAS -->
+            <div id="candGridContainer" class="candidatas-grid">
+                <!-- Se llena dinámicamente con hasta 8 fotos -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST FLOTANTE DE NOTIFICACIONES -->
+<div id="inspectorToast" class="inspector-toast">
+    <i class="fa-solid fa-circle-check" style="color: #22c55e; font-size: 1.2rem;"></i>
+    <span id="inspectorToastText">Acción completada con éxito.</span>
+</div>
+
+<script>
+// ========================================================================
+// ESTADO Y LÓGICA DEL INSPECTOR DE FOTOS (JAVASCRIPT)
+// ========================================================================
+let insCurrentPage = 1;
+let insTotalPages = 1;
+let insCurrentEstado = 'pendiente';
+let insCurrentDivision = 'todos';
+let insCurrentClub = 'todos';
+let insCurrentPosicion = 'todos';
+let insClubesData = [
+    {"id": "ath", "nombre": "Athletic Club", "division": 1},
+    {"id": "atm", "nombre": "Atlético de Madrid", "division": 1},
+    {"id": "fcb", "nombre": "Barcelona", "division": 1},
+    {"id": "cad", "nombre": "Cádiz CF", "division": 1},
+    {"id": "cel", "nombre": "Celta de Vigo", "division": 1},
+    {"id": "ala", "nombre": "Deportivo Alavés", "division": 1},
+    {"id": "esp", "nombre": "Espanyol", "division": 1},
+    {"id": "gir", "nombre": "Girona FC", "division": 1},
+    {"id": "las", "nombre": "Las Palmas", "division": 1},
+    {"id": "osa", "nombre": "Osasuna", "division": 1},
+    {"id": "bet", "nombre": "Real Betis", "division": 1},
+    {"id": "rma", "nombre": "Real Madrid", "division": 1},
+    {"id": "rso", "nombre": "Real Sociedad", "division": 1},
+    {"id": "val", "nombre": "Valencia CF", "division": 1},
+    {"id": "vll", "nombre": "Valladolid", "division": 1},
+    {"id": "vil", "nombre": "Villarreal CF", "division": 1},
+    {"id": "cas", "nombre": "Castellón", "division": 2},
+    {"id": "dep", "nombre": "Deportivo de La Coruña", "division": 2},
+    {"id": "elc", "nombre": "Elche CF", "division": 2},
+    {"id": "get", "nombre": "Getafe CF", "division": 2},
+    {"id": "gra", "nombre": "Granada CF", "division": 2},
+    {"id": "leg", "nombre": "Leganés", "division": 2},
+    {"id": "lev", "nombre": "Levante UD", "division": 2},
+    {"id": "mll", "nombre": "Mallorca", "division": 2},
+    {"id": "rac", "nombre": "Racing Santander", "division": 2},
+    {"id": "ray", "nombre": "Rayo Vallecano", "division": 2},
+    {"id": "ovi", "nombre": "Real Oviedo", "division": 2},
+    {"id": "zar", "nombre": "Real Zaragoza", "division": 2},
+    {"id": "eib", "nombre": "SD Eibar", "division": 2},
+    {"id": "sev", "nombre": "Sevilla FC", "division": 2},
+    {"id": "spo", "nombre": "Sporting de Gijón", "division": 2},
+    {"id": "alm", "nombre": "UD Almería", "division": 2}
+];
+let insSearchTimeout = null;
+let insCurrentPlayers = [];
+let insCurrentIndex = 0;
+let insCurrentTotalItems = 0;
+const insBatchSize = 8;
+
+let candCurrentPlayer = null;
+let candCurrentClub = '';
+
+function abrirInspectorCaras() {
+    window.location.href = '/admin/caras/inspector';
+}
+
+function cerrarInspectorCaras() {
+    window.location.href = '/admin';
+}
+
+function mostrarInspectorToast(texto, esError = false) {
+    const t = document.getElementById('inspectorToast');
+    const msg = document.getElementById('inspectorToastText');
+    msg.textContent = texto;
+    t.style.borderLeftColor = esError ? '#ef4444' : '#22c55e';
+    t.style.display = 'flex';
+    setTimeout(() => {
+        t.style.display = 'none';
+    }, 3500);
+}
+
+// Cargar select de clubes a partir de stats existentes
+function cargarClubesInspector() {
+    fetch('/api/admin/caras/stats')
+        .then(r => r.json())
+        .then(data => {
+            const clubes = (data && data.clubes) || (data && data.stats && data.stats.clubes);
+            if (Array.isArray(clubes) && clubes.length > 0) {
+                insClubesData = clubes;
+                renderizarClubesInspector();
+            }
+        })
+        .catch(err => console.error("Error al cargar clubes:", err));
+}
+
+// Renderiza las opciones del select de clubes según la división elegida
+function renderizarClubesInspector() {
+    const selClub = document.getElementById('insClubSelect');
+    if (!selClub) return;
+
+    const divSelect = document.getElementById('insDivisionSelect');
+    const divVal = divSelect ? divSelect.value : 'todos';
+    const prevClub = selClub.value;
+
+    selClub.innerHTML = '';
+
+    // Opción "Todos los clubes" adaptada al contexto
+    const optTodos = document.createElement('option');
+    optTodos.value = 'todos';
+    if (divVal === '1') {
+        optTodos.textContent = 'Todos los Clubes (1ª División)';
+    } else if (divVal === '2') {
+        optTodos.textContent = 'Todos los Clubes (2ª División)';
+    } else {
+        optTodos.textContent = 'Todos los Clubes (1ª y 2ª)';
+    }
+    selClub.appendChild(optTodos);
+
+    if (!insClubesData || insClubesData.length === 0) return;
+
+    function formatearNombreClub(c) {
+        if (c.con_foto !== undefined && c.total !== undefined) {
+            return `${c.nombre} (${c.con_foto}/${c.total})`;
+        }
+        return c.nombre;
+    }
+
+    if (divVal === 'todos') {
+        const primClubs = insClubesData.filter(c => c.division === 1);
+        const segClubs = insClubesData.filter(c => c.division === 2);
+
+        if (primClubs.length > 0) {
+            const grp1 = document.createElement('optgroup');
+            grp1.label = '🏆 Primera División';
+            primClubs.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = formatearNombreClub(c);
+                grp1.appendChild(opt);
+            });
+            selClub.appendChild(grp1);
+        }
+
+        if (segClubs.length > 0) {
+            const grp2 = document.createElement('optgroup');
+            grp2.label = '🥈 Segunda División';
+            segClubs.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = formatearNombreClub(c);
+                grp2.appendChild(opt);
+            });
+            selClub.appendChild(grp2);
+        }
+    } else {
+        const dNum = parseInt(divVal, 10);
+        const filtered = insClubesData.filter(c => c.division === dNum);
+        filtered.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = formatearNombreClub(c);
+            selClub.appendChild(opt);
+        });
+    }
+
+    // Conservar selección previa si sigue existiendo en el nuevo listado
+    const existeOpcion = Array.from(selClub.options).some(o => o.value === prevClub);
+    if (prevClub && existeOpcion) {
+        selClub.value = prevClub;
+    } else {
+        selClub.value = 'todos';
+    }
+}
+
+// Evento al cambiar de división
+function insCambiarDivision() {
+    const divSelect = document.getElementById('insDivisionSelect');
+    insCurrentDivision = divSelect ? divSelect.value : 'todos';
+    renderizarClubesInspector();
+    insCurrentClub = document.getElementById('insClubSelect').value;
+    insCargarJugadores(1);
+}
+
+// Evento al cambiar de club o posición
+function insFiltrar() {
+    const sel = document.getElementById('insClubSelect');
+    insCurrentClub = sel ? sel.value : 'todos';
+    const posSel = document.getElementById('insPosSelect');
+    insCurrentPosicion = posSel ? posSel.value : 'todos';
+    insCargarJugadores(1);
+}
+
+// Búsqueda en tiempo real con debounce
+document.getElementById('insSearchInput').addEventListener('input', function() {
+    clearTimeout(insSearchTimeout);
+    insSearchTimeout = setTimeout(() => {
+        insCargarJugadores(1);
+    }, 300);
+});
+
+function insSetEstado(btn, estado) {
+    document.querySelectorAll('.inspector-status-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    insCurrentEstado = estado;
+    insCargarJugadores(1);
+}
+
+function insCambiarPagina(delta) {
+    const nuevoIndice = insCurrentIndex + delta;
+    if (nuevoIndice >= 0 && nuevoIndice < insCurrentPlayers.length) {
+        insCurrentIndex = nuevoIndice;
+        insMostrarJugadorActual();
+        return;
+    }
+
+    const nuevaPagina = insCurrentPage + delta;
+    if (nuevaPagina >= 1 && nuevaPagina <= insTotalPages) {
+        insCargarJugadores(nuevaPagina, delta > 0 ? 0 : insBatchSize - 1);
+    }
+}
+
+// Carga principal de jugadores vía AJAX
+function insCargarJugadores(pagina = 1, indice = 0) {
+    insCurrentPage = pagina;
+    const q = document.getElementById('insSearchInput').value.trim();
+    const divSelect = document.getElementById('insDivisionSelect');
+    const division = divSelect ? divSelect.value : 'todos';
+    const club = document.getElementById('insClubSelect') ? document.getElementById('insClubSelect').value : 'todos';
+    const posSelect = document.getElementById('insPosSelect');
+    const posicion = posSelect ? posSelect.value : (insCurrentPosicion || 'todos');
+    const estado = insCurrentEstado;
+
+    const grid = document.getElementById('insGridContainer');
+    grid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b;">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.8rem; color: #0284c7;"></i>
+            <div style="margin-top: 10px; font-weight: 600;">Cargando jugadores...</div>
+        </div>
+    `;
+
+    const url = `/api/admin/caras/inspector/jugadores?page=${pagina}&per_page=${insBatchSize}&division=${encodeURIComponent(division)}&club=${encodeURIComponent(club)}&posicion=${encodeURIComponent(posicion)}&estado=${encodeURIComponent(estado)}&q=${encodeURIComponent(q)}`;
+
+    fetch(url)
+        .then(r => r.json())
+        .then(data => {
+            if (data.status !== 'ok') {
+                grid.innerHTML = `<div style="grid-column: 1 / -1; color: #ef4444; padding: 20px;">Error al cargar jugadores: ${data.message}</div>`;
+                return;
+            }
+
+            // Actualizar KPIs
+            const k = data.kpis;
+            document.getElementById('insKpiTotal').textContent = k.total_jugadores;
+            document.getElementById('insKpiAprobadas').textContent = k.total_aprobadas;
+            document.getElementById('insKpiPendientes').textContent = k.total_pendientes;
+            document.getElementById('insKpiRechazadas').textContent = k.total_rechazadas;
+            document.getElementById('insKpiSinFoto').textContent = k.total_sin_foto;
+
+            // Actualizar Paginación
+            const p = data.paginacion;
+            insCurrentPage = p.pagina_actual;
+            insTotalPages = p.total_paginas;
+            insCurrentPlayers = data.jugadores;
+            insCurrentIndex = Math.min(indice, Math.max(0, insCurrentPlayers.length - 1));
+            insCurrentTotalItems = p.total_items;
+
+            const posicionSolicitada = ((pagina - 1) * insBatchSize) + indice + 1;
+            if (p.total_items > 0 && posicionSolicitada > p.total_items) {
+                insCurrentIndex = insCurrentPlayers.length;
+                document.getElementById('insPageCurrent').textContent = 'Fin de la lista';
+                document.getElementById('insPaginacionInfo').textContent = 'No quedan más fotos en esta lista.';
+                document.getElementById('insBtnPrev').disabled = false;
+                document.getElementById('insBtnNext').disabled = true;
+                grid.innerHTML = `
+                    <div style="text-align: center; padding: 48px 20px; color: #64748b; background: #ffffff; border: 1px dashed #cbd5e1;">
+                        <i class="fa-solid fa-circle-check" style="font-size: 2rem; color: #16a34a;"></i>
+                        <div style="font-weight: 800; margin-top: 10px; color: #0f172a;">No quedan más fotos en esta lista</div>
+                        <div style="font-size: 0.85rem; margin-top: 4px;">Puedes cambiar el filtro o volver a la foto anterior.</div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (data.jugadores.length === 0) {
+                document.getElementById('insPageCurrent').textContent = '0 jugadores';
+                document.getElementById('insPaginacionInfo').textContent = 'No hay jugadores para revisar';
+                document.getElementById('insBtnPrev').disabled = true;
+                document.getElementById('insBtnNext').disabled = true;
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: #64748b; background: #ffffff; border-radius: 14px; border: 1px dashed #cbd5e1;">
+                        <i class="fa-solid fa-user-slash" style="font-size: 2.2rem; opacity: 0.4; margin-bottom: 10px;"></i>
+                        <div style="font-weight: 800; font-size: 1rem; color: #0f172a;">No se encontraron futbolistas</div>
+                        <div style="font-size: 0.8rem; margin-top: 4px;">Prueba a cambiar el filtro de división, club, posición, estado o la búsqueda por texto.</div>
+                    </div>
+                `;
+                return;
+            }
+
+            insMostrarJugadorActual();
+        })
+        .catch(err => {
+            grid.innerHTML = `<div style="grid-column: 1 / -1; color: #ef4444; padding: 20px;">Error de red al consultar jugadores: ${err}</div>`;
+        });
+}
+
+function insMostrarJugadorActual() {
+    const grid = document.getElementById('insGridContainer');
+    const jugador = insCurrentPlayers[insCurrentIndex];
+    if (!jugador) return;
+
+    const posicion = ((insCurrentPage - 1) * insBatchSize) + insCurrentIndex + 1;
+    document.getElementById('insPageCurrent').textContent = `Jugador ${posicion} / ${insCurrentTotalItems}`;
+    document.getElementById('insPaginacionInfo').textContent = `${jugador.name_clean} · ${jugador.equipo}`;
+    document.getElementById('insBtnPrev').disabled = posicion <= 1;
+    document.getElementById('insBtnNext').disabled = posicion >= insCurrentTotalItems;
+    grid.replaceChildren(crearCardJugadorInspector(jugador));
+}
+
+function crearCardJugadorInspector(j) {
+    const card = document.createElement('div');
+    card.id = `card-j-${j.name}`;
+    card.className = `inspector-card status-${j.estado}`;
+
+    const badgeTexto = j.estado === 'aprobada' ? '✓ Aprobada' :
+        (j.estado === 'rechazada' ? '✕ Rechazada' :
+        (j.estado === 'pendiente' ? '⏳ Pendiente' : '✕ Sin Foto'));
+    const badgeClase = `inspector-badge-${j.estado}`;
+
+    const btnApproveTexto = j.aprobada ? '✓ Aprobada' : '✓ Aprobar';
+    const btnApproveClass = j.aprobada ? 'inspector-btn-approve is-approved' : 'inspector-btn-approve';
+
+    card.innerHTML = `
+        <span class="inspector-badge-status ${badgeClase}" id="badge-st-${j.name}">${badgeTexto}</span>
+        
+        <div class="inspector-photo-wrapper">
+            <img src="${j.foto}?t=${Date.now()}" id="photo-${j.name}" alt="${j.name_clean}" class="inspector-photo-img" onerror="this.src='/static/jugadores/default.png'">
+        </div>
+
+        <div class="inspector-player-details">
+            <div class="inspector-player-name" title="${j.name_clean}">${j.name_clean}</div>
+            <div class="inspector-player-sub">
+                <span class="inspector-pos-pill pos-${j.pos}">${j.pos}</span>
+                <span style="font-weight: 700;">(${j.age}a)</span>
+                <span class="inspector-nat-badge" title="${j.nat_nombre || j.nat} (${j.nat})">
+                    ${j.flag ? `<img src="${j.flag}" alt="${j.nat}" class="inspector-nat-flag" onerror="this.style.display='none'">` : ''}
+                    <span>${j.nat_nombre || j.nat}</span>
+                </span>
+                <span style="opacity: 0.5;">·</span>
+                <span>${j.division}ª División</span>
+                ${j.name !== j.name_clean ? `<span style="font-size: 0.68rem; opacity: 0.55; margin-left: 2px;">(${j.name})</span>` : ''}
+            </div>
+
+            <div class="inspector-club-tag">
+                <img src="/static/escudos/${j.equipo_id}.png" alt="${j.equipo}" class="inspector-club-crest" onerror="this.style.display='none'">
+                <span>${j.equipo} (${j.equipo_id.toUpperCase()})</span>
+            </div>
+
+            <div class="inspector-actions-row">
+                <button type="button" class="${btnApproveClass}" id="btn-app-${j.name}" onclick="insToggleAprobar('${j.name}')" title="Marcar foto como oficial aprobada">
+                    <i class="fa-solid fa-check"></i> <span>${btnApproveTexto}</span>
+                </button>
+                ${j.tiene_foto && !j.rechazada ? `
+                <button type="button" class="inspector-btn-reject" onclick="insRechazarFoto('${j.name}')" title="Guardar esta foto en la lista de rechazadas">
+                    <i class="fa-solid fa-ban"></i> <span>Rechazar foto</span>
+                </button>` : ''}
+                <button type="button" class="inspector-btn-search8" onclick="abrirSelector8Fotos('${j.name}', '${j.name_clean.replace(/'/g, "\\'")}', '${j.equipo_id}')" title="Proponer 8 fotos y elegir 1">
+                    <i class="fa-solid fa-images"></i> <span>${j.rechazada ? 'Buscar foto manualmente' : 'Buscar otras fotos'}</span>
+                </button>
+            </div>
+        </div>
+    `;
+    return card;
+}
+
+// Alternar estado de aprobación
+function insToggleAprobar(playerName) {
+    const btn = document.getElementById(`btn-app-${playerName}`);
+
+    const estaAprobada = btn.classList.contains('is-approved');
+    const nuevoEstado = !estaAprobada;
+    btn.disabled = true;
+
+    fetch('/api/admin/caras/inspector/aprobar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ player_name: playerName, aprobada: nuevoEstado })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'ok') {
+            mostrarInspectorToast(nuevoEstado
+                ? `Foto de ${playerName} aprobada.`
+                : `La aprobación de ${playerName} se ha retirado.`);
+            insAvanzarTrasDecision(nuevoEstado ? 'aprobada' : 'pendiente');
+        } else {
+            btn.disabled = false;
+            mostrarInspectorToast(`Error: ${data.message}`, true);
+        }
+    })
+    .catch(err => {
+        btn.disabled = false;
+        mostrarInspectorToast(`Error de red: ${err}`, true);
+    });
+}
+
+function insRechazarFoto(playerName) {
+    const button = document.querySelector('.inspector-btn-reject');
+    if (button) button.disabled = true;
+
+    fetch('/api/admin/caras/inspector/rechazar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ player_name: playerName })
+    })
+    .then(r => r.json().then(data => ({ ok: r.ok, data })))
+    .then(({ ok, data }) => {
+        if (!ok || data.status !== 'ok') {
+            if (button) button.disabled = false;
+            mostrarInspectorToast(`Error: ${data.message || 'No se pudo rechazar la foto.'}`, true);
+            return;
+        }
+        mostrarInspectorToast(`Foto de ${playerName} guardada en rechazadas.`);
+        insAvanzarTrasDecision('rechazada');
+    })
+    .catch(err => {
+        if (button) button.disabled = false;
+        mostrarInspectorToast(`Error de red: ${err}`, true);
+    });
+}
+
+function insAvanzarTrasDecision(estadoFinal) {
+    const posicionActual = ((insCurrentPage - 1) * insBatchSize) + insCurrentIndex + 1;
+    const saleDelFiltro = insCurrentEstado !== 'todos' && insCurrentEstado !== estadoFinal;
+    const posicionSiguiente = posicionActual + (saleDelFiltro ? 0 : 1);
+    const paginaSiguiente = Math.floor((posicionSiguiente - 1) / insBatchSize) + 1;
+    const indiceSiguiente = (posicionSiguiente - 1) % insBatchSize;
+    insCargarJugadores(paginaSiguiente, indiceSiguiente);
+}
+
+// ========================================================================
+// SUBMODAL: PROCESAMIENTO Y ELECCIÓN ENTRE 8 FOTOS PROPUESTAS
+// ========================================================================
+function abrirSelector8Fotos(playerName, playerCleanName, clubId) {
+    candCurrentPlayer = playerName;
+    candCurrentClub = clubId;
+
+    document.getElementById('candPlayerTitle').textContent = `${playerCleanName} (${clubId.toUpperCase()})`;
+    document.getElementById('candAltNameInput').value = playerCleanName;
+    document.getElementById('modalSelector8Fotos').style.display = 'flex';
+
+    ejecutarBusqueda8Fotos();
+}
+
+function cerrarSelector8Fotos() {
+    document.getElementById('modalSelector8Fotos').style.display = 'none';
+}
+
+function candidatasClickBackdrop(e) {
+    if (e.target.id === 'modalSelector8Fotos') {
+        cerrarSelector8Fotos();
+    }
+}
+
+function ejecutarBusqueda8Fotos() {
+    const query = document.getElementById('candAltNameInput').value.trim();
+    if (!query) {
+        mostrarInspectorToast("Introduce un nombre para buscar.", true);
+        return;
+    }
+
+    const msg = document.getElementById('candStatusMsg');
+    const grid = document.getElementById('candGridContainer');
+    const btn = document.getElementById('candBtnSearch');
+
+    msg.style.display = 'block';
+    msg.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-2"></i> Buscando 8 fotos candidatas para "${query}" en Transfermarkt, TheSportsDB, Wikipedia y Wikimedia...`;
+    grid.innerHTML = '';
+    btn.disabled = true;
+
+    fetch('/api/admin/caras/inspector/candidatas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            player_name: candCurrentPlayer,
+            query: query,
+            club: candCurrentClub
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        msg.style.display = 'none';
+        btn.disabled = false;
+
+        if (data.status !== 'ok') {
+            grid.innerHTML = `<div style="grid-column: 1 / -1; color: #ef4444; padding: 20px;">Error: ${data.message}</div>`;
+            return;
+        }
+
+        const candidatas = data.candidatas || [];
+        if (candidatas.length === 0) {
+            grid.innerHTML = `
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b; background: #ffffff; border-radius: 12px; border: 1px dashed #cbd5e1;">
+                    <i class="fa-solid fa-image" style="font-size: 2rem; opacity: 0.35; margin-bottom: 8px;"></i>
+                    <div style="font-weight: 800; color: #0f172a;">No se encontraron fotos candidatas para "${query}"</div>
+                    <div style="font-size: 0.8rem; margin-top: 4px;">Prueba a escribir un nombre alternativo arriba (ej: incluir primer nombre, apellido o club) y pulsa "Buscar 8 Fotos".</div>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = '';
+        candidatas.forEach((cand, idx) => {
+            const item = document.createElement('div');
+            item.className = 'candidata-item';
+            item.title = `Elegir foto #${cand.id}: ${cand.titulo}`;
+            item.onclick = () => seleccionarFotoCandidata(cand.url, cand.fuente);
+
+            const fuenteClean = (cand.fuente || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const fuenteClass = fuenteClean ? `fuente-${fuenteClean}` : '';
+
+            item.innerHTML = `
+                <div class="candidata-img-wrap">
+                    <img src="${cand.url}" alt="${cand.titulo}" class="candidata-img" onerror="this.src='/static/jugadores/default.png'">
+                    <div class="candidata-overlay">
+                        <span class="candidata-badge-fuente ${fuenteClass}">${cand.fuente}</span>
+                        <span style="font-size: 0.65rem; color: #ffffff; font-weight: 700;">#${cand.id}</span>
+                    </div>
+                </div>
+                <div class="candidata-footer">
+                    <button type="button" class="candidata-select-btn">
+                        <i class="fa-solid fa-check me-1"></i> Elegir esta foto
+                    </button>
+                </div>
+            `;
+            grid.appendChild(item);
+        });
+    })
+    .catch(err => {
+        msg.style.display = 'none';
+        btn.disabled = false;
+        grid.innerHTML = `<div style="grid-column: 1 / -1; color: #ef4444; padding: 20px;">Error de red: ${err}</div>`;
+    });
+}
+
+function seleccionarFotoCandidata(imageUrl, fuenteNombre) {
+    if (!candCurrentPlayer || !imageUrl) return;
+
+    const msg = document.getElementById('candStatusMsg');
+    msg.style.display = 'block';
+    msg.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-2"></i> Descargando, recortando a 256x256 y guardando como foto oficial de ${candCurrentPlayer}...`;
+
+    fetch('/api/admin/caras/inspector/seleccionar-candidata', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            player_name: candCurrentPlayer,
+            image_url: imageUrl,
+            fuente: fuenteNombre
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        msg.style.display = 'none';
+        if (data.status === 'ok') {
+            const playerName = candCurrentPlayer;
+            mostrarInspectorToast(`¡Foto oficial guardada y aprobada para ${playerName}!`);
+            cerrarSelector8Fotos();
+            insAvanzarTrasDecision('aprobada');
+        } else {
+            mostrarInspectorToast(`Error: ${data.message}`, true);
+        }
+    })
+    .catch(err => {
+        msg.style.display = 'none';
+        mostrarInspectorToast(`Error de red: ${err}`, true);
+    });
+}
+
+renderizarClubesInspector();
+cargarClubesInspector();
+insCargarJugadores(1);
+</script>

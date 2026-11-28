@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actualizar Presupuestos - {{ site_name }} T3</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #e11d48;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #fbbf24;
+            --silver: #94a3b8;
+            --tm-navy: #1a3151;
+            --tm-blue: #2c82c9;
+            --tm-green: #10b981;
+            --tm-red: #ef4444;
+            --tm-border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* NAVBAR IDENTICO */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+            border-bottom: 4px solid var(--accent);
+        }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; }
+        .logo-area { display: flex; align-items: center; gap: 12px; text-decoration: none; color: white; }
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px; height: 40px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; font-weight: 800;
+        }
+        .logo-text { font-size: 1.15rem; font-weight: 800; text-transform: uppercase; }
+        .logo-text span { color: var(--accent); }
+
+        /* SECTOR DE EQUIPOS EN FONDO OSCURO */
+        .teams-ticker-zone {
+            background-color: var(--primary);
+            padding: 4px 0 16px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+            margin-top: 4px;
+        }
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--accent);
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+        }
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+        }
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite;
+        }
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+        .mini-shield.div-1 { border: 2px solid #fbbf24; }
+        .mini-shield.div-2 { border: 2px solid #94a3b8; }
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* HEADER DE LA PÁGINA */
+        .page-header {
+            padding: 36px 0 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .header-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .page-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(16, 185, 129, 0.12);
+            color: #059669;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            width: fit-content;
+        }
+        .page-title {
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            max-width: 800px;
+        }
+
+        /* KPI STATS CARDS */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.03);
+            transition: all 0.2s;
+        }
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(15, 23, 42, 0.06);
+        }
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+        .kpi-icon.blue { background-color: rgba(44, 130, 201, 0.12); color: #2563eb; }
+        .kpi-icon.green { background-color: rgba(16, 185, 129, 0.12); color: #059669; }
+        .kpi-icon.amber { background-color: rgba(245, 158, 11, 0.12); color: #d97706; }
+        .kpi-icon.purple { background-color: rgba(124, 58, 237, 0.12); color: #7c3aed; }
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+        .kpi-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ACTION CONTROLS BAR */
+        .controls-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.03);
+        }
+        .action-buttons-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-sync {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .btn-sync.primary {
+            background-color: var(--tm-navy);
+            color: white;
+        }
+        .btn-sync.primary:hover {
+            background-color: #0f172a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+        }
+        .btn-sync.gold {
+            background-color: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+        .btn-sync.gold:hover {
+            background-color: #fde68a;
+        }
+        .btn-sync.silver {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-sync.silver:hover {
+            background-color: #e2e8f0;
+        }
+
+        .filter-search-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .search-input-wrap {
+            position: relative;
+        }
+        .search-input-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        .search-input {
+            padding: 9px 14px 9px 34px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
+            outline: none;
+            width: 220px;
+            transition: all 0.2s;
+        }
+        .search-input:focus {
+            border-color: var(--tm-blue);
+            box-shadow: 0 0 0 3px rgba(44, 130, 201, 0.15);
+        }
+        .tab-btn {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--tm-navy);
+            color: white;
+            border-color: var(--tm-navy);
+        }
+
+        /* TABLA DE EQUIPOS */
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03);
+            margin-bottom: 60px;
+        }
+        .tm-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            text-align: left;
+        }
+        .tm-table thead th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.72rem;
+            letter-spacing: 0.6px;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+        .tm-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+        .tm-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+        .tm-table td {
+            padding: 14px 18px;
+            vertical-align: middle;
+        }
+
+        /* Celdas personalizadas */
+        .club-col {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .club-shield-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--border);
+            padding: 5px;
+            background: white;
+            flex-shrink: 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .club-shield-circle img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+        .club-details-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .club-title-link {
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+        .club-title-link:hover {
+            color: var(--accent);
+        }
+        .club-code-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .div-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .div-badge.div-1 {
+            background-color: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+        .div-badge.div-2 {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .balance-badge {
+            font-family: 'Inter', monospace;
+            font-weight: 800;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .balance-badge.pos { color: #059669; }
+        .balance-badge.neg { color: #dc2626; }
+        .balance-badge.zero { color: var(--text-muted); }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .status-pill.synced {
+            background-color: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .status-pill.pending {
+            background-color: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .btn-table-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+        .btn-table-action:hover {
+            background: #f1f5f9;
+            color: var(--primary);
+            border-color: #cbd5e1;
+        }
+        .btn-table-action.sync-btn:hover {
+            background: #ecfdf5;
+            color: #059669;
+            border-color: #a7f3d0;
+        }
+        .btn-table-action.forum-btn:hover {
+            background: #eff6ff;
+            color: #2563eb;
+            border-color: #bfdbfe;
+        }
+
+        /* MODALES */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 16px;
+            max-width: 650px;
+            width: 100%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            animation: modalFadeIn 0.2s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+        }
+        .modal-title {
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .modal-close:hover { color: var(--accent); }
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background: #f8fafc;
+        }
+
+        /* PROGRESS BAR EN MODAL */
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .sync-log-box {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 14px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sync-log-line { display: flex; gap: 8px; }
+        .sync-log-line.ok { color: #34d399; }
+        .sync-log-line.err { color: #f87171; }
+
+        /* ITEMS EN MODAL DETALLE */
+        .ledger-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .ledger-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+        }
+        .ledger-item.pos { border-left: 4px solid #10b981; }
+        .ledger-item.neg { border-left: 4px solid #ef4444; }
+        .ledger-concept-text {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+        .ledger-amount-text {
+            font-weight: 800;
+            font-family: monospace;
+            font-size: 0.95rem;
+        }
+
+        /* TOAST NOTIFICACIÓN */
+        .toast-notify {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--primary);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            z-index: 10000;
+            font-weight: 600;
+            font-size: 0.9rem;
+            animation: slideUp 0.25s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* FOOTER */
+        .footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            padding: 32px 0;
+            font-size: 0.85rem;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR IDENTICO AL RESTO DEL SIMULADOR -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-futbol"></i></div>
+                <div class="logo-text">{{ site_name }} <span>Finanzas</span></div>
+            </a>
+            <div style="display:flex; align-items:center; gap:16px;">
+                <a href="/admin" style="color:#34d399; font-size:0.85rem; font-weight:700; text-decoration:none;"><i class="fa-solid fa-user-shield me-1"></i> Panel Admin</a>
+                <a href="/cargar_datos" style="color:#cbd5e1; font-size:0.85rem; font-weight:700; text-decoration:none;"><i class="fa-solid fa-cloud-arrow-down me-1"></i> Cargar Plantillas</a>
+                <a href="/cargar_resultados" style="color:#cbd5e1; font-size:0.85rem; font-weight:700; text-decoration:none;"><i class="fa-solid fa-file-lines me-1"></i> Cargar Resultados</a>
+                <a href="/logout" style="color:#fda4af; font-size:0.85rem; font-weight:700; text-decoration:none;"><i class="fa-solid fa-right-from-bracket me-1"></i> Salir</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SECTOR DE EQUIPOS EN FONDO OSCURO COMPARTIDO -->
+    <section class="teams-ticker-zone">
+        <div class="container">
+            
+            <div class="ticker-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/presupuesto/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (Presupuesto)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/presupuesto/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (Presupuesto)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/presupuesto/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (Presupuesto)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/presupuesto/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (Presupuesto)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <main class="container">
+        
+        <header class="page-header">
+            <div class="header-top-row">
+                <div>
+                    <div class="page-badge"><i class="fa-solid fa-arrows-rotate"></i> Auditoría & Tesorería T3</div>
+                    <h1 class="page-title"><i class="fa-solid fa-wallet text-primary"></i> Actualizar Presupuestos</h1>
+                    <p class="page-subtitle">Sincroniza automáticamente los libros de cuentas de los 32 clubes recorriendo post a post sus hilos oficiales de "Presupuesto T3" en Foroactivo y generando sus archivos en <code>presupuestos/</code>.</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI STATS CARDS -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fa-solid fa-shield-halved"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpiTotal">{{ total_equipos }}</div>
+                    <div class="kpi-label">Clubes en Liga</div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpiSynced">{{ sincronizados }}</div>
+                    <div class="kpi-label">Sincronizados</div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon amber"><i class="fa-solid fa-clock"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpiPending">{{ pendientes }}</div>
+                    <div class="kpi-label">Pendientes</div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon purple"><i class="fa-solid fa-coins"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpiSaldoTotal">{{ "%.2f"|format(saldo_total) }} M€</div>
+                    <div class="kpi-label">Tesorería Total</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTROLS & FILTERS BAR -->
+        <section class="controls-card">
+            <div class="action-buttons-group">
+                <button class="btn-sync primary" onclick="iniciarActualizacionLote('todos')">
+                    <i class="fa-solid fa-bolt"></i> Actualizar Todos (32)
+                </button>
+                <button class="btn-sync gold" onclick="iniciarActualizacionLote('division', 1)">
+                    <i class="fa-solid fa-medal"></i> Actualizar 1ª División
+                </button>
+                <button class="btn-sync silver" onclick="iniciarActualizacionLote('division', 2)">
+                    <i class="fa-solid fa-bullseye"></i> Actualizar 2ª División
+                </button>
+                <button class="btn-sync" style="background-color: #334155; color: white;" onclick="abrirModalCargaManualGeneral()">
+                    <i class="fa-solid fa-paste text-warning"></i> Carga Manual (Pegar Post)
+                </button>
+            </div>
+
+            <div class="filter-search-box">
+                <div class="search-input-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="filtroTexto" class="search-input" placeholder="Buscar equipo..." oninput="filtrarTabla()">
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button class="tab-btn active" data-filter="all" onclick="filtrarDivision('all', this)">Todos</button>
+                    <button class="tab-btn" data-filter="1" onclick="filtrarDivision('1', this)">1ª Div</button>
+                    <button class="tab-btn" data-filter="2" onclick="filtrarDivision('2', this)">2ª Div</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABLA DE EQUIPOS -->
+        <section class="table-card">
+            <table class="tm-table" id="tablaPresupuestos">
+                <thead>
+                    <tr>
+                        <th style="width: 32%;">Club</th>
+                        <th style="width: 12%;">División</th>
+                        <th style="width: 16%;">Saldo Actual</th>
+                        <th style="width: 14%;">Partidas</th>
+                        <th style="width: 14%;">Última Sincro</th>
+                        <th style="width: 12%; text-align: right;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in resumen %}
+                    <tr class="equipo-fila" data-id="{{ item.id }}" data-nombre="{{ item.nombre|lower }}" data-div="{{ item.division }}">
+                        <td>
+                            <div class="club-col">
+                                <div class="club-shield-circle" style="border-color: {{ item.color }};">
+                                    <img src="/static/escudos/{{ item.id }}.png" alt="{{ item.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                                <div class="club-details-text">
+                                    <a href="/presupuesto/{{ item.id }}" class="club-title-link">{{ item.nombre }}</a>
+                                    <span class="club-code-sub">{{ item.id }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if item.division == 1 %}
+                            <span class="div-badge div-1"><i class="fa-solid fa-medal me-1"></i> 1ª Div</span>
+                            {% else %}
+                            <span class="div-badge div-2"><i class="fa-solid fa-bullseye me-1"></i> 2ª Div</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.archivo_existe %}
+                                {% if item.saldo_actual > 0 %}
+                                <span class="balance-badge pos"><i class="fa-solid fa-arrow-trend-up"></i> +{{ "%.2f"|format(item.saldo_actual) }} M€</span>
+                                {% elif item.saldo_actual < 0 %}
+                                <span class="balance-badge neg"><i class="fa-solid fa-arrow-trend-down"></i> {{ "%.2f"|format(item.saldo_actual) }} M€</span>
+                                {% else %}
+                                <span class="balance-badge zero">0.00 M€</span>
+                                {% endif %}
+                            {% else %}
+                            <span class="text-muted" style="font-size:0.85rem;"><i class="fa-solid fa-minus"></i> Sin datos</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.archivo_existe %}
+                            <span style="font-weight:700; font-size:0.88rem; color:var(--primary);">{{ item.num_lineas }} movimientos</span>
+                            {% else %}
+                            <span class="text-muted" style="font-size:0.8rem;">0</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.archivo_existe and item.ultima_modificacion %}
+                            <span class="status-pill synced" title="Fecha del archivo"><i class="fa-solid fa-check"></i> {{ item.ultima_modificacion }}</span>
+                            {% else %}
+                            <span class="status-pill pending"><i class="fa-solid fa-clock"></i> Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display:inline-flex; gap:6px;">
+                                {% if item.hilo_url %}
+                                <a href="{{ item.hilo_url }}" target="_blank" class="btn-table-action forum-btn" title="Ver Hilo en Foroactivo">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                                {% endif %}
+                                <button class="btn-table-action" title="Ver Partidas y Editar" onclick="abrirModalDetalle('{{ item.id }}')">
+                                    <i class="fa-solid fa-list-check"></i>
+                                </button>
+                                <button class="btn-table-action sync-btn" title="Sincronizar ahora" id="btnSync_{{ item.id }}" onclick="sincronizarClub('{{ item.id }}')">
+                                    <i class="fa-solid fa-rotate"></i>
+                                </button>
+                                <a href="/presupuesto/{{ item.id }}" class="btn-table-action" title="Ir a Panel Completo de Presupuesto">
+                                    <i class="fa-solid fa-calculator"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE PROGRESO POR LOTES -->
+    <div class="modal-overlay" id="modalProgreso">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fa-solid fa-rotate fa-spin text-primary" id="progresoSpinner"></i>
+                    <span id="progresoTitulo">Sincronizando Presupuestos...</span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem;">
+                    <span id="progresoSubtexto">Procesando hilos del foro...</span>
+                    <span id="progresoContador">0 / 0</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progresoBarra"></div>
+                </div>
+                <div class="sync-log-box" id="progresoLog">
+                    <!-- Registros dinámicos -->
+                </div>
+            </div>
+            <div class="modal-footer" id="progresoFooter" style="display:none;">
+                <button class="btn-sync primary" onclick="cerrarModalProgreso()">Cerrar y Recargar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DETALLE Y EDICIÓN DE MOVIMIENTOS -->
+    <div class="modal-overlay" id="modalDetalle">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fa-solid fa-receipt text-primary"></i>
+                    <span id="detalleTitulo">Detalle de Presupuesto</span>
+                </div>
+                <button class="modal-close" onclick="cerrarModalDetalle()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <div>
+                        <span id="detalleClubBadge" class="div-badge div-1"></span>
+                        <span id="detalleClubCode" style="font-weight:700; margin-left:6px; text-transform:uppercase;"></span>
+                    </div>
+                    <div>
+                        <span style="font-size:0.85rem; color:var(--text-muted);">Saldo:</span>
+                        <span id="detalleSaldoVal" style="font-weight:800; font-size:1.1rem; margin-left:4px;"></span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span style="font-weight:700; font-size:0.85rem; text-transform:uppercase; color:var(--text-muted);"><i class="fa-solid fa-file-lines me-1"></i> Partidas Contables (presupuestos/<span id="detalleFileId"></span>.txt)</span>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn-sync silver" style="padding:4px 10px; font-size:0.75rem;" onclick="toggleCajaPegarPost()">
+                            <i class="fa-solid fa-paste text-primary"></i> Pegar Post Foro
+                        </button>
+                        <button class="btn-sync silver" style="padding:4px 10px; font-size:0.75rem;" onclick="anadirFilaManual()">
+                            <i class="fa-solid fa-plus"></i> Añadir Partida
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CAJA DESPLEGABLE PARA PEGAR POST EN EL CLUB ACTUAL -->
+                <div id="cajaPegarPost" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:14px;">
+                    <label style="font-weight:700; font-size:0.8rem; color:#475569; display:block; margin-bottom:6px;">
+                        <i class="fa-solid fa-paste me-1 text-primary"></i> Pegar contenido del post del foro (presupuesto inicial, ingresos, compras...):
+                    </label>
+                    <textarea id="txtPostPegado" class="form-control font-monospace" rows="4" style="width:100%; font-size:0.82rem; padding:8px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:8px; box-sizing:border-box;" placeholder="Pega aquí el post con el Presupuesto Inicial o movimientos contables..."></textarea>
+                    <div style="display:flex; justify-content:flex-end; gap:8px;">
+                        <button type="button" class="btn-sync silver" style="padding:4px 10px; font-size:0.75rem;" onclick="toggleCajaPegarPost()">Cancelar</button>
+                        <button type="button" class="btn-sync primary" style="padding:4px 10px; font-size:0.75rem;" onclick="procesarPostPegadoClub()">
+                            <i class="fa-solid fa-bolt"></i> Analizar y Guardar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ledger-list" id="detalleLedgerContainer">
+                    <!-- Rellenado dinámicamente con las filas del presupuesto -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-sync silver" onclick="cerrarModalDetalle()">Cancelar</button>
+                <button class="btn-sync primary" onclick="guardarCambiosDetalle()">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GENERAL DE CARGA MANUAL (PEGAR POST) -->
+    <div class="modal-overlay" id="modalCargaManualGeneral">
+        <div class="modal-box" style="max-width: 680px;">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fa-solid fa-paste text-warning"></i>
+                    <span>Carga Manual de Presupuesto (Pegar Post)</span>
+                </div>
+                <button class="modal-close" onclick="cerrarModalCargaManualGeneral()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">
+                    <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                    Si la conexión con Foroactivo falla o tu servidor tiene restricciones de red, copia el post oficial del presupuesto de cualquier club y pégalo aquí. El analizador extraerá automáticamente todas las partidas contables y actualizará el archivo correspondiente.
+                </p>
+
+                <div style="margin-bottom:14px;">
+                    <label style="font-weight:700; font-size:0.82rem; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:6px;">
+                        Seleccionar Club
+                    </label>
+                    <select id="selectManualClub" style="width:100%; padding:8px 12px; font-size:0.9rem; font-weight:700; border:1px solid var(--border); border-radius:8px; background:white;">
+                        {% for eid, info in equipos.items() %}
+                            {% if eid != 'lib' and info.division in (1, 2) %}
+                            <option value="{{ eid }}">{{ info.nombre }} ({{ '1ª Div' if info.division == 1 else '2ª Div' }})</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <label style="font-weight:700; font-size:0.82rem; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:6px;">
+                        Contenido del Post o Líneas Contables
+                    </label>
+                    <textarea id="txtManualGeneral" class="form-control font-monospace" rows="10" style="width:100%; font-size:0.82rem; padding:8px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" placeholder="Pega aquí el contenido del post de Foroactivo o líneas tipo Concepto|Cantidad..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-sync silver" onclick="cerrarModalCargaManualGeneral()">Cancelar</button>
+                <button class="btn-sync primary" onclick="ejecutarCargaManualGeneral()">
+                    <i class="fa-solid fa-cloud-arrow-down me-1"></i> Procesar y Actualizar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIÓN -->
+    <div class="toast-notify" id="toastBox">
+        <i class="fa-solid fa-circle-check text-success" id="toastIcon"></i>
+        <span id="toastMsg">Mensaje de notificación</span>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>{{ site_footer }}</p>
+        </div>
+    </footer>
+
+    <script>
+        let filtroDivisionActual = 'all';
+        let equipoActualDetalle = null;
+
+        // FILTRADO DINÁMICO
+        function filtrarDivision(div, btn) {
+            filtroDivisionActual = div;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filtrarTabla();
+        }
+
+        function filtrarTabla() {
+            const txt = document.getElementById('filtroTexto').value.toLowerCase().trim();
+            const filas = document.querySelectorAll('.equipo-fila');
+
+            filas.forEach(fila => {
+                const nombre = fila.getAttribute('data-nombre');
+                const id = fila.getAttribute('data-id');
+                const div = fila.getAttribute('data-div');
+
+                const cumpleDiv = (filtroDivisionActual === 'all') || (filtroDivisionActual === div);
+                const cumpleTxt = (txt === '') || (nombre.includes(txt) || id.includes(txt));
+
+                if (cumpleDiv && cumpleTxt) {
+                    fila.style.display = '';
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+        }
+
+        // MOSTRAR TOAST
+        function mostrarToast(msg, esError = false) {
+            const toast = document.getElementById('toastBox');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastMsg = document.getElementById('toastMsg');
+
+            toastMsg.innerText = msg;
+            if (esError) {
+                toastIcon.className = 'fa-solid fa-circle-xmark text-danger';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-check text-success';
+            }
+
+            toast.style.display = 'flex';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3500);
+        }
+
+        // SINCRONIZACIÓN INDIVIDUAL
+        async function sincronizarClub(equipoId) {
+            const btn = document.getElementById(`btnSync_${equipoId}`);
+            if (btn) {
+                btn.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i>';
+                btn.disabled = true;
+            }
+
+            try {
+                const resp = await fetch('/api/presupuestos/actualizar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tipo: 'equipo', equipo: equipoId })
+                });
+                const data = await resp.json();
+
+                if (data.status === 'ok' && data.exitos > 0) {
+                    mostrarToast(`Presupuesto de ${equipoId.toUpperCase()} sincronizado con éxito.`);
+                    setTimeout(() => window.location.reload(), 1200);
+                } else {
+                    const err = (data.resultados && data.resultados[0] && data.resultados[0].error) || data.error || 'Error desconocido';
+                    mostrarToast(`Error al sincronizar ${equipoId.toUpperCase()}: ${err}`, true);
+                }
+            } catch (e) {
+                mostrarToast(`Error de red: ${e.message}`, true);
+            } finally {
+                if (btn) {
+                    btn.innerHTML = '<i class="fa-solid fa-rotate"></i>';
+                    btn.disabled = false;
+                }
+            }
+        }
+
+        // SINCRONIZACIÓN POR LOTES CON PROGRESO
+        async function iniciarActualizacionLote(tipo, division = null) {
+            const modal = document.getElementById('modalProgreso');
+            const barra = document.getElementById('progresoBarra');
+            const logBox = document.getElementById('progresoLog');
+            const footer = document.getElementById('progresoFooter');
+            const contador = document.getElementById('progresoContador');
+            const subtexto = document.getElementById('progresoSubtexto');
+            const titulo = document.getElementById('progresoTitulo');
+            const spinner = document.getElementById('progresoSpinner');
+
+            modal.style.display = 'flex';
+            footer.style.display = 'none';
+            barra.style.width = '10%';
+            logBox.innerHTML = '';
+            spinner.className = 'fa-solid fa-rotate fa-spin text-primary';
+            titulo.innerText = 'Sincronizando Presupuestos...';
+
+            let equiposAProcesar = [];
+            const filas = document.querySelectorAll('.equipo-fila');
+            filas.forEach(f => {
+                const id = f.getAttribute('data-id');
+                const div = parseInt(f.getAttribute('data-div'));
+                if (tipo === 'todos') {
+                    equiposAProcesar.push(id);
+                } else if (tipo === 'division' && div === division) {
+                    equiposAProcesar.push(id);
+                }
+            });
+
+            const total = equiposAProcesar.length;
+            contador.innerText = `0 / ${total}`;
+            subtexto.innerText = `Iniciando consulta para ${total} clubes...`;
+
+            barra.style.width = '30%';
+
+            try {
+                const payload = { tipo: tipo };
+                if (division) payload.division = division;
+
+                const resp = await fetch('/api/presupuestos/actualizar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const res = await resp.json();
+
+                barra.style.width = '100%';
+
+                if (res.status === 'ok') {
+                    spinner.className = 'fa-solid fa-circle-check text-success';
+                    titulo.innerText = 'Sincronización Completada';
+                    subtexto.innerText = `${res.exitos} clubes actualizados con éxito (${res.fallos} fallos).`;
+                    contador.innerText = `${res.exitos} / ${total}`;
+
+                    (res.resultados || []).forEach(r => {
+                        const line = document.createElement('div');
+                        if (r.success) {
+                            line.className = 'sync-log-line ok';
+                            line.innerHTML = `<span>✓</span> <strong>${r.id.toUpperCase()}</strong>: ${r.total_lineas} partidas cargadas (Saldo: ${r.saldo_calculado.toFixed(2)} M€)`;
+                        } else {
+                            line.className = 'sync-log-line err';
+                            line.innerHTML = `<span>✗</span> <strong>${r.id.toUpperCase()}</strong>: Fallo (${r.error}) <button type="button" class="btn-sync silver" style="padding:2px 8px; font-size:0.7rem; margin-left:8px;" onclick="cerrarModalProgreso(); abrirModalDetalle('${r.id}'); setTimeout(() => toggleCajaPegarPost(), 300);"><i class="fa-solid fa-paste"></i> Pegar post manual</button>`;
+                        }
+                        logBox.appendChild(line);
+                    });
+                } else {
+                    spinner.className = 'fa-solid fa-circle-xmark text-danger';
+                    titulo.innerText = 'Error en la sincronización';
+                    subtexto.innerText = res.error || 'Ocurrió un error inesperado.';
+                }
+            } catch (e) {
+                spinner.className = 'fa-solid fa-circle-xmark text-danger';
+                titulo.innerText = 'Error de conexión';
+                subtexto.innerText = e.message;
+            } finally {
+                footer.style.display = 'flex';
+            }
+        }
+
+        function cerrarModalProgreso() {
+            document.getElementById('modalProgreso').style.display = 'none';
+            window.location.reload();
+        }
+
+        // MODAL DE DETALLE Y EDICIÓN
+        async function abrirModalDetalle(equipoId) {
+            equipoActualDetalle = equipoId;
+            const modal = document.getElementById('modalDetalle');
+            const cont = document.getElementById('detalleLedgerContainer');
+            cont.innerHTML = '<div style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fa-solid fa-rotate fa-spin fa-2x"></i><p class="mt-2">Cargando partidas de tesorería...</p></div>';
+            modal.style.display = 'flex';
+
+            document.getElementById('detalleFileId').innerText = equipoId;
+
+            try {
+                const resp = await fetch(`/api/presupuestos/detalle/${equipoId}`);
+                const data = await resp.json();
+
+                if (data.status === 'ok') {
+                    document.getElementById('detalleTitulo').innerText = data.nombre;
+                    document.getElementById('detalleClubCode').innerText = data.equipo;
+                    const badge = document.getElementById('detalleClubBadge');
+                    badge.className = data.division === 1 ? 'div-badge div-1' : 'div-badge div-2';
+                    badge.innerText = data.division === 1 ? '1ª División' : '2ª División';
+
+                    renderizarFilasDetalle(data.lineas || []);
+                    recalcularSaldoDetalle();
+                } else {
+                    cont.innerHTML = `<div class="text-danger p-3">Error al cargar datos: ${data.error}</div>`;
+                }
+            } catch (e) {
+                cont.innerHTML = `<div class="text-danger p-3">Error de conexión: ${e.message}</div>`;
+            }
+        }
+
+        function renderizarFilasDetalle(lineas) {
+            const cont = document.getElementById('detalleLedgerContainer');
+            cont.innerHTML = '';
+
+            if (lineas.length === 0) {
+                cont.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.9rem;">No hay partidas registradas en el archivo todavía. Pulsa "Sincronizar" o añade una fila manual.</div>';
+                return;
+            }
+
+            lineas.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = `ledger-item ${item.cantidad >= 0 ? 'pos' : 'neg'}`;
+                row.setAttribute('data-idx', idx);
+
+                row.innerHTML = `
+                    <div style="flex:1; margin-right:12px;">
+                        <input type="text" class="search-input ledger-concepto-input" style="width:100%; font-size:0.88rem; padding:6px 10px;" value="${item.concepto}" oninput="recalcularSaldoDetalle()">
+                    </div>
+                    <div style="width:120px; margin-right:10px;">
+                        <input type="number" step="0.01" class="search-input ledger-cantidad-input" style="width:100%; font-size:0.88rem; font-weight:700; padding:6px 10px; font-family:monospace;" value="${item.cantidad}" oninput="recalcularSaldoDetalle()">
+                    </div>
+                    <button class="btn-table-action" style="color:#ef4444;" title="Eliminar fila" onclick="eliminarFilaDetalle(this)">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                `;
+                cont.appendChild(row);
+            });
+        }
+
+        function anadirFilaManual() {
+            const cont = document.getElementById('detalleLedgerContainer');
+            const row = document.createElement('div');
+            row.className = 'ledger-item pos';
+            row.innerHTML = `
+                <div style="flex:1; margin-right:12px;">
+                    <input type="text" class="search-input ledger-concepto-input" style="width:100%; font-size:0.88rem; padding:6px 10px;" placeholder="Concepto (ej. Fichaje, Salarios, Quinigol...)" oninput="recalcularSaldoDetalle()">
+                </div>
+                <div style="width:120px; margin-right:10px;">
+                    <input type="number" step="0.01" class="search-input ledger-cantidad-input" style="width:100%; font-size:0.88rem; font-weight:700; padding:6px 10px; font-family:monospace;" value="0" oninput="recalcularSaldoDetalle()">
+                </div>
+                <button class="btn-table-action" style="color:#ef4444;" title="Eliminar fila" onclick="eliminarFilaDetalle(this)">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            `;
+            cont.appendChild(row);
+            recalcularSaldoDetalle();
+        }
+
+        function eliminarFilaDetalle(btn) {
+            const item = btn.closest('.ledger-item');
+            if (item) {
+                item.remove();
+                recalcularSaldoDetalle();
+            }
+        }
+
+        function recalcularSaldoDetalle() {
+            let saldo = 0;
+            const rows = document.querySelectorAll('.ledger-item');
+            rows.forEach(r => {
+                const cantInput = r.querySelector('.ledger-cantidad-input');
+                if (cantInput) {
+                    const val = parseFloat(cantInput.value) || 0;
+                    saldo += val;
+                    if (val >= 0) {
+                        r.classList.remove('neg');
+                        r.classList.add('pos');
+                    } else {
+                        r.classList.remove('pos');
+                        r.classList.add('neg');
+                    }
+                }
+            });
+
+            const saldoValEl = document.getElementById('detalleSaldoVal');
+            if (saldoValEl) {
+                saldoValEl.innerText = `${saldo >= 0 ? '+' : ''}${saldo.toFixed(2)} M€`;
+                saldoValEl.style.color = saldo >= 0 ? '#059669' : '#dc2626';
+            }
+        }
+
+        async function guardarCambiosDetalle() {
+            if (!equipoActualDetalle) return;
+
+            const rows = document.querySelectorAll('.ledger-item');
+            const lineas = [];
+
+            rows.forEach(r => {
+                const concepto = r.querySelector('.ledger-concepto-input').value.trim();
+                const cantidad = parseFloat(r.querySelector('.ledger-cantidad-input').value) || 0;
+                if (concepto) {
+                    lineas.push({ concepto, cantidad });
+                }
+            });
+
+            try {
+                const resp = await fetch(`/api/presupuestos/guardar/${equipoActualDetalle}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lineas: lineas })
+                });
+                const data = await resp.json();
+
+                if (data.status === 'ok') {
+                    mostrarToast(`Presupuesto de ${equipoActualDetalle.toUpperCase()} guardado correctamente.`);
+                    cerrarModalDetalle();
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    mostrarToast(`Error: ${data.error}`, true);
+                }
+            } catch (e) {
+                mostrarToast(`Error de red: ${e.message}`, true);
+            }
+        }
+
+        function cerrarModalDetalle() {
+            document.getElementById('modalDetalle').style.display = 'none';
+        }
+
+        // FUNCIONALIDADES DE CARGA MANUAL (PEGAR POST)
+        function toggleCajaPegarPost() {
+            const caja = document.getElementById('cajaPegarPost');
+            if (caja) {
+                const visible = caja.style.display !== 'none';
+                caja.style.display = visible ? 'none' : 'block';
+                if (!visible) {
+                    const txt = document.getElementById('txtPostPegado');
+                    if (txt) {
+                        txt.value = '';
+                        txt.focus();
+                    }
+                }
+            }
+        }
+
+        async function procesarPostPegadoClub() {
+            if (!equipoActualDetalle) return;
+            const txt = (document.getElementById('txtPostPegado').value || '').trim();
+            if (!txt) {
+                mostrarToast('Por favor, pega el contenido del post del foro.', true);
+                return;
+            }
+
+            try {
+                const resp = await fetch('/api/presupuestos/manual', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        equipo: equipoActualDetalle,
+                        texto: txt
+                    })
+                });
+                const data = await resp.json();
+
+                if (data.status === 'ok' && data.resultado && data.resultado.success) {
+                    mostrarToast(`¡Post analizado con éxito! (${data.resultado.total_lineas} partidas detectadas)`);
+                    toggleCajaPegarPost();
+                    renderizarFilasDetalle(data.resultado.lineas || []);
+                    recalcularSaldoDetalle();
+                } else {
+                    const err = (data.resultado && data.resultado.error) || data.error || 'No se pudieron extraer partidas';
+                    mostrarToast(`Error al procesar post: ${err}`, true);
+                }
+            } catch (e) {
+                mostrarToast(`Error de conexión: ${e.message}`, true);
+            }
+        }
+
+        function abrirModalCargaManualGeneral() {
+            const modal = document.getElementById('modalCargaManualGeneral');
+            if (modal) {
+                document.getElementById('txtManualGeneral').value = '';
+                modal.style.display = 'flex';
+            }
+        }
+
+        function cerrarModalCargaManualGeneral() {
+            const modal = document.getElementById('modalCargaManualGeneral');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        async function ejecutarCargaManualGeneral() {
+            const club = document.getElementById('selectManualClub').value;
+            const txt = (document.getElementById('txtManualGeneral').value || '').trim();
+
+            if (!club) {
+                mostrarToast('Por favor, selecciona un club.', true);
+                return;
+            }
+            if (!txt) {
+                mostrarToast('Por favor, pega el contenido del post o las partidas contables.', true);
+                return;
+            }
+
+            try {
+                const resp = await fetch('/api/presupuestos/manual', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        equipo: club,
+                        texto: txt
+                    })
+                });
+                const data = await resp.json();
+
+                if (data.status === 'ok' && data.resultado && data.resultado.success) {
+                    mostrarToast(`Presupuesto de ${club.toUpperCase()} actualizado con éxito (${data.resultado.total_lineas} partidas, Saldo: ${data.resultado.saldo_calculado.toFixed(2)} M€)`);
+                    cerrarModalCargaManualGeneral();
+                    setTimeout(() => window.location.reload(), 1200);
+                } else {
+                    const err = (data.resultado && data.resultado.error) || data.error || 'No se pudieron procesar las partidas';
+                    mostrarToast(`Error: ${err}`, true);
+                }
+            } catch (e) {
+                mostrarToast(`Error de red: ${e.message}`, true);
+            }
+        }
+    </script>
+</body>
+</html>
+

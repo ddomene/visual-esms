@@ -1,0 +1,48 @@
+# Entornos virtuales y compilados de Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Variables de entorno y secretos locales
+.env
+.env.*
+!.env.example
+
+# Base de datos local, cachés, credenciales locales y configuración privada de enlaces externos
+data/analytics.db
+data/analytics.db-journal
+data/admin_credentials.json
+data/forum_sources.json
+data/demo_state.json
+core/cache_hilos_resultados.json
+records_cache.json
+*.sqlite
+*.sqlite3
+
+# Imágenes subidas o descargadas localmente por cada liga (se mantienen las genéricas/ficticias y default.png)
+static/jugadores/*
+!static/jugadores/.gitkeep
+!static/jugadores/default.png
+static/escudos/*
+!static/escudos/default.png
+static/camisetas/*
+!static/camisetas/.gitkeep
+
+# Archivos del sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*.log

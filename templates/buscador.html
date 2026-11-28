@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador Pro | {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Paleta Base */
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a; /* Azul noche profundo */
+            --primary-light: #1e293b;
+            --accent: #e11d48; /* Rojo carmesí */
+            --border-color: #e2e8f0;
+            
+            /* Colores de Posición Estilo Transfermarkt/FM */
+            --pos-gk: #10b981; /* Verde esmeralda */
+            --pos-df: #3b82f6; /* Azul brillante */
+            --pos-mf: #f59e0b; /* Ambar / Naranja */
+            --pos-am: #d97706;
+            --pos-fw: #ef4444; /* Rojo */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: #334155;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* =========================================
+           BARRA DE NAVEGACIÓN Y TICKER
+           ========================================= */
+        .navbar-custom {
+            background-color: var(--primary);
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--accent);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin: 0;
+            letter-spacing: -0.5px;
+            color: white;
+        }
+
+        .logo-text span { color: var(--accent); }
+
+        .nav-badge {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        /* TICKER CAROUSEL */
+        .ticker-wrapper {
+            background-color: #ffffff;
+            border-bottom: 2px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+            padding: 8px 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .marquee-row {
+            display: flex;
+            white-space: nowrap;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite;
+        }
+
+        .ticker-team-card {
+            display: inline-flex;
+            margin: 0 8px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .ticker-team-card:hover { transform: scale(1.15); z-index: 10; }
+
+        .mini-shield {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 4px;
+        }
+
+        .mini-shield.div-1 { border: 2px solid #fbbf24; } /* Oro */
+        .mini-shield.div-2 { border: 2px solid #94a3b8; } /* Plata */
+
+        .mini-shield img { width: 100%; height: 100%; object-fit: contain; }
+
+        @keyframes scrollTicker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+          /* HERO BANNER PRINCIPAL */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #020617 100%);
+            color: white;
+            padding: 50px 0;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-image: radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.12) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 700px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background-color: rgba(225, 29, 72, 0.2);
+            color: #fda4af;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(225, 29, 72, 0.3);
+        }
+
+        .hero-title {
+            font-size: 2.3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        .footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            padding: 24px 0;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 40px;
+        }
+    </style>
+    <link rel="stylesheet" href="/static/css/buscador.css?v=1">
+</head>
+<body>
+
+    <nav class="navbar-custom">
+        <div class="container-fluid px-xl-5 d-flex justify-content-between align-items-center">
+            <a href="/" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+        </div>
+    </nav>
+
+   <section class="teams-ticker-zone, hero">
+        <div class="container">
+            
+            <div class="ticker-row primera-row">
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="tm-wide-container my-4">
+
+        <!-- SHOWCASE DE SCOUTING & BASE DE DATOS -->
+        <div class="tm-club-header">
+            <div class="tm-header-body">
+                <div class="tm-header-left">
+                    <div class="tm-header-icon">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                    <div>
+                        <h1 class="tm-header-title">
+                            Central de Scouting &amp; Base de Datos ESMS
+                            <span class="tm-badge-pill"><i class="fa-solid fa-bolt text-warning"></i> Tiempo Real</span>
+                            <span class="tm-badge-pill"><i class="fa-solid fa-database text-info"></i> 1ª y 2ª División</span>
+                        </h1>
+                        <p class="tm-header-subtitle">
+                            Explora, compara y filtra todos los futbolistas de la {{ site_name }} por atributos ESMS, experiencia (Ab), rendimiento competitivo, potencial y escala salarial.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- KPIs DINÁMICOS DE LA SELECCIÓN ACTUAL -->
+                <div class="tm-kpi-strip">
+                    <div class="tm-kpi-box">
+                        <div class="tm-kpi-label"><span><i class="fa-solid fa-users me-1 text-info"></i>Jugadores</span></div>
+                        <div class="tm-kpi-value"><span id="kpi-count">—</span> <span class="text-secondary fw-normal" style="font-size:0.8rem;">/ <span id="kpi-total">—</span></span></div>
+                        <div class="tm-kpi-sub" id="kpi-clubs-sub">En base de datos</div>
+                    </div>
+                    <div class="tm-kpi-box">
+                        <div class="tm-kpi-label"><span><i class="fa-solid fa-chart-line me-1 text-warning"></i>Potencial Medio</span></div>
+                        <div class="tm-kpi-value"><span id="kpi-pot-avg">—</span> <span style="font-size:0.74rem;color:#94a3b8;">pts</span></div>
+                        <div class="tm-kpi-sub">Máx: <span id="kpi-pot-max" class="text-warning fw-bold">—</span> pts</div>
+                    </div>
+                    <div class="tm-kpi-box">
+                        <div class="tm-kpi-label"><span><i class="fa-solid fa-cake-candles me-1 text-success"></i>Edad Media</span></div>
+                        <div class="tm-kpi-value"><span id="kpi-age-avg">—</span> <span style="font-size:0.74rem;color:#94a3b8;">años</span></div>
+                        <div class="tm-kpi-sub">Sub-23: <span id="kpi-u23-count" class="text-info fw-bold">—</span> jug.</div>
+                    </div>
+                    <div class="tm-kpi-box">
+                        <div class="tm-kpi-label"><span><i class="fa-solid fa-coins me-1 text-danger"></i>Salario Medio</span></div>
+                        <div class="tm-kpi-value"><span id="kpi-sal-avg">—</span> <span style="font-size:0.74rem;color:#94a3b8;">M€</span></div>
+                        <div class="tm-kpi-sub">Escala 1/2 Temp.</div>
+                    </div>
+                    <a href="#" id="kpi-mvp-link" class="tm-kpi-box tm-kpi-box-link" title="Abrir ficha del jugador MVP de la selección actual">
+                        <div class="tm-kpi-label">
+                            <span><i class="fa-solid fa-crown me-1 text-warning"></i>MVP Selección</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.62rem;color:#38bdf8;"></i>
+                        </div>
+                        <div class="tm-kpi-value tm-kpi-mvp-name text-truncate" style="max-width: 175px;" id="kpi-mvp-name">—</div>
+                        <div class="tm-kpi-sub text-truncate" style="max-width: 175px;" id="kpi-mvp-meta">—</div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- SUBNAVEGACIÓN DE ANÁLISIS Visual ESMS -->
+            <div class="tm-subnav">
+                <div class="tm-subnav-links">
+                    <a href="/buscador" class="tm-subnav-link active"><i class="fa-solid fa-magnifying-glass"></i> Buscador Pro</a>
+                    <a href="/scouting" class="tm-subnav-link"><i class="fa-solid fa-binoculars text-info"></i> Scouting IA</a>
+                    <a href="/comparador" class="tm-subnav-link"><i class="fa-solid fa-code-compare text-warning"></i> Comparador</a>
+                    <a href="/potenciales" class="tm-subnav-link"><i class="fa-solid fa-layer-group"></i> Potenciales</a>
+                    <a href="/potencialesV2" class="tm-subnav-link"><i class="fa-solid fa-ranking-star"></i> Top 16 (V2)</a>
+                    <a href="/totales" class="tm-subnav-link"><i class="fa-solid fa-scale-balanced"></i> Balances</a>
+                    <a href="/mercado" class="tm-subnav-link"><i class="fa-solid fa-money-bill-transfer"></i> Mercado</a>
+                    <a href="/primera" class="tm-subnav-link"><i class="fa-solid fa-trophy text-warning"></i> 1ª Div</a>
+                    <a href="/segunda" class="tm-subnav-link"><i class="fa-solid fa-medal text-info"></i> 2ª Div</a>
+                </div>
+                <div class="d-none d-xl-flex align-items-center gap-2">
+                    <span class="tm-badge-pill" style="background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.32); color: #6ee7b7;">
+                        <i class="fa-solid fa-circle-check"></i> Clic en cabeceras para ordenar
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BARRA DE FILTROS RÁPIDOS COMBINABLES (PRESETS) -->
+        <div class="scouting-presets-bar" id="presets-bar">
+            <span class="preset-label">
+                <i class="fa-solid fa-wand-magic-sparkles text-danger"></i>
+                Perfiles Rápidos
+                <span class="preset-combine-hint">Combinables</span>
+            </span>
+            <button type="button" class="preset-btn active" data-preset="all"><i class="fa-solid fa-globe"></i> Todos</button>
+            <span class="preset-divider" aria-hidden="true"></span>
+            <button type="button" class="preset-btn" data-preset="stars"><i class="fa-solid fa-star text-warning"></i> Estrellas (≥ 14.5)</button>
+            <button type="button" class="preset-btn" data-preset="u23"><i class="fa-solid fa-seedling text-success"></i> Sub-23</button>
+            <button type="button" class="preset-btn" data-preset="u21"><i class="fa-solid fa-gem text-info"></i> Sub-21</button>
+            <button type="button" class="preset-btn" data-preset="dual"><i class="fa-solid fa-bolt text-primary"></i> Doble Hab. (2ª ≥ 5)</button>
+            <button type="button" class="preset-btn" data-preset="bargain"><i class="fa-solid fa-tags text-success"></i> Chollos (≥ 12 / ≤ 1.0M€)</button>
+            <button type="button" class="preset-btn" data-preset="available" title="Solo futbolistas sin lesión ni sanción"><i class="fa-solid fa-heart-pulse text-success"></i> Disponibles</button>
+            <span class="preset-divider" aria-hidden="true"></span>
+            <button type="button" class="preset-btn" data-preset="div1"><i class="fa-solid fa-trophy text-warning"></i> 1ª Div</button>
+            <button type="button" class="preset-btn" data-preset="div2"><i class="fa-solid fa-award text-secondary"></i> 2ª Div</button>
+            <span class="preset-divider" aria-hidden="true"></span>
+            <button type="button" class="preset-btn" data-preset="gk"><span class="badge-pos bg-gk" style="width:22px;font-size:0.58rem;padding:1px 0;">GK</span> Porteros</button>
+            <button type="button" class="preset-btn" data-preset="df"><span class="badge-pos bg-df" style="width:22px;font-size:0.58rem;padding:1px 0;">DF</span> Defensas</button>
+            <button type="button" class="preset-btn" data-preset="mf"><span class="badge-pos bg-mf" style="width:22px;font-size:0.58rem;padding:1px 0;">MF</span> Medios</button>
+            <button type="button" class="preset-btn" data-preset="fw"><span class="badge-pos bg-fw" style="width:22px;font-size:0.58rem;padding:1px 0;">FW</span> Delanteros</button>
+        </div>
+
+        <!-- PANEL DE FILTROS AVANZADO (COLAPSABLE, EMPIEZA ABIERTO) -->
+        <div class="scouting-filter-panel">
+            <div class="filter-panel-top has-body-open" id="filter-panel-top">
+                <div class="filter-panel-heading">
+                    <span class="filter-panel-heading-icon"><i class="fa-solid fa-sliders"></i></span>
+                    <span>Motor de Filtrado Avanzado de Jugadores</span>
+                    <span class="active-filters-pill" id="active-filters-badge">Sin filtros activos</span>
+                </div>
+                <div class="filter-panel-controls">
+                    <span class="text-muted d-none d-md-inline" style="font-size: 0.73rem; font-weight: 600;">
+                        <i class="fa-solid fa-bolt text-warning me-1"></i>Actualización instantánea
+                    </span>
+                    <button type="button" id="btn-toggle-filtros" class="btn-toggle-filtros" aria-expanded="true" aria-controls="filter-panel-body">
+                        <span id="toggle-filtros-label">Ocultar filtros</span>
+                        <i class="fa-solid fa-chevron-up chevron-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- CHIPS DE FILTROS ACTIVOS ELIMINABLES INDIVIDUALMENTE -->
+            <div class="active-chips-row d-none" id="active-chips-row"></div>
+
+            <div class="filter-panel-body" id="filter-panel-body">
+                <form class="filtros" id="form-scouting" onsubmit="event.preventDefault();">
+                    <div class="row g-3">
+                        <!-- BLOQUE 1: IDENTIDAD, POSICIÓN Y CLUB -->
+                        <div class="col-xl-4 col-lg-6 col-md-12">
+                            <div class="filter-group-card">
+                                <div class="filter-section-title">
+                                    <span>
+                                        <span class="filter-section-icon" style="background:#eff6ff;color:#2563eb;"><i class="fa-solid fa-id-card-clip"></i></span>
+                                        Identidad, Demarcación y Club
+                                    </span>
+                                    <span class="text-muted" style="font-size:0.64rem;font-weight:700;">PERFIL</span>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-sm-6">
+                                        <label class="filter-label-xs" for="f_nombre">Nombre del Jugador</label>
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text bg-white text-muted" style="border-color:#cbd5e1;"><i class="fa-solid fa-magnifying-glass" style="font-size:0.72rem;"></i></span>
+                                            <input type="text" id="f_nombre" class="form-control form-control-sm" placeholder="Ej: Bellingham, Yamal...">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3 col-6">
+                                        <label class="filter-label-xs" for="f_pos">Posición</label>
+                                        <select id="f_pos" class="form-select form-select-sm">
+                                            <option value="">Todas</option>
+                                            <option value="GK">GK (Portero)</option>
+                                            <option value="DF">DF (Defensa)</option>
+                                            <option value="DM">DM (Med. Def.)</option>
+                                            <option value="MF">MF (Medio)</option>
+                                            <option value="AM">AM (Med. Of.)</option>
+                                            <option value="ALL_MF">Eje Medio (DM/MF/AM)</option>
+                                            <option value="FW">FW (Delantero)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-3 col-6">
+                                        <label class="filter-label-xs" for="f_div">División</label>
+                                        <select id="f_div" class="form-select form-select-sm">
+                                            <option value="">Todas</option>
+                                            <option value="1">1ª División</option>
+                                            <option value="2">2ª División</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="filter-label-xs" for="f_equipo">Club {{ site_name }}</label>
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text bg-white text-muted" style="border-color:#cbd5e1;"><i class="fa-solid fa-shield-halved" style="font-size:0.72rem;"></i></span>
+                                            <input type="text" id="f_equipo" list="datalist-equipos" class="form-control form-control-sm" placeholder="Todos o escribe club...">
+                                        </div>
+                                        <datalist id="datalist-equipos">
+                                            {% for id, info in equipos.items() %}
+                                                {% if info.division in (1, 2) %}
+                                                <option value="{{ info.nombre }}">{{ info.nombre }} ({{ info.division }}ª Div)</option>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </datalist>
+                                    </div>
+                                    <div class="col-sm-3 col-6">
+                                        <label class="filter-label-xs" for="f_nat">País (ISO)</label>
+                                        <input type="text" id="f_nat" class="form-control form-control-sm" placeholder="esp, bra, arg...">
+                                    </div>
+                                    <div class="col-sm-3 col-6">
+                                        <label class="filter-label-xs" for="f_escala">Escala Sal.</label>
+                                        <select id="f_escala" class="form-select form-select-sm">
+                                            <option value="">Todas</option>
+                                            <option value="Primaria">Primaria</option>
+                                            <option value="Secundaria">2ª Habilidad</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="filter-avail-switch" id="wrap_f_disp" for="f_disp">
+                                            <span class="d-inline-flex align-items-center gap-2" style="font-size:0.75rem;font-weight:700;">
+                                                <i class="fa-solid fa-heart-pulse text-success"></i>
+                                                Solo futbolistas disponibles (sin lesión ni sanción)
+                                            </span>
+                                            <input type="checkbox" id="f_disp">
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOQUE 2: ATRIBUTOS ESMS (ST, TK, PS, SH) -->
+                        <div class="col-xl-4 col-lg-6 col-md-12">
+                            <div class="filter-group-card d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="filter-section-title">
+                                        <span>
+                                            <span class="filter-section-icon" style="background:#fffbeb;color:#d97706;"><i class="fa-solid fa-sliders"></i></span>
+                                            Atributos Técnicos ESMS (Mín / Máx)
+                                        </span>
+                                        <span class="text-muted" style="font-size:0.64rem;font-weight:700;">SKILLS</span>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label class="filter-label-xs">Portería (ST)</label>
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text stat-badge-addon addon-st">ST</span>
+                                                <input type="number" id="f_st_min" class="form-control" placeholder="Mín" min="1" max="50">
+                                                <input type="number" id="f_st_max" class="form-control" placeholder="Máx" min="1" max="50">
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="filter-label-xs">Defensa (TK)</label>
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text stat-badge-addon addon-tk">TK</span>
+                                                <input type="number" id="f_tk_min" class="form-control" placeholder="Mín" min="1" max="50">
+                                                <input type="number" id="f_tk_max" class="form-control" placeholder="Máx" min="1" max="50">
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="filter-label-xs">Pase / Creación (PS)</label>
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text stat-badge-addon addon-ps">PS</span>
+                                                <input type="number" id="f_ps_min" class="form-control" placeholder="Mín" min="1" max="50">
+                                                <input type="number" id="f_ps_max" class="form-control" placeholder="Máx" min="1" max="50">
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="filter-label-xs">Remate / Tiro (SH)</label>
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text stat-badge-addon addon-sh">SH</span>
+                                                <input type="number" id="f_sh_min" class="form-control" placeholder="Mín" min="1" max="50">
+                                                <input type="number" id="f_sh_max" class="form-control" placeholder="Máx" min="1" max="50">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between" style="font-size:0.71rem;color:#64748b;border-color:#e2e8f0 !important;">
+                                    <span><i class="fa-solid fa-circle-info me-1 text-primary"></i>En tabla se resalta habilidad principal y secundaria (≥ 5).</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOQUE 3: POTENCIAL, EDAD, SALARIO, RENDIMIENTO Y CONTROLES -->
+                        <div class="col-xl-4 col-lg-12 col-md-12">
+                            <div class="filter-group-card">
+                                <div class="filter-section-title">
+                                    <span>
+                                        <span class="filter-section-icon" style="background:#ecfdf5;color:#059669;"><i class="fa-solid fa-chart-pie"></i></span>
+                                        Potencial, Contrato y Rendimiento
+                                    </span>
+                                    <span class="text-muted" style="font-size:0.64rem;font-weight:700;">MÉTRICAS</span>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-sm-4 col-6">
+                                        <label class="filter-label-xs">Potencial (Pts)</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" step="0.5" id="f_pot_min" class="form-control" placeholder="Mín">
+                                            <input type="number" step="0.5" id="f_pot_max" class="form-control" placeholder="Máx">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 col-6">
+                                        <label class="filter-label-xs">Edad (Años)</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" id="f_age_min" class="form-control" placeholder="Mín">
+                                            <input type="number" id="f_age_max" class="form-control" placeholder="Máx">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 col-12">
+                                        <label class="filter-label-xs">Salario 1/2 T. (M€)</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" step="0.1" id="f_sal_min" class="form-control" placeholder="Mín">
+                                            <input type="number" step="0.1" id="f_sal_max" class="form-control" placeholder="Máx">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 col-6">
+                                        <label class="filter-label-xs">2ª Hab. (Sec)</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" id="f_sec_min" class="form-control" placeholder="Mín">
+                                            <input type="number" id="f_sec_max" class="form-control" placeholder="Máx">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 col-6">
+                                        <label class="filter-label-xs" for="f_min_min">Minutos Mín.</label>
+                                        <input type="number" step="90" min="0" id="f_min_min" class="form-control form-control-sm" placeholder="Ej: 450">
+                                    </div>
+                                    <div class="col-sm-4 col-6">
+                                        <label class="filter-label-xs" for="f_media_min">Media ESMS Mín.</label>
+                                        <input type="number" step="0.5" min="1" id="f_media_min" class="form-control form-control-sm" placeholder="Ej: 12">
+                                    </div>
+                                    <div class="col-sm-6 col-6">
+                                        <label class="filter-label-xs" for="f_limit">Tope Consulta</label>
+                                        <select id="f_limit" class="form-select form-select-sm">
+                                            <option value="150">Top 150 jug.</option>
+                                            <option value="300">Top 300 jug.</option>
+                                            <option value="500">Top 500 jug.</option>
+                                            <option value="0" selected>Todos (Sin límite)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-6 col-12 d-flex align-items-end">
+                                        <button type="button" id="btn-reset-filtros" class="btn-reset-pro w-100">
+                                            <i class="fa-solid fa-rotate-left"></i> Limpiar Todo
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- TABLA DE RESULTADOS DE SCOUTING -->
+        <div class="tm-table-container">
+            <div class="tm-table-header-bar">
+                <div class="tm-table-title-group">
+                    <span class="tm-table-title-icon"><i class="fa-solid fa-table-list"></i></span>
+                    <span style="font-size: 0.94rem; font-weight: 800; letter-spacing: -0.2px; color: #0f172a;">
+                        Informe Oficial de Jugadores
+                    </span>
+                    <span class="tm-results-pill" id="results-count-badge">Cargando...</span>
+                    <span class="tm-sort-pill" id="active-sort-label">Ordenado por: <strong>Posición y Atributos de Rol (▲)</strong></span>
+                </div>
+
+                <div class="tm-table-toolbar-right">
+                    <div class="d-flex align-items-center gap-1 flex-wrap" id="pos-breakdown-strip">
+                        <button type="button" class="pos-count-pill" data-pos-pill="GK" title="Filtrar por porteros (GK)"><span class="pos-dot" style="background:var(--pos-gk);"></span>GK: <strong id="count-gk">0</strong></button>
+                        <button type="button" class="pos-count-pill" data-pos-pill="DF" title="Filtrar por defensas (DF)"><span class="pos-dot" style="background:var(--pos-df);"></span>DF: <strong id="count-df">0</strong></button>
+                        <button type="button" class="pos-count-pill" data-pos-pill="ALL_MF" title="Filtrar por eje medio (DM/MF/AM)"><span class="pos-dot" style="background:var(--pos-mf);"></span>DM/MF/AM: <strong id="count-mf">0</strong></button>
+                        <button type="button" class="pos-count-pill" data-pos-pill="FW" title="Filtrar por delanteros (FW)"><span class="pos-dot" style="background:var(--pos-fw);"></span>FW: <strong id="count-fw">0</strong></button>
+                    </div>
+
+                    <div class="bs-view-tabs" role="tablist" aria-label="Modo de visualización de tabla">
+                        <button type="button" class="bs-view-tab active" data-view="scouting" title="Vista completa de atributos ESMS y experiencia Ab"><i class="fa-solid fa-sliders"></i> Scouting</button>
+                        <button type="button" class="bs-view-tab" data-view="perf" title="Minutos, goles, asistencias, MVP, estado físico y media"><i class="fa-solid fa-chart-simple"></i> Rendimiento</button>
+                        <button type="button" class="bs-view-tab" data-view="compact" title="Vista de alta densidad para escanear más jugadores"><i class="fa-solid fa-compress"></i> Compacta</button>
+                    </div>
+
+                    <div class="tm-perpage-wrap">
+                        <label for="f_per_page">Filas</label>
+                        <select id="f_per_page" class="tm-perpage-select">
+                            <option value="15" selected>15</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="btn-export-csv" class="btn-export-csv" title="Descargar resultados filtrados en formato CSV">
+                        <i class="fa-solid fa-file-csv text-success"></i> Exportar CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive tm-table-scroll">
+                <table class="table tm-table mb-0 align-middle" id="tabla-buscador">
+                    <thead id="tabla-head">
+                        <tr>
+                            <th class="text-center" style="width: 66px;" title="Ranking y preselección para comparador rápido"># / Cmp</th>
+                            <th class="ordenable col-player-sticky" data-col="name" style="min-width: 215px;">Jugador / Rol</th>
+                            <th class="ordenable" data-col="equipo" style="min-width: 175px;">Club / División</th>
+                            <th class="ordenable text-center asc" data-col="pos" style="width: 60px;" title="Ordenar por Posición y atributos específicos del rol">Pos</th>
+                            <th class="ordenable text-center" data-col="age" style="width: 58px;">Edad</th>
+                            <th class="ordenable text-center" data-col="nat" style="width: 72px;">Nac</th>
+                            <th class="ordenable text-center th-attr-st" data-col="st" style="width: 50px;" title="Portería (Shot Stopping)">ST</th>
+                            <th class="ordenable text-center th-attr-tk" data-col="tk" style="width: 50px;" title="Defensa (Tackling)">TK</th>
+                            <th class="ordenable text-center th-attr-ps" data-col="ps" style="width: 50px;" title="Pase (Passing)">PS</th>
+                            <th class="ordenable text-center th-attr-sh" data-col="sh" style="width: 50px;" title="Tiro (Shooting)">SH</th>
+                            <th class="ordenable text-center" data-col="kab" style="width: 62px;" title="Experiencia acumulada en Portería (0-999)">KAb</th>
+                            <th class="ordenable text-center" data-col="tab" style="width: 62px;" title="Experiencia acumulada en Defensa (0-999)">TAb</th>
+                            <th class="ordenable text-center" data-col="pab" style="width: 62px;" title="Experiencia acumulada en Pase (0-999)">PAb</th>
+                            <th class="ordenable text-center" data-col="sab" style="width: 62px;" title="Experiencia acumulada en Tiro (0-999)">SAb</th>
+                            <th class="ordenable text-center" data-col="gam" style="width: 96px;" title="Partidos Jugados / Goles / Asistencias">PJ / G / A</th>
+                            <th class="ordenable text-center" data-col="potencial" style="width: 96px;" title="Potencial total ESMS">Potencial</th>
+                            <th class="ordenable text-end" data-col="salario" style="width: 135px; padding-right: 16px;" title="Salario por media temporada y escala">Salario 1/2 T.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultados">
+                        <tr>
+                            <td colspan="17" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-spinner fa-spin me-2"></i> Cargando base de datos de jugadores {{ site_name }}...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- BARRA DE PAGINACIÓN -->
+            <div class="tm-pagination-bar" id="paginacion-container">
+                <div class="tm-page-info" id="paginacion-info">
+                    Mostrando <strong>0</strong> de <strong>0</strong> jugadores
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="tm-page-controls" id="paginacion-controles"></div>
+                    <button type="button" id="btn-scroll-top" class="btn-scroll-top" title="Volver al inicio del buscador">
+                        <i class="fa-solid fa-arrow-up"></i> Subir
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BANDEJA FLOTANTE DE COMPARACIÓN RÁPIDA (HASTA 3 JUGADORES) -->
+        <div class="bs-compare-tray d-none" id="compare-tray" aria-live="polite">
+            <span class="bs-compare-tray-label"><i class="fa-solid fa-code-compare text-info"></i> Comparador (<span id="compare-count">0</span>/3)</span>
+            <div class="bs-compare-chips" id="compare-chips"></div>
+            <div class="bs-compare-actions">
+                <button type="button" id="btn-open-compare-modal" class="btn-compare-open" disabled>
+                    <i class="fa-solid fa-table-columns"></i> Comparar ahora
+                </button>
+                <button type="button" id="btn-clear-compare" class="btn-compare-clear">Vaciar</button>
+            </div>
+        </div>
+
+        <!-- MODAL COMPARADOR RÁPIDO DE JUGADORES -->
+        <div class="modal fade" id="modalComparePlayers" tabindex="-1" aria-labelledby="modalCompareLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content cmp-modal-content">
+                    <div class="modal-header cmp-modal-header">
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0" id="modalCompareLabel">
+                                <i class="fa-solid fa-code-compare me-2 text-info"></i>Comparativa Rápida de Scouting ESMS
+                            </h5>
+                            <div class="small text-secondary mt-1" style="color:#94a3b8 !important;">Comparación directa de atributos, experiencia Ab, rendimiento competitivo y coste salarial</div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body p-0" id="compare-modal-body"></div>
+                    <div class="modal-footer bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div id="compare-modal-club-link"></div>
+                        <button type="button" class="btn btn-dark btn-sm fw-bold px-3" data-bs-dismiss="modal">Cerrar comparador</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p class="mb-0 fw-semibold">{{ site_footer }}. Base de Datos Oficial.</p>
+        </div>
+    </footer>
+
+    <script src="/static/buscador.js?v=2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

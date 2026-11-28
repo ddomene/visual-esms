@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría de Veteranos, Bajadas y Jubilaciones | {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/retiradas.css') }}">
+    <script src="{{ url_for('static', filename='retiradas.js') }}" defer></script>
+</head>
+<body>
+    {% include '_header_nav.html' %}
+
+    <main class="ret-workspace">
+        <!-- 1. HERO EJECUTIVO -->
+        <section class="hero ret-anchor" id="sec-resumen">
+            <div class="hero-copy">
+                <div class="eyebrow">
+                    <i class="fa-solid fa-person-cane"></i> Control de Plantilla &amp; Envejecimiento · {{ informe.temporada }}
+                </div>
+                <h1>Centro de Auditoría de Retiradas y Bajadas</h1>
+                <p>
+                    Seguimiento oficial de minutos de veteranos (&ge; 31 años), proyección de pérdida de habilidad principal (ST/TK/PS/SH), jubilaciones de fin de curso e indemnizaciones económicas por club.
+                </p>
+                <div class="hero-progress-strip">
+                    <span class="hero-stat-pill">
+                        <i class="fa-regular fa-futbol hero-ic-rose"></i>
+                        Jornada <strong>{{ informe.ronda_actual }}</strong> de {{ informe.max_jornadas_liga }} ({{ informe.jornadas_restantes_liga }} restantes)
+                    </span>
+                    <span class="hero-stat-pill">
+                        <i class="fa-solid fa-file-signature hero-ic-sky"></i>
+                        <strong>{{ informe.actas_leidas }}</strong> actas oficiales procesadas
+                    </span>
+                    <span class="hero-stat-pill">
+                        <i class="fa-solid fa-users-viewfinder hero-ic-amber"></i>
+                        <strong>{{ informe.resumen.veteranos }}</strong> veteranos auditados
+                    </span>
+                </div>
+            </div>
+
+            <div class="hero-right">
+                {%- if temporadas %}
+                <form class="hero-filters" id="retiradas-season-form" method="get" action="{{ request.path }}">
+                    <div class="filter-field">
+                        <label for="season-select">Temporada Auditada</label>
+                        <select id="season-select" name="temporada">
+                            {%- for temp in temporadas %}
+                            <option value="{{ temp.id }}" {{ 'selected' if temp.id == temporada_id else '' }}>{{ temp.nombre }}</option>
+                            {%- endfor %}
+                        </select>
+                    </div>
+                </form>
+                {%- endif %}
+            </div>
+        </section>
+
+        <!-- BARRA RÁPIDA DE NAVEGACIÓN -->
+        <nav class="ret-quicknav" aria-label="Navegación rápida de secciones">
+            <div class="ret-quicknav-links">
+                <a class="ret-nav-pill is-active" href="#sec-resumen">
+                    <i class="fa-solid fa-gauge-high"></i> Resumen y KPIs
+                </a>
+                {%- if informe.clubes %}
+                <a class="ret-nav-pill" href="#clubs-impact-section">
+                    <i class="fa-solid fa-building-shield"></i> Mapa de Clubes
+                    <span class="ret-nav-count">{{ informe.clubes|length }}</span>
+                </a>
+                {%- endif %}
+                <a class="ret-nav-pill" href="#veterans-table-panel">
+                    <i class="fa-solid fa-clipboard-list"></i> Semáforo y Tabla
+                    <span class="ret-nav-count">{{ informe.resumen.veteranos }}</span>
+                </a>
+                <a class="ret-nav-pill" href="#simulator-and-rules-section">
+                    <i class="fa-solid fa-sliders"></i> Simulador y Normativa
+                </a>
+            </div>
+            <div class="ret-quicknav-meta">
+                <span>Corte oficial</span>
+                <strong>75% cuota mínima</strong>
+            </div>
+        </nav>
+
+        <!-- 2. BANDA DE 6 KPIs EJECUTIVOS -->
+        <section class="kpi-grid" aria-label="Indicadores clave de veteranos y retiradas">
+            <article class="kpi-card tone-blue">
+                <div class="kpi-top">
+                    <div>
+                        <div class="kpi-value">{{ informe.resumen.veteranos }}</div>
+                        <div class="kpi-label">Veteranos (&ge;31 años)</div>
+                    </div>
+                    <div class="kpi-icon blue"><i class="fa-solid fa-users-viewfinder"></i></div>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Con cuota cumplida</span>
+                    <strong>{{ informe.resumen.al_dia }} al día</strong>
+                </div>
+            </article>
+
+            <article class="kpi-card tone-amber">
+                <div class="kpi-top">
+                    <div>
+                        <div class="kpi-value">{{ informe.resumen.con_bajada }}</div>
+                        <div class="kpi-label">Con Penalización (Ab)</div>
+                    </div>
+                    <div class="kpi-icon amber"><i class="fa-solid fa-hourglass-half"></i></div>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Bajo mínimo de minutos</span>
+                    <strong>{{ informe.resumen.bajo_minimo }} jugadores</strong>
+                </div>
+            </article>
+
+            <article class="kpi-card tone-orange">
+                <div class="kpi-top">
+                    <div>
+                        <div class="kpi-value tone-orange">{{ informe.resumen.pierden_media }}</div>
+                        <div class="kpi-label">Pierden Punto Media</div>
+                    </div>
+                    <div class="kpi-icon orange"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Caída entera (-1 / -2)</span>
+                    <strong>En {{ informe.resumen.clubes_con_perdida }} clubes</strong>
+                </div>
+            </article>
+
+            <article class="kpi-card tone-crimson">
+                <div class="kpi-top">
+                    <div>
+                        <div class="kpi-value tone-crimson">{{ informe.resumen.jubilaciones }}</div>
+                        <div class="kpi-label">Jubilaciones Fin Curso</div>
+                    </div>
+                    <div class="kpi-icon crimson"><i class="fa-solid fa-person-cane"></i></div>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Edad límite o media &le; 5</span>
+                    <strong>{{ informe.resumen.clubes_con_jubilacion }} clubes afectados</strong>
+                </div>
+            </article>
+
+            <article class="kpi-card tone-emerald">
+                <div class="kpi-top">
+                    <div>
+                        <div class="kpi-value tone-emerald">{{ "%.1f"|format(informe.resumen.ingreso_estimado) }} M€</div>
+                        <div class="kpi-label">Bolsa de Jubilación</div>
+                    </div>
+                    <div class="kpi-icon emerald"><i class="fa-solid fa-sack-dollar"></i></div>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Compensación total {{ site_name }}</span>
+                    <strong>Seg. media proyectada</strong>
+                </div>
+            </article>
+
+            <article class="kpi-card tone-indigo">
+                <div class="kpi-top">
+                    <div>
+                        <div class="kpi-value">{{ informe.clubes|length }}</div>
+                        <div class="kpi-label">Clubes Auditados</div>
+                    </div>
+                    <div class="kpi-icon indigo"><i class="fa-solid fa-shield-halved"></i></div>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Plantillas pendientes</span>
+                    <strong>{{ informe.plantillas_pendientes|length }} clubes</strong>
+                </div>
+            </article>
+        </section>
+
+        {%- if informe.actas_leidas == 0 %}
+        <div class="notice-banner tone-warn">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div>No se han encontrado actas de partidos en la temporada seleccionada. Los minutos se mostrarán como cero; revisa la fuente antes de usar esta proyección.</div>
+        </div>
+        {%- endif %}
+
+        {%- if informe.plantillas_pendientes %}
+        <div class="notice-banner tone-warn">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div>No se encontró una plantilla reciente para: <strong>{{ informe.plantillas_pendientes|join(", ") }}</strong>. Esos clubes no están incluidos en el informe.</div>
+        </div>
+        {%- endif %}
+
+        <!-- 3. MAPA DE IMPACTO ECONÓMICO Y DE PLANTILLA POR CLUB -->
+        {%- if informe.clubes %}
+        <section class="panel ret-anchor" id="clubs-impact-section">
+            <header class="panel-head">
+                <div>
+                    <h2 class="panel-title">
+                        <i class="fa-solid fa-building-shield panel-icon-crimson"></i>
+                        Mapa de Impacto Económico y Envejecimiento por Club
+                    </h2>
+                    <p class="panel-subtitle">
+                        Haz clic en cualquier club para filtrar sus veteranos en la tabla inferior. Muestra jubilaciones, pérdidas de punto entero de media e ingresos proyectados (M€).
+                    </p>
+                </div>
+                <div class="pill-tabs" id="club-impact-tabs">
+                    <button type="button" class="pill-tab active" data-club-filter="all" aria-pressed="true">Todos ({{ informe.clubes|length }})</button>
+                    <button type="button" class="pill-tab" data-club-filter="income" aria-pressed="false">
+                        <i class="fa-solid fa-coins ic-income"></i> Con Ingreso ({{ informe.resumen.clubes_con_jubilacion }})
+                    </button>
+                    <button type="button" class="pill-tab" data-club-filter="loss" aria-pressed="false">
+                        <i class="fa-solid fa-triangle-exclamation ic-loss"></i> Pierden Media ({{ informe.resumen.clubes_con_perdida }})
+                    </button>
+                    <button type="button" class="pill-tab" data-club-filter="div1" aria-pressed="false">1.ª División</button>
+                    <button type="button" class="pill-tab" data-club-filter="div2" aria-pressed="false">2.ª División</button>
+                </div>
+            </header>
+
+            <div class="clubs-impact-grid" id="clubs-impact-grid">
+                {%- for club in informe.clubes %}
+                <article class="club-impact-card"
+                         style="--club-color: {{ club.color }};"
+                         data-club-id="{{ club.id }}"
+                         data-club-name="{{ club.nombre }}"
+                         data-division="{{ club.division }}"
+                         data-has-income="{{ '1' if club.ingreso_estimado > 0 else '0' }}"
+                         data-has-loss="{{ '1' if club.pierden_media > 0 else '0' }}">
+                    <div class="club-card-top">
+                        <div class="club-card-id">
+                            <img class="club-crest" src="/static/escudos/{{ club.id }}.png" alt="" loading="lazy">
+                            <div class="club-card-text">
+                                <div class="club-card-name" title="{{ club.nombre }}">{{ club.nombre }}</div>
+                                <div class="club-card-div">{{ club.division }}.ª División</div>
+                            </div>
+                        </div>
+                        <span class="club-income-badge {{ 'has-income' if club.ingreso_estimado > 0 else 'zero-income' }}" title="Ingreso estimado por jubilaciones">
+                            {%- if club.ingreso_estimado > 0 %}+{{ "%.1f"|format(club.ingreso_estimado) }} M€{%- else %}0.0 M€{%- endif %}
+                        </span>
+                    </div>
+
+                    <div class="club-mini-stats">
+                        <div>
+                            <div class="club-ms-val">{{ club.veteranos }}</div>
+                            <div class="club-ms-lbl">Veteranos</div>
+                        </div>
+                        <div>
+                            <div class="club-ms-val {{ 'is-amber' if club.con_bajada > 0 else '' }}">{{ club.con_bajada }}</div>
+                            <div class="club-ms-lbl">Bajada Ab</div>
+                        </div>
+                        <div>
+                            <div class="club-ms-val {{ 'is-orange' if club.pierden_media > 0 else '' }}">{{ club.pierden_media }}</div>
+                            <div class="club-ms-lbl">Caen Media</div>
+                        </div>
+                        <div>
+                            <div class="club-ms-val {{ 'is-crimson' if club.jubilaciones > 0 else '' }}">{{ club.jubilaciones }}</div>
+                            <div class="club-ms-lbl">Jubilados</div>
+                        </div>
+                    </div>
+
+                    <div class="club-compliance-bar">
+                        <div class="club-compliance-top">
+                            <span>Cumplimiento medio cuota</span>
+                            <strong>{{ "%.0f"|format(club.cumplimiento_medio) }}%</strong>
+                        </div>
+                        <div class="club-compliance-track">
+                            <div class="club-compliance-fill {{ 'warn' if club.cumplimiento_medio < 75 else '' }}" style="width:{{ [club.cumplimiento_medio, 100]|min }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="club-affected-chips">
+                        {%- for j in club.jugadores_jubilados[:2] %}
+                        <span class="affected-chip retire" title="Se jubila ({{ j.ingreso_millones }} M€)">
+                            <i class="fa-solid fa-person-cane"></i> {{ j.nombre }} ({{ "%.1f"|format(j.ingreso_millones) }}M€)
+                        </span>
+                        {%- endfor %}
+                        {%- for p in club.jugadores_pierden_media[:2] %}
+                        <span class="affected-chip drop-skill" title="Pierde punto de media ({{ p.media_actual }} → {{ p.media_proyectada }} {{ p.habilidad }})">
+                            <i class="fa-solid fa-arrow-down"></i> {{ p.nombre }} ({{ p.media_actual }}&rarr;{{ p.media_proyectada }} {{ p.habilidad }})
+                        </span>
+                        {%- endfor %}
+                        {%- if not club.jugadores_jubilados and not club.jugadores_pierden_media %}
+                        <span class="affected-chip clean">
+                            <i class="fa-solid fa-circle-check"></i> Sin bajas ni pérdida de media
+                        </span>
+                        {%- endif %}
+                    </div>
+
+                    <div class="club-card-foot">
+                        <span><i class="fa-solid fa-filter"></i> Filtrar veteranos del club</span>
+                        <a href="/equipo/{{ club.id }}" class="club-card-roster-link" title="Ir a la ficha del club">
+                            Ver plantilla <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                    </div>
+                </article>
+                {%- endfor %}
+            </div>
+
+            <div class="ret-empty-state" id="clubs-empty-state" hidden>
+                <div class="ret-empty-icon"><i class="fa-solid fa-building-shield"></i></div>
+                <p class="ret-empty-title">Ningún club coincide con esta pestaña</p>
+                <p class="ret-empty-desc">No hay clubes con registros en la categoría seleccionada para esta temporada.</p>
+                <button type="button" class="ret-btn ret-btn-primary" id="btn-clubs-reset">
+                    <i class="fa-solid fa-rotate-left"></i> Ver todos los clubes
+                </button>
+            </div>
+        </section>
+        {%- endif %}
+
+        <!-- 4. TABLA DETALLADA DE JUGADORES VETERANOS -->
+        <section class="panel ret-anchor" id="veterans-table-panel">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title">
+                        <i class="fa-solid fa-clipboard-list panel-icon-sky"></i>
+                        Auditoría Individual y Semáforo de Viabilidad Matemática
+                    </h2>
+                    <p class="panel-subtitle">
+                        Diagnóstico de rescate en las jornadas restantes ({{ informe.jornadas_restantes_liga }} J · máx. {{ informe.jornadas_restantes_liga * 90 }} min en Liga), corte del 75% e impacto real en media.
+                    </p>
+                </div>
+                <div class="controls-bar">
+                    <div class="ret-search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input id="busqueda" class="control-input" type="search" placeholder="Buscar jugador o club..." aria-label="Buscar jugador o club">
+                    </div>
+                    <select id="filtroClub" class="control-select" aria-label="Filtrar por club">
+                        <option value="">Todos los clubes ({{ informe.clubes|length }})</option>
+                        {%- for club in informe.clubes|sort(attribute='nombre') %}
+                        <option value="{{ club.id }}">{{ club.nombre }} ({{ club.veteranos }})</option>
+                        {%- endfor %}
+                    </select>
+                    <select id="filtroEstado" class="control-select" aria-label="Filtrar por estado o diagnóstico">
+                        <option value="">Todos los estados y diagnósticos</option>
+                        <option value="jubilacion">Jubilación ({{ informe.resumen.jubilaciones }})</option>
+                        <option value="pierde_media">Pierde punto entero de media ({{ informe.resumen.pierden_media }})</option>
+                        <option value="salvables">Salvables en Liga ({{ informe.resumen.salvables }})</option>
+                        <option value="zona_75">En Tramo Reducido 75%-99% ({{ informe.resumen.zona_75 }})</option>
+                        <option value="inevitables">Bajada Íntegra Inevitable ({{ informe.resumen.inevitables }})</option>
+                        <option value="bajada">Con bajada de puntos Ab ({{ informe.resumen.con_bajada }})</option>
+                        <option value="al_dia">Cuota cumplida / Exentos ({{ informe.resumen.al_dia }})</option>
+                    </select>
+                    <select id="filtroDivision" class="control-select" aria-label="Filtrar por división">
+                        <option value="">Ambas divisiones</option>
+                        <option value="1">1.ª División</option>
+                        <option value="2">2.ª División</option>
+                    </select>
+                    <select id="ordenarPor" class="control-select" title="Ordenar tabla por criterio" aria-label="Ordenar tabla por criterio">
+                        <option value="urgencia">Orden: Prioridad Ejecutiva</option>
+                        <option value="deficit_desc">Mayor déficit de minutos</option>
+                        <option value="bajada_desc">Mayor penalización (pts Ab)</option>
+                        <option value="caida_desc">Mayor caída de media (-1/-2)</option>
+                        <option value="cumplimiento_asc">Menor % cumplimiento</option>
+                        <option value="minutos_desc">Más minutos jugados</option>
+                        <option value="edad_desc">Mayor edad</option>
+                        <option value="ingreso_desc">Mayor indemnización (M€)</option>
+                    </select>
+                    <button type="button" class="ret-btn ret-btn-ghost" id="ret-reset-filters" title="Restablecer todos los filtros de la tabla">
+                        <i class="fa-solid fa-rotate-left"></i> Restablecer
+                    </button>
+                    <button type="button" class="ret-btn ret-btn-export" id="ret-export-csv" title="Exportar a CSV la vista filtrada actual">
+                        <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- SEMÁFORO INTERACTIVO DE VIABILIDAD MATEMÁTICA DE RESCATE -->
+            <div class="viability-ribbon" id="viability-semaphore-ribbon">
+                <button type="button" class="viability-card tone-ok" data-viability-filter="al_dia" aria-pressed="false">
+                    <div>
+                        <div class="viability-card-title">
+                            <i class="fa-solid fa-circle-check viability-ic-ok"></i>
+                            Cuota Cumplida / Exentos
+                        </div>
+                        <div class="viability-card-sub">Sin penalización de puntos Ab</div>
+                    </div>
+                    <div class="viability-card-num tone-ok">{{ informe.resumen.al_dia }}</div>
+                </button>
+
+                <button type="button" class="viability-card tone-salvable" data-viability-filter="salvables" aria-pressed="false">
+                    <div>
+                        <div class="viability-card-title">
+                            <i class="fa-solid fa-life-ring viability-ic-salvable"></i>
+                            Salvables en Liga
+                        </div>
+                        <div class="viability-card-sub">Alcanzan el 100%, el 75% o salvan media</div>
+                    </div>
+                    <div class="viability-card-num tone-salvable">{{ informe.resumen.salvables }}</div>
+                </button>
+
+                <button type="button" class="viability-card tone-amber" data-viability-filter="zona_75" aria-pressed="false">
+                    <div>
+                        <div class="viability-card-title">
+                            <i class="fa-solid fa-shield-halved viability-ic-sky"></i>
+                            En Zona 75%–99%
+                        </div>
+                        <div class="viability-card-sub">Castigo reducido proporcionalmente</div>
+                    </div>
+                    <div class="viability-card-num tone-amber">{{ informe.resumen.zona_75 }}</div>
+                </button>
+
+                <button type="button" class="viability-card tone-critical" data-viability-filter="inevitables" aria-pressed="false">
+                    <div>
+                        <div class="viability-card-title">
+                            <i class="fa-solid fa-triangle-exclamation viability-ic-critical"></i>
+                            Bajada Íntegra Inevitable
+                        </div>
+                        <div class="viability-card-sub">Por debajo del 75% sin margen en Liga</div>
+                    </div>
+                    <div class="viability-card-num tone-critical">{{ informe.resumen.inevitables }}</div>
+                </button>
+            </div>
+
+            <!-- BARRA DE PESTAÑAS RÁPIDAS Y CONTADOR DE RESULTADOS -->
+            <div class="table-quick-toolbar">
+                <div class="pill-tabs" id="player-quick-tabs">
+                    <button type="button" class="pill-tab active" data-quick-tab="all" aria-pressed="true">Todos ({{ informe.resumen.veteranos }})</button>
+                    <button type="button" class="pill-tab" data-quick-tab="pierde_media" aria-pressed="false">
+                        <i class="fa-solid fa-fire ic-fire"></i> Pierden Media ({{ informe.resumen.pierden_media }})
+                    </button>
+                    <button type="button" class="pill-tab" data-quick-tab="salvables" aria-pressed="false">
+                        <i class="fa-solid fa-crosshairs ic-save"></i> Salvables ({{ informe.resumen.salvables }})
+                    </button>
+                    <button type="button" class="pill-tab" data-quick-tab="jubilacion" aria-pressed="false">
+                        <i class="fa-solid fa-person-cane ic-retire"></i> Jubilaciones ({{ informe.resumen.jubilaciones }})
+                    </button>
+                    <button type="button" class="pill-tab" data-quick-tab="gk" aria-pressed="false">
+                        <i class="fa-solid fa-hand ic-gk"></i> Porteros (GK)
+                    </button>
+                    <button type="button" class="pill-tab" data-quick-tab="field" aria-pressed="false">
+                        <i class="fa-solid fa-person-running ic-field"></i> Jugadores de Campo
+                    </button>
+                </div>
+                <div class="ret-toolbar-right">
+                    <label class="ret-pagesize-field" for="page-size-select">
+                        <span>Filas</span>
+                        <select id="page-size-select" class="ret-pagesize-select">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="all">Todas</option>
+                        </select>
+                    </label>
+                    <div class="visible-count-badge" id="visible-players-count">
+                        Mostrando <strong>{{ informe.jugadores|length }}</strong> de {{ informe.jugadores|length }} veteranos
+                    </div>
+                </div>
+            </div>
+
+            <div class="active-club-banner" id="active-club-filter-banner">
+                <span>
+                    <i class="fa-solid fa-filter"></i>
+                    Mostrando únicamente los veteranos de <strong id="active-club-filter-name">Club</strong>
+                </span>
+                <button type="button" class="btn-clear-club" id="btn-clear-club-filter">
+                    <i class="fa-solid fa-xmark"></i> Mostrar todos los clubes
+                </button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="ret-table" id="veterans-table">
+                    <thead>
+                        <tr>
+                            <th>Jugador / Club</th>
+                            <th class="sortable" data-sort-key="edad_desc" aria-sort="none" title="Ordenar por edad">Edad <i class="fa-solid fa-sort"></i></th>
+                            <th>Pos. y Medias</th>
+                            <th class="sortable" data-sort-key="minutos_desc" aria-sort="none" title="Ordenar por minutos disputados">Minutos (Liga / Copas) <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort-key="cumplimiento_asc" aria-sort="none" title="Ordenar por % de cumplimiento">Cumplimiento y Corte 75% <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort-key="deficit_desc" aria-sort="none" title="Ordenar por déficit de minutos pendientes">Viabilidad de Rescate <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort-key="caida_desc" aria-sort="none" title="Ordenar por caída de punto de media">Impacto en Media Principal <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort-key="bajada_desc" aria-sort="none" title="Ordenar por puntos Ab de penalización">Penalización Ab <i class="fa-solid fa-sort"></i></th>
+                            <th>Estado</th>
+                            <th class="sortable" data-sort-key="ingreso_desc" aria-sort="none" title="Ordenar por indemnización de jubilación">Indemnización <i class="fa-solid fa-sort"></i></th>
+                        </tr>
+                    </thead>
+                    <tbody id="filasJugadores"></tbody>
+                </table>
+            </div>
+
+            <div class="ret-empty-state" id="table-empty-state" hidden>
+                <div class="ret-empty-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                <p class="ret-empty-title">Sin veteranos que coincidan con la búsqueda</p>
+                <p class="ret-empty-desc">Prueba a ampliar los filtros de club, diagnóstico o categoría para volver a listar los jugadores auditados.</p>
+                <button type="button" class="ret-btn ret-btn-primary" id="btn-table-empty-reset">
+                    <i class="fa-solid fa-rotate-left"></i> Limpiar filtros
+                </button>
+            </div>
+
+            <div class="pagination-bar" id="table-pagination-bar">
+                <div class="pagination-info" id="pagination-info">
+                    Cargando veteranos...
+                </div>
+                <div class="pagination-controls" id="pagination-controls"></div>
+            </div>
+            <div class="footer-note">
+                <i class="fa-solid fa-circle-info"></i>
+                <strong>Normativa aplicada:</strong> Se suman los minutos de todas las competiciones oficiales (Liga y Copas). La bajada se descuenta del contador (KAb/TAb/PAb/SAb) de la habilidad más alta; desde el 75% de los minutos exigidos (marca negra en la barra) se reduce proporcionalmente, y por debajo del 75% se aplica íntegra. Los importes de jubilación dependen de la media final proyectada tras aplicar la bajada.
+            </div>
+        </section>
+
+        <!-- 5. LABORATORIO DE SIMULACIÓN DE MINUTOS Y CUADRO NORMATIVO OFICIAL -->
+        <section class="sim-rules-grid ret-anchor" id="simulator-and-rules-section" aria-label="Simulador de minutos y cuadro normativo oficial">
+            <!-- Columna Izquierda: Simulador Interactivo -->
+            <div class="sim-card" id="InteractiveSimulatorPanel">
+                <div class="sim-header">
+                    <div>
+                        <h3>
+                            <i class="fa-solid fa-sliders panel-icon-sky"></i>
+                            Simulador Interactivo: ¿Cuántos minutos necesita jugar?
+                        </h3>
+                        <p>Proyecta en vivo cómo cambian la penalización Ab, la media final y la indemnización de jubilación al sumar minutos adicionales.</p>
+                    </div>
+                </div>
+
+                <div class="sim-body">
+                    <div class="sim-selector-row">
+                        <select id="simPlayerSelect" class="sim-player-select" aria-label="Seleccionar veterano para simular"></select>
+                    </div>
+
+                    <div class="sim-player-banner" id="simPlayerBanner">
+                        <div class="sim-player-id">
+                            <img id="simPlayerCrest" class="sim-player-crest" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'/%3E" alt="">
+                            <div>
+                                <div class="sim-player-title" id="simPlayerTitle">—</div>
+                                <div class="sim-player-meta" id="simPlayerMeta">—</div>
+                            </div>
+                        </div>
+                        <div class="skills-quad-strip" id="simPlayerSkills"></div>
+                    </div>
+
+                    <div class="sim-slider-box">
+                        <div class="sim-slider-top">
+                            <label class="sim-slider-label" for="simExtraMinutesRange">Minutos adicionales a simular (Liga + Copas)</label>
+                            <div class="sim-slider-readout">
+                                <span class="sim-extra-mins" id="simExtraMinutesLabel">+0 min</span>
+                                <span class="sim-extra-pj" id="simExtraMatchesLabel">0.0 PJ a 90'</span>
+                            </div>
+                        </div>
+                        <input type="range" id="simExtraMinutesRange" class="sim-range-input" min="0" max="1800" step="5" value="0">
+                        <div class="sim-presets" id="simPresetsContainer">
+                            <button type="button" class="sim-preset-btn" data-sim-preset="0">Actual (+0')</button>
+                            <button type="button" class="sim-preset-btn" data-sim-preset="45">+45' (1/2 PJ)</button>
+                            <button type="button" class="sim-preset-btn" data-sim-preset="90">+90' (1 PJ)</button>
+                            <button type="button" class="sim-preset-btn" data-sim-preset="180">+180' (2 PJ)</button>
+                            <button type="button" class="sim-preset-btn" data-sim-preset="270">+270' (3 PJ)</button>
+                            <button type="button" class="sim-preset-btn highlight" id="btnPreset75" data-sim-target="75">
+                                <i class="fa-solid fa-bullseye"></i> Corte 75%
+                            </button>
+                            <button type="button" class="sim-preset-btn highlight" id="btnPresetSaveMedia" data-sim-target="save_media">
+                                <i class="fa-solid fa-shield-halved"></i> Salvar Media
+                            </button>
+                            <button type="button" class="sim-preset-btn highlight" id="btnPreset100" data-sim-target="100">
+                                <i class="fa-solid fa-check"></i> 100% Cuota
+                            </button>
+                            <button type="button" class="sim-preset-btn" id="btnPresetMaxLiga" data-sim-target="max_liga">
+                                <i class="fa-regular fa-futbol"></i> Máx. Liga
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sim-comparison-grid">
+                        <div class="sim-metric-box">
+                            <div class="sim-metric-label">Minutos Totales y Cumplimiento</div>
+                            <div class="sim-metric-values" id="simMinutesComparison">—</div>
+                            <div class="progress-track sim-track">
+                                <span class="progress-marker-75"></span>
+                                <div class="progress-fill" id="simProgressBar"></div>
+                            </div>
+                            <div class="sim-metric-sub" id="simMinutesSub">—</div>
+                        </div>
+
+                        <div class="sim-metric-box">
+                            <div class="sim-metric-label">Penalización de Habilidad (Ab)</div>
+                            <div class="sim-metric-values" id="simDropComparison">—</div>
+                            <div class="sim-metric-sub" id="simDropSub">—</div>
+                        </div>
+
+                        <div class="sim-metric-box">
+                            <div class="sim-metric-label">Media Principal y Progreso Final</div>
+                            <div class="sim-metric-values" id="simMediaComparison">—</div>
+                            <div class="sim-metric-sub" id="simMediaSub">—</div>
+                        </div>
+
+                        <div class="sim-metric-box">
+                            <div class="sim-metric-label">Estado Final e Indemnización</div>
+                            <div class="sim-metric-values" id="simPayoutComparison">—</div>
+                            <div class="sim-metric-sub" id="simPayoutSub">—</div>
+                        </div>
+                    </div>
+
+                    <div class="sim-verdict-banner" id="simVerdictBanner">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span id="simVerdictText">Selecciona un veterano o mueve el deslizador para simular escenarios de minutos.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Cuadro Normativo Oficial -->
+            <div class="rules-card" id="OfficialRulesDrawer">
+                <div class="rules-header">
+                    <div>
+                        <h3>
+                            <i class="fa-solid fa-scale-balanced panel-icon-amber"></i>
+                            Cuadro Normativo Oficial {{ site_name }}
+                        </h3>
+                        <p>Se ilumina automáticamente el tramo de edad o de indemnización del jugador activo en el simulador.</p>
+                    </div>
+                    <div class="pill-tabs" id="rules-tabs">
+                        <button type="button" class="pill-tab active" data-rule-tab="ages" aria-pressed="true">Baremos 31–38 años</button>
+                        <button type="button" class="pill-tab" data-rule-tab="payouts" aria-pressed="false">Indemnizaciones (M€)</button>
+                    </div>
+                </div>
+
+                <div class="rules-body">
+                    <div id="rulesTabAges">
+                        <div class="rules-table-wrap">
+                            <table class="rules-table">
+                                <thead>
+                                    <tr>
+                                        <th>Edad</th>
+                                        <th>1.ª Div (Min / 75% / Ab)</th>
+                                        <th>2.ª Div (Min / 75% / Ab)</th>
+                                        <th>Porteros GK (Min / Ab)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {%- for r in informe.normativa.tabla_edades %}
+                                    <tr data-rule-age="{{ r.edad }}" title="{{ r.nota }}">
+                                        <td><strong>{{ r.edad }} años</strong></td>
+                                        <td>
+                                            {%- if r.min_div1 %}
+                                                {{ r.min_div1 }}' <span class="rule-val-muted">({{ r.umbral_75_div1 }}')</span> · <span class="rule-val-drop">-{{ r.bajada_campo_div1 }}</span>
+                                            {%- else %}
+                                                <span class="rule-val-retire">Jubilación (&ge;36)</span>
+                                            {%- endif %}
+                                        </td>
+                                        <td>
+                                            {%- if r.min_div2 %}
+                                                {{ r.min_div2 }}' <span class="rule-val-muted">({{ r.umbral_75_div2 }}')</span> · <span class="rule-val-drop">-{{ r.bajada_campo_div2 }}</span>
+                                            {%- elif r.edad < 33 %}
+                                                <span class="rule-val-ok">Exento</span>
+                                            {%- else %}
+                                                <span class="rule-val-retire">Jubilación (&ge;36)</span>
+                                            {%- endif %}
+                                        </td>
+                                        <td>
+                                            {%- if r.edad >= 38 %}
+                                                <span class="rule-val-retire">Jubilación (&ge;38)</span>
+                                            {%- elif r.min_gk %}
+                                                {{ r.min_gk }}' · <span class="{{ 'rule-val-ok' if r.bajada_gk == 0 else 'rule-val-drop' }}">-{{ r.bajada_gk }}</span>
+                                            {%- else %}
+                                                <span class="rule-val-warn">En activo (sin tabla 37)</span>
+                                            {%- endif %}
+                                        </td>
+                                    </tr>
+                                    {%- endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <ul class="rules-notes-list">
+                            <li><strong>Umbral del 75%:</strong> Por debajo del 75% de los minutos exigidos se aplica el <strong>100% de la bajada Ab</strong>. A partir del 75% la bajada se reduce proporcionalmente al porcentaje restante.</li>
+                            <li><strong>Conversión de puntos Ab:</strong> Cada <strong>1.000 pts Ab</strong> negativos descuentan <strong>1 punto entero de media</strong> en la habilidad principal (<code>ST</code>, <code>TK</code>, <code>PS</code> o <code>SH</code>).</li>
+                            <li><strong>Fichajes de Subasta / Reciclaje:</strong> Los minutos exigidos se prorratean según las jornadas de Liga restantes desde su incorporación.</li>
+                        </ul>
+                    </div>
+
+                    <div id="rulesTabPayouts" class="is-hidden">
+                        <div class="rules-table-wrap">
+                            <table class="rules-table">
+                                <thead>
+                                    <tr>
+                                        <th>Media Proyectada Final</th>
+                                        <th>Indemnización Oficial al Club</th>
+                                        <th>Condición de Retiro</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {%- for item in informe.normativa.tabla_indemnizaciones %}
+                                    <tr data-rule-media="{{ item.media }}">
+                                        <td><strong>Media {{ item.media }}</strong></td>
+                                        <td><span class="rule-val-ok">+{{ "%.1f"|format(item.millones) }} M€</span></td>
+                                        <td>
+                                            {%- if item.media == 5 %}
+                                                Retiro automático por media &le; 5 o por edad obligatoria
+                                            {%- else %}
+                                                Edad obligatoria (&ge; 36 campo / &ge; 38 GK)
+                                            {%- endif %}
+                                        </td>
+                                    </tr>
+                                    {%- endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <ul class="rules-notes-list">
+                            <li><strong>Cálculo sobre Media Proyectada:</strong> La indemnización se abona según la media resultante <strong>después</strong> de aplicar la penalización <code>Ab</code> de fin de temporada.</li>
+                            <li><strong>Riesgo económico en futuros jubilados:</strong> Si un jugador de 36 años (o 38 GK) pierde 1 punto entero de media por falta de minutos, su club percibe el escalón inferior de indemnización.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="ret-toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script id="retiradas-bootstrap-data" type="application/json">{{ {"jugadores": informe.jugadores, "ingresos_map": informe.normativa.ingresos_map, "temporada": informe.temporada} | tojson }}</script>
+    {% include '_footer.html' %}
+</body>
+</html>

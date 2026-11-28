@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspector de Fotos - Administración {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #0f172a;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .inspector-page-header {
+            min-height: 72px;
+            padding: 14px max(24px, calc((100% - 1440px) / 2));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: #0f172a;
+            color: #fff;
+        }
+        .inspector-page-brand { font-size: 1.05rem; font-weight: 800; }
+        .inspector-page-header a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+        .inspector-page-header a:hover { color: #fff; }
+        @media (max-width: 700px) {
+            .inspector-page-header { padding: 14px 18px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="inspector-page-header">
+        <div class="inspector-page-brand">
+            <i class="fa-solid fa-camera-rotate" style="color: #38bdf8;"></i>
+            Administración · Inspector de Fotos
+        </div>
+        <a href="/admin"><i class="fa-solid fa-arrow-left me-1"></i> Volver al panel</a>
+    </header>
+
+    {% include '_modal_inspector_caras.html' %}
+
+    <style>
+        #modalInspectorCaras.inspector-modal-backdrop {
+            position: static;
+            width: 100%;
+            height: auto;
+            min-height: calc(100vh - 72px);
+            padding: 20px;
+            display: block;
+            background: transparent;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            animation: none;
+        }
+        #modalInspectorCaras .inspector-modal-card {
+            width: 100%;
+            max-width: 1440px;
+            max-height: none;
+            margin: 0 auto;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: visible;
+            animation: none;
+        }
+        #modalInspectorCaras .inspector-modal-header {
+            border-radius: 0;
+        }
+        #modalInspectorCaras .inspector-modal-body {
+            padding: 20px 0;
+            overflow: visible;
+            background: transparent;
+        }
+        #modalInspectorCaras .inspector-grid {
+            display: block;
+            min-height: 0;
+        }
+        #modalInspectorCaras .inspector-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+            align-items: stretch;
+            gap: 0;
+            min-height: 0;
+            padding: 0;
+            border-radius: 0;
+            overflow: hidden;
+            box-shadow: 0 8px 26px rgba(15, 23, 42, 0.12);
+        }
+        #modalInspectorCaras .inspector-card:hover { transform: none; }
+        #modalInspectorCaras .inspector-photo-wrapper {
+            width: 100%;
+            height: min(68vh, 760px);
+            min-height: 420px;
+            margin: 0;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+            background: #0f172a;
+        }
+        #modalInspectorCaras .inspector-photo-img {
+            object-fit: contain;
+            border-radius: 0;
+        }
+        #modalInspectorCaras .inspector-player-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 34px 28px;
+        }
+        #modalInspectorCaras .inspector-player-name {
+            font-size: clamp(1.35rem, 2.4vw, 2rem);
+            text-align: left;
+            margin: 10px 0 6px;
+        }
+        #modalInspectorCaras .inspector-player-sub {
+            font-size: 0.85rem;
+            margin-bottom: 18px;
+        }
+        #modalInspectorCaras .inspector-club-tag { margin-bottom: 24px; }
+        #modalInspectorCaras .inspector-actions-row {
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: auto;
+        }
+        #modalInspectorCaras .inspector-btn-approve,
+        #modalInspectorCaras .inspector-btn-search8 {
+            min-height: 46px;
+            font-size: 0.88rem;
+        }
+        #modalInspectorCaras .inspector-badge-status {
+            z-index: 1;
+            top: 16px;
+            right: calc(min(360px, 25%) + 16px);
+        }
+        #modalInspectorCaras .inspector-pagination-bar {
+            padding: 2px 0 12px;
+        }
+        #modalInspectorCaras .inspector-pagination-bar > div:last-child {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #modalInspectorCaras .inspector-page-btn {
+            min-height: 40px;
+            padding: 8px 16px;
+        }
+        @media (max-width: 800px) {
+            #modalInspectorCaras.inspector-modal-backdrop { padding: 12px; }
+            #modalInspectorCaras .inspector-card { grid-template-columns: 1fr; }
+            #modalInspectorCaras .inspector-photo-wrapper {
+                height: 58vh;
+                min-height: 300px;
+            }
+            #modalInspectorCaras .inspector-player-details { padding: 24px; }
+            #modalInspectorCaras .inspector-badge-status { right: 12px; }
+            #modalInspectorCaras .inspector-actions-row { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 520px) {
+            #modalInspectorCaras .inspector-pagination-bar { align-items: flex-start; }
+            #modalInspectorCaras .inspector-pagination-bar > div:last-child {
+                width: 100%;
+                justify-content: space-between;
+            }
+            #modalInspectorCaras .inspector-page-btn { padding: 8px 10px; }
+            #modalInspectorCaras .inspector-actions-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</body>
+</html>

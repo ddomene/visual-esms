@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Completar Calendario • Admin {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #e11d48;
+            --accent-hover: #be123c;
+            --primera-color: #e11d48;
+            --segunda-color: #0284c7;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        /* HEADER NAVBAR */
+        .admin-nav {
+            background-color: var(--primary);
+            color: white;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+        .nav-brand-badge {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        /* MAIN CONTAINER */
+        .admin-container {
+            max-width: 1200px;
+            margin: 28px auto 60px auto;
+            padding: 0 20px;
+        }
+
+        /* BREADCRUMB */
+        .breadcrumb-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        .breadcrumb-nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .breadcrumb-nav a:hover {
+            color: var(--accent);
+        }
+
+        /* HERO CARD */
+        .hero-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            color: white;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-banner::after {
+            content: "\f073";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 20px;
+            bottom: -30px;
+            font-size: 11rem;
+            color: rgba(255,255,255,0.03);
+            pointer-events: none;
+        }
+        .hero-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
+        }
+        .hero-title i {
+            color: #f59e0b;
+        }
+        .hero-subtitle {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            max-width: 800px;
+            margin: 0 0 20px 0;
+            line-height: 1.6;
+        }
+        .hero-stats {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stat-badge strong {
+            color: #f8fafc;
+        }
+
+        /* CONFIGURATION CARD */
+        .config-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .config-section-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 12px;
+        }
+
+        /* COMPETITION CARDS SELECTOR */
+        .comp-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 640px) {
+            .comp-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+        .comp-radio-label {
+            cursor: pointer;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.2s ease;
+            background: #ffffff;
+            position: relative;
+        }
+        .comp-radio-label:hover {
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+        .comp-radio-label.selected.primera {
+            border-color: var(--primera-color);
+            background: #fff1f2;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.12);
+        }
+        .comp-radio-label.selected.segunda {
+            border-color: var(--segunda-color);
+            background: #f0f9ff;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+        }
+        .comp-radio-label input[type="radio"] {
+            display: none;
+        }
+        .comp-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        .comp-icon.primera {
+            background: #ffe4e6;
+            color: var(--primera-color);
+        }
+        .comp-icon.segunda {
+            background: #e0f2fe;
+            color: var(--segunda-color);
+        }
+        .comp-info h4 {
+            margin: 0 0 2px 0;
+            font-weight: 800;
+            font-size: 1.05rem;
+        }
+        .comp-info p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* FORM CONTROLS */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .form-control-text {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            color: var(--text-main);
+            transition: border-color 0.2s ease;
+            box-sizing: border-box;
+        }
+        .form-control-text:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+        .url-input-container {
+            position: relative;
+            display: flex;
+            gap: 8px;
+        }
+        .url-input-container input {
+            flex: 1;
+        }
+        .quick-presets {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-preset {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-preset:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        /* RANGE INPUTS */
+        .range-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 640px) {
+            .range-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .helper-text {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* CHECKBOX GUARD */
+        .protect-box {
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .protect-box input[type="checkbox"] {
+            margin-top: 3px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+        .protect-box label {
+            cursor: pointer;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+        .protect-box label strong {
+            display: block;
+            color: var(--primary);
+            margin-bottom: 2px;
+        }
+
+        /* ACTION BUTTONS */
+        .actions-bar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding-top: 10px;
+        }
+        .btn-preview {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+        }
+        .btn-preview:hover {
+            background: #020617;
+            transform: translateY(-1px);
+        }
+        .btn-preview:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-save {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+        }
+        .btn-save:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+        }
+        .btn-save:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* PREVIEW AREA */
+        .preview-container {
+            display: none;
+            margin-top: 32px;
+        }
+        .preview-header {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .preview-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .preview-pill-count {
+            background: #ede9fe;
+            color: #6d28d9;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        /* ROUND ACCORDION / CARDS */
+        .round-preview-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+        .round-preview-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .round-preview-number {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .round-status-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .round-status-badge.new {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        .round-status-badge.exists {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        /* MATCH GRID */
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
+        }
+        .match-preview-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .team-side {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .team-side.away {
+            justify-content: flex-end;
+            text-align: right;
+        }
+        .team-side img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .vs-badge {
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        /* SPINNER */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* TOAST NOTIFICATION */
+        .toast-notify {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #0f172a;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        .toast-notify.show {
+            display: flex;
+        }
+        .toast-notify.success {
+            background: #15803d;
+        }
+        .toast-notify.error {
+            background: #be123c;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR ADMIN -->
+    <header class="admin-nav">
+        <a href="/admin/dashboard" class="nav-brand">
+            <span class="nav-brand-badge">{{ site_name }} ADMIN</span>
+            <span>Completar Calendario</span>
+        </a>
+        <div class="nav-links">
+            <a href="/admin/calendario" class="nav-btn"><i class="fa-solid fa-calendar"></i> Calendario Oficial</a>
+            <a href="/admin/dashboard" class="nav-btn"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+            <a href="/" class="nav-btn" target="_blank"><i class="fa-solid fa-globe"></i> Web Pública</a>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        <!-- BREADCRUMB -->
+        <nav class="breadcrumb-nav">
+            <a href="/admin/dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+            <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i>
+            <span>Completar Calendario (Gesliga)</span>
+        </nav>
+
+        <!-- HERO BANNER -->
+        <section class="hero-banner">
+            <h1 class="hero-title"><i class="fa-solid fa-calendar-plus"></i> Completar Calendario Oficial</h1>
+            <p class="hero-subtitle">
+                Importa y programa automáticamente las jornadas futuras de <strong>Primera</strong> o <strong>Segunda División</strong> desde el calendario de Gesliga. Los partidos se generarán en formato de enfrentamiento (<strong>VS</strong>) y estarán disponibles en las vistas públicas de la liga sin alterar la clasificación ni las jornadas ya disputadas.
+            </p>
+            <div class="hero-stats">
+                <span class="stat-badge"><i class="fa-solid fa-shield-halved" style="color: #fb7185;"></i> 1ª División: <strong>{{ j_jugadas_primera }} jugadas</strong> (Sugerido J{{ j_jugadas_primera + 1 }} a 30)</span>
+                <span class="stat-badge"><i class="fa-solid fa-shield" style="color: #38bdf8;"></i> 2ª División: <strong>{{ j_jugadas_segunda }} jugadas</strong> (Sugerido J{{ j_jugadas_segunda + 1 }} a 30)</span>
+                <span class="stat-badge"><i class="fa-solid fa-calendar-check" style="color: #34d399;"></i> Temporada Activa: <strong>2026/2027</strong></span>
+            </div>
+        </section>
+
+        <!-- FORMULARIO DE IMPORTACIÓN -->
+        <div class="config-card">
+            <div class="config-section-title">
+                <i class="fa-solid fa-sliders" style="color: var(--accent);"></i>
+                Parámetros de Importación
+            </div>
+
+            <!-- SELECTOR DE COMPETICIÓN -->
+            <label class="form-label">1. Selecciona la Competición de Destino:</label>
+            <div class="comp-selector">
+                <label class="comp-radio-label selected primera" id="lbl-primera">
+                    <input type="radio" name="competicion" value="Primera" checked onchange="onCompeticionChange('Primera')">
+                    <div class="comp-icon primera">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div class="comp-info">
+                        <h4>Primera División</h4>
+                        <p>16 equipos • 30 Jornadas • {{ j_jugadas_primera }} disputadas</p>
+                    </div>
+                </label>
+
+                <label class="comp-radio-label segunda" id="lbl-segunda">
+                    <input type="radio" name="competicion" value="Segunda" onchange="onCompeticionChange('Segunda')">
+                    <div class="comp-icon segunda">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div class="comp-info">
+                        <h4>Segunda División</h4>
+                        <p>16 equipos • 30 Jornadas • {{ j_jugadas_segunda }} disputadas</p>
+                    </div>
+                </label>
+            </div>
+
+            <!-- URL DE GESLIGA -->
+            <div class="form-group">
+                <label for="gesligaUrl" class="form-label">2. Enlace al Calendario de Gesliga:</label>
+                <div class="url-input-container">
+                    <input type="url" id="gesligaUrl" class="form-control-text" placeholder="https://gesliga.com/Calendario.aspx?Liga=..." value="{{ default_primera_url }}">
+                    <button type="button" class="btn-preset" onclick="pegarPortapapeles()" title="Pegar del portapapeles">
+                        <i class="fa-solid fa-paste"></i> Pegar
+                    </button>
+                </div>
+                <div class="quick-presets">
+                    {% if default_primera_url %}
+                    <button type="button" class="btn-preset" onclick="setPreset('Primera', '{{ default_primera_url }}', {{ j_jugadas_primera + 1 }}, 30)">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Cargar URL Primera guardada
+                    </button>
+                    {% endif %}
+                    {% if default_segunda_url %}
+                    <button type="button" class="btn-preset" onclick="setPreset('Segunda', '{{ default_segunda_url }}', {{ j_jugadas_segunda + 1 }}, 30)">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Cargar URL Segunda guardada
+                    </button>
+                    {% endif %}
+                    <a href="/admin/enlaces" class="btn-preset" style="text-decoration: none;">
+                        <i class="fa-solid fa-sliders"></i> Configurar URLs en Admin
+                    </a>
+                </div>
+                <div class="helper-text">Se consultará el calendario completo publicado en Gesliga con los 8 emparejamientos por jornada.</div>
+            </div>
+
+            <!-- RANGO DE JORNADAS -->
+            <div class="form-group">
+                <label class="form-label">3. Rango de Jornadas a Importar:</label>
+                <div class="range-grid">
+                    <div>
+                        <label for="jInicio" class="form-label" style="font-weight: 600; font-size: 0.8rem; color: var(--text-muted);">Jornada Inicial:</label>
+                        <input type="number" id="jInicio" class="form-control-text" min="1" max="30" value="{{ j_jugadas_primera + 1 }}">
+                        <div class="helper-text" id="helperInicio">Comienza a partir de la jornada {{ j_jugadas_primera + 1 }}</div>
+                    </div>
+                    <div>
+                        <label for="jFin" class="form-label" style="font-weight: 600; font-size: 0.8rem; color: var(--text-muted);">Jornada Final:</label>
+                        <input type="number" id="jFin" class="form-control-text" min="1" max="30" value="30">
+                        <div class="helper-text">Hasta el final del campeonato regular (Jornada 30)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROTECCIÓN DE RESULTADOS -->
+            <div class="protect-box">
+                <input type="checkbox" id="checkProteger" checked>
+                <label for="checkProteger">
+                    <strong><i class="fa-solid fa-shield-check" style="color: #16a34a;"></i> Proteger jornadas ya disputadas (Recomendado)</strong>
+                    Si alguna jornada dentro del rango ya contiene actas o marcadores registrados en el sistema, no se sobreescribirá para no perder datos históricos ni estadísticas de partidos.
+                </label>
+            </div>
+
+            <!-- BARRA DE ACCIONES -->
+            <div class="actions-bar">
+                <button type="button" id="btnPrevisualizar" class="btn-preview" onclick="ejecutarPrevisualizacion()">
+                    <i class="fa-solid fa-magnifying-glass"></i> Pre-visualizar Calendario
+                </button>
+                <button type="button" id="btnGuardar" class="btn-save" onclick="ejecutarGuardado()" disabled>
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Guardar y Completar Calendario
+                </button>
+                <span id="saveNotice" style="display: none; font-size: 0.85rem; color: #16a34a; font-weight: 700;">
+                    <i class="fa-solid fa-check-circle"></i> ¡Jornadas guardadas con éxito!
+                </span>
+            </div>
+        </div>
+
+        <!-- CONTENEDOR DE PRE-VISUALIZACIÓN -->
+        <div id="previewArea" class="preview-container">
+            <div class="preview-header">
+                <div>
+                    <h3 class="preview-title">
+                        <i class="fa-solid fa-calendar-days" style="color: #3b82f6;"></i>
+                        Pre-visualización de Enfrentamientos
+                    </h3>
+                    <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: var(--text-muted);">
+                        Verifica los emparejamientos y escudos antes de guardar definitivamente en el sistema.
+                    </p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span id="previewCountBadge" class="preview-pill-count">0 Jornadas</span>
+                    <button type="button" class="btn-save" onclick="ejecutarGuardado()" style="padding: 9px 18px; font-size: 0.88rem;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Confirmar y Guardar
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONTENEDOR DINÁMICO DE JORNADAS -->
+            <div id="previewList"></div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIÓN -->
+    <div id="toastNotify" class="toast-notify">
+        <i id="toastIcon" class="fa-solid fa-check"></i>
+        <span id="toastMsg">Operación completada</span>
+    </div>
+
+    <script>
+        let partidosCargados = null;
+        let competicionActual = 'Primera';
+
+        const jJugadasPrimera = {{ j_jugadas_primera }};
+        const jJugadasSegunda = {{ j_jugadas_segunda }};
+
+        function onCompeticionChange(comp) {
+            competicionActual = comp;
+            const lblPri = document.getElementById('lbl-primera');
+            const lblSeg = document.getElementById('lbl-segunda');
+            const urlInput = document.getElementById('gesligaUrl');
+            const jIniInput = document.getElementById('jInicio');
+
+            if (comp === 'Primera') {
+                lblPri.classList.add('selected', 'primera');
+                lblSeg.classList.remove('selected', 'segunda');
+                urlInput.value = '{{ default_primera_url }}';
+                jIniInput.value = Math.min(30, jJugadasPrimera + 1);
+                document.getElementById('helperInicio').textContent = `Comienza a partir de la jornada ${jJugadasPrimera + 1}`;
+            } else {
+                lblSeg.classList.add('selected', 'segunda');
+                lblPri.classList.remove('selected', 'primera');
+                urlInput.value = '{{ default_segunda_url }}';
+                jIniInput.value = Math.min(30, jJugadasSegunda + 1);
+                document.getElementById('helperInicio').textContent = `Comienza a partir de la jornada ${jJugadasSegunda + 1}`;
+            }
+
+            // Resetear pre-visualización si cambia la competición
+            partidosCargados = null;
+            document.getElementById('btnGuardar').disabled = true;
+            document.getElementById('previewArea').style.display = 'none';
+        }
+
+        function setPreset(comp, url, inicio, fin) {
+            document.querySelector(`input[name="competicion"][value="${comp}"]`).checked = true;
+            onCompeticionChange(comp);
+            document.getElementById('gesligaUrl').value = url;
+            document.getElementById('jInicio').value = inicio;
+            document.getElementById('jFin').value = fin;
+        }
+
+        async function pegarPortapapeles() {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    document.getElementById('gesligaUrl').value = text.trim();
+                    showToast('URL pegada correctamente', 'success');
+                }
+            } catch (err) {
+                showToast('No se pudo acceder al portapapeles. Pégala manualmente.', 'error');
+            }
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toastNotify');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = msg;
+            toast.className = `toast-notify show ${type}`;
+            toastIcon.className = type === 'success' ? 'fa-solid fa-check' : 'fa-solid fa-circle-exclamation';
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4500);
+        }
+
+        async function ejecutarPrevisualizacion() {
+            const url = document.getElementById('gesligaUrl').value.trim();
+            const jInicio = parseInt(document.getElementById('jInicio').value, 10);
+            const jFin = parseInt(document.getElementById('jFin').value, 10);
+            const comp = document.querySelector('input[name="competicion"]:checked').value;
+            const btnPrev = document.getElementById('btnPrevisualizar');
+
+            if (!url) {
+                showToast('Por favor, introduce la URL de Gesliga.', 'error');
+                return;
+            }
+            if (isNaN(jInicio) || isNaN(jFin) || jInicio < 1 || jFin > 30 || jInicio > jFin) {
+                showToast('Rango de jornadas inválido (debe ser entre 1 y 30).', 'error');
+                return;
+            }
+
+            btnPrev.disabled = true;
+            btnPrev.innerHTML = '<span class="spinner"></span> Descargando de Gesliga...';
+
+            try {
+                const resp = await fetch('/api/admin/completar-calendario/previsualizar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        url: url,
+                        competicion: comp,
+                        j_inicio: jInicio,
+                        j_fin: jFin
+                    })
+                });
+
+                const data = await resp.json();
+                if (!resp.ok || !data.success) {
+                    throw new Error(data.error || 'Error al descargar el calendario');
+                }
+
+                partidosCargados = data.calendario;
+                renderizarPrevisualizacion(data);
+                showToast(`Se han pre-visualizado ${data.total_jornadas} jornadas correctamente.`, 'success');
+                document.getElementById('btnGuardar').disabled = false;
+            } catch (err) {
+                console.error(err);
+                showToast(`Error: ${err.message}`, 'error');
+            } finally {
+                btnPrev.disabled = false;
+                btnPrev.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Pre-visualizar Calendario';
+            }
+        }
+
+        function renderizarPrevisualizacion(data) {
+            const previewArea = document.getElementById('previewArea');
+            const previewList = document.getElementById('previewList');
+            const countBadge = document.getElementById('previewCountBadge');
+
+            previewArea.style.display = 'block';
+            previewList.innerHTML = '';
+            countBadge.textContent = `${data.total_jornadas} Jornadas (${data.total_partidos} Partidos)`;
+
+            const jornadas = data.jornadas || [];
+            if (jornadas.length === 0) {
+                previewList.innerHTML = `
+                    <div style="background: white; border-radius: 12px; padding: 32px; text-align: center; border: 1px solid var(--border);">
+                        <i class="fa-solid fa-calendar-xmark" style="font-size: 2.5rem; color: #cbd5e1; margin-bottom: 12px; display: block;"></i>
+                        <h4 style="font-weight: 800; color: var(--primary);">No se encontraron jornadas en el rango seleccionado</h4>
+                    </div>
+                `;
+                return;
+            }
+
+            jornadas.forEach(j => {
+                const card = document.createElement('div');
+                card.className = 'round-preview-card';
+
+                const statusClass = j.ya_jugada ? 'exists' : 'new';
+                const statusIcon = j.ya_jugada ? 'fa-shield-halved' : 'fa-sparkles';
+                const statusText = j.ya_jugada ? 'Jornada ya disputada (Se protegerá)' : 'Programada para importar';
+
+                let matchesHtml = '';
+                (j.partidos || []).forEach(p => {
+                    matchesHtml += `
+                        <div class="match-preview-item">
+                            <div class="team-side" title="${p.local}">
+                                <img src="/static/escudos/${p.escudo_local}" alt="${p.local}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                <span>${p.local}</span>
+                            </div>
+                            <span class="vs-badge">VS</span>
+                            <div class="team-side away" title="${p.visitante}">
+                                <span>${p.visitante}</span>
+                                <img src="/static/escudos/${p.escudo_vis}" alt="${p.visitante}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                            </div>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="round-preview-top">
+                        <div class="round-preview-number">
+                            <i class="fa-solid fa-futbol" style="color: ${competicionActual === 'Primera' ? '#e11d48' : '#0284c7'};"></i>
+                            Jornada ${j.numero} — ${competicionActual} División
+                        </div>
+                        <span class="round-status-badge ${statusClass}">
+                            <i class="fa-solid ${statusIcon}"></i> ${statusText}
+                        </span>
+                    </div>
+                    <div class="matches-grid">
+                        ${matchesHtml}
+                    </div>
+                `;
+
+                previewList.appendChild(card);
+            });
+
+            // Scroll suave hasta la pre-visualización
+            previewArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        async function ejecutarGuardado() {
+            if (!partidosCargados) {
+                showToast('Primero debes pre-visualizar el calendario.', 'error');
+                return;
+            }
+
+            const comp = document.querySelector('input[name="competicion"]:checked').value;
+            const jInicio = parseInt(document.getElementById('jInicio').value, 10);
+            const jFin = parseInt(document.getElementById('jFin').value, 10);
+            const proteger = document.getElementById('checkProteger').checked;
+            const btnSave = document.getElementById('btnGuardar');
+
+            const msgConfirm = `¿Deseas guardar el calendario de ${comp} División desde la Jornada ${jInicio} hasta la ${jFin}?${proteger ? '\nLas jornadas con resultados jugados no se modificarán.' : ''}`;
+            if (!confirm(msgConfirm)) {
+                return;
+            }
+
+            btnSave.disabled = true;
+            btnSave.innerHTML = '<span class="spinner"></span> Guardando en el servidor...';
+
+            try {
+                const resp = await fetch('/api/admin/completar-calendario/guardar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        competicion: comp,
+                        partidos: partidosCargados,
+                        j_inicio: jInicio,
+                        j_fin: jFin,
+                        sobrescribir_jugadas: !proteger
+                    })
+                });
+
+                const data = await resp.json();
+                if (!resp.ok || !data.success) {
+                    throw new Error(data.error || 'Error al guardar el calendario');
+                }
+
+                showToast(`¡Calendario guardado con éxito! Creadas: ${data.resumen.total_creadas} jornadas.`, 'success');
+
+                const notice = document.getElementById('saveNotice');
+                notice.style.display = 'inline-flex';
+                notice.innerHTML = `
+                    <i class="fa-solid fa-check-circle"></i> ¡Guardado! 
+                    <a href="/${comp.toLowerCase()}" target="_blank" style="margin-left: 8px; color: #16a34a; text-decoration: underline;">
+                        Ver en ${comp} División <i class="fa-solid fa-external-link" style="font-size: 0.75rem;"></i>
+                    </a>
+                `;
+
+                // Recargar pre-visualización
+                setTimeout(() => {
+                    ejecutarPrevisualizacion();
+                }, 1500);
+
+            } catch (err) {
+                console.error(err);
+                showToast(`Error al guardar: ${err.message}`, 'error');
+            } finally {
+                btnSave.disabled = false;
+                btnSave.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Guardar y Completar Calendario';
+            }
+        }
+    </script>
+</body>
+</html>

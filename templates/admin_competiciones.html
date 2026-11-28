@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Competiciones — Admin {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_competiciones.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/admin" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }} <span>Admin</span></h1>
+            </a>
+
+            <div class="nav-actions">
+                <span class="admin-user-pill">
+                    <i class="fa-solid fa-user-shield"></i> {{ admin_user }}
+                </span>
+                <a href="/admin" class="nav-btn">
+                    <i class="fa-solid fa-arrow-left"></i> Volver a Panel Admin
+                </a>
+                <a href="/competiciones" class="nav-btn">
+                    <i class="fa-solid fa-trophy"></i> Ver Front-End Competiciones
+                </a>
+                <a href="/inicio" class="nav-btn">
+                    <i class="fa-solid fa-globe"></i> Portal {{ temporada_actual.id }}
+                </a>
+                <a href="{{ url_for('logout') }}" class="nav-btn logout">
+                    <i class="fa-solid fa-right-from-bracket"></i> Salir
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- HERO -->
+        <section class="cm-hero">
+            <div>
+                <div class="cm-eyebrow">
+                    <i class="fa-solid fa-trophy"></i> {{ temporada_actual.nombre }} • Gestión de Competiciones
+                </div>
+                <h2 class="cm-hero-title">
+                    Competiciones y <span>Plantillas Oficiales</span>
+                </h2>
+                <p class="cm-hero-desc">
+                    Consulta el formato detallado de cada torneo activo (en modo solo lectura), crea nuevas Ligas o Copas con reglas a medida, o diseña plantillas reutilizables para acelerar la creación de futuras ediciones.
+                </p>
+            </div>
+
+            <div class="cm-hero-actions">
+                <button type="button" id="btnOpenNewComp" class="cm-btn-primary">
+                    <i class="fa-solid fa-plus"></i> Nueva Competición
+                </button>
+                <button type="button" id="btnOpenNewTpl" class="cm-btn-secondary">
+                    <i class="fa-solid fa-layer-group"></i> Nueva Plantilla
+                </button>
+            </div>
+        </section>
+
+        <!-- BARRA DE PESTAÑAS Y FILTROS -->
+        <div class="cm-toolbar">
+            <div class="cm-tabs" role="tablist">
+                <button type="button" class="cm-tab is-active" data-tab="competiciones" role="tab" aria-selected="true">
+                    <i class="fa-solid fa-trophy"></i> Competiciones Actuales
+                    <span class="tab-count" id="countComps">{{ competiciones|length }}</span>
+                </button>
+                <button type="button" class="cm-tab" data-tab="plantillas" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-layer-group"></i> Plantillas de Formato
+                    <span class="tab-count" id="countTpls">{{ plantillas|length }}</span>
+                </button>
+            </div>
+
+            <div class="cm-filter-pills">
+                <button type="button" class="cm-filter-btn is-active" data-type-filter="all">Todas</button>
+                <button type="button" class="cm-filter-btn" data-type-filter="liga">Ligas</button>
+                <button type="button" class="cm-filter-btn" data-type-filter="copa">Copas</button>
+            </div>
+        </div>
+
+        <!-- PANEL 1: COMPETICIONES ACTIVAS -->
+        <section id="panelCompeticiones">
+            <div id="gridCompeticiones" class="cm-grid"></div>
+        </section>
+
+        <!-- PANEL 2: PLANTILLAS DE COMPETICIÓN -->
+        <section id="panelPlantillas" hidden>
+            <div id="gridPlantillas" class="cm-grid"></div>
+        </section>
+    </main>
+
+    <!-- =================================================================
+         MODAL 1: CREAR NUEVA COMPETICIÓN O NUEVA/EDITAR PLANTILLA
+         ================================================================= -->
+    <div id="modalWizard" class="cm-modal-backdrop" hidden>
+        <div class="cm-modal" role="dialog" aria-modal="true" aria-labelledby="wizardModalTitle">
+            <div class="cm-modal-head">
+                <div>
+                    <h3 id="wizardModalTitle" class="cm-modal-title">Crear Nueva Competición</h3>
+                    <p id="wizardModalSub" class="cm-modal-sub">Define el formato completo de Liga o Copa o carga una plantilla existente.</p>
+                </div>
+                <button type="button" class="cm-modal-close" data-close-modal="modalWizard" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="formWizard">
+                <div class="cm-modal-body">
+
+                    <!-- BLOQUE 1: PLANTILLA BASE + TIPO -->
+                    <div class="cm-form-section">
+                        <div class="cm-form-section-title">
+                            <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent);"></i>
+                            1. Tipo de Competición y Plantilla Base
+                        </div>
+
+                        <div id="tplQuickLoadWrap" class="cm-field" style="margin-bottom: 14px;">
+                            <label for="wizardTemplateSelect">Cargar formato desde una Plantilla existente (opcional)</label>
+                            <select id="wizardTemplateSelect" class="cm-select">
+                                <option value="">— Configurar formato desde cero —</option>
+                            </select>
+                            <span class="cm-help">Al seleccionar una plantilla se autorrellenan todas las reglas de formato, color y trofeo. Solo tendrás que elegir equipos y aplicar retoques si los necesitas.</span>
+                        </div>
+
+                        <div class="cm-type-chooser">
+                            <button type="button" class="cm-type-card is-selected" data-choose-type="liga">
+                                <div class="type-ic"><i class="fa-solid fa-table-list"></i></div>
+                                <div>
+                                    <div style="font-weight: 900; font-size: 0.98rem;">Campeonato de Liga</div>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted);">Jornadas regulares, ascensos, descensos, playoff y playout.</div>
+                                </div>
+                            </button>
+                            <button type="button" class="cm-type-card" data-choose-type="copa">
+                                <div class="type-ic"><i class="fa-solid fa-trophy"></i></div>
+                                <div>
+                                    <div style="font-weight: 900; font-size: 0.98rem;">Torneo de Copa</div>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted);">Eliminatoria pura o fase de grupos + cuadro KO prefijado o por sorteo.</div>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div class="cm-grid-2">
+                            <div class="cm-field">
+                                <label for="wizNombre">Nombre oficial *</label>
+                                <input type="text" id="wizNombre" class="cm-input" placeholder="Ej: Tercera División {{ site_name }} / Copa de Verano" required>
+                            </div>
+                            <div class="cm-field">
+                                <label for="wizCategoria">Subtítulo / Categoría</label>
+                                <input type="text" id="wizCategoria" class="cm-input" placeholder="Ej: Torneo Oficial, Categoría Bronce...">
+                            </div>
+                        </div>
+
+                        <div class="cm-field" style="margin-top: 12px;">
+                            <label for="wizDescripcion">Descripción breve (visible en el Front-End)</label>
+                            <textarea id="wizDescripcion" class="cm-textarea" rows="2" placeholder="Describe brevemente el espíritu y formato de la competición..."></textarea>
+                        </div>
+
+                        <div class="cm-grid-2" style="margin-top: 12px;">
+                            <div class="cm-field">
+                                <label>Color temático en el Front-End</label>
+                                <div id="wizSwatches" class="cm-swatches"></div>
+                            </div>
+                            <div class="cm-field">
+                                <label>Trofeo oficial</label>
+                                <div id="wizTrophies" class="cm-trophy-picker"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 2A: FORMULARIO ESPECÍFICO DE LIGA -->
+                    <div id="sectionLiga" class="cm-form-section">
+                        <div class="cm-form-section-title">
+                            <i class="fa-solid fa-table-list" style="color: var(--cyan);"></i>
+                            2. Configuración de Formato — Liga
+                        </div>
+
+                        <div class="cm-grid-3">
+                            <div class="cm-field">
+                                <label for="ligaNumEquipos">Número de equipos (2–32)</label>
+                                <input type="number" id="ligaNumEquipos" class="cm-input" min="2" max="32" value="16">
+                            </div>
+                            <div class="cm-field">
+                                <label for="ligaVueltas">Sistema de competición</label>
+                                <select id="ligaVueltas" class="cm-select">
+                                    <option value="ida_vuelta">Ida y Vuelta</option>
+                                    <option value="ida">Solo Ida</option>
+                                </select>
+                            </div>
+                            <div class="cm-field">
+                                <label>Jornadas calculadas</label>
+                                <input type="text" id="ligaTotalJornadasPreview" class="cm-input" value="30 jornadas" readonly>
+                            </div>
+                        </div>
+
+                        <div id="ligaGenerarCalWrap" class="cm-check-card">
+                            <label class="cm-check-toggle">
+                                <input type="checkbox" id="ligaGenerarCal" checked>
+                                Generar automáticamente el calendario completo ahora (algoritmo Berger en ficheros ESMS)
+                            </label>
+                        </div>
+
+                        <!-- DESCENSOS -->
+                        <div class="cm-check-card">
+                            <label class="cm-check-toggle">
+                                <input type="checkbox" id="ligaTieneDescensos">
+                                ¿Esta liga tiene descensos?
+                            </label>
+                            <div id="ligaDescensosPanel" class="cm-subpanel" hidden>
+                                <div class="cm-grid-2">
+                                    <div class="cm-field">
+                                        <label for="ligaDescDirectos">Posiciones de descenso directo</label>
+                                        <input type="text" id="ligaDescDirectos" class="cm-input" placeholder="Ej: 15-16 ó 15, 16">
+                                        <span class="cm-help">Usa rangos (15-16) o números separados por coma.</span>
+                                    </div>
+                                    <div class="cm-field" style="justify-content: center;">
+                                        <label class="cm-check-toggle" style="margin-top: 16px;">
+                                            <input type="checkbox" id="ligaTienePlayout">
+                                            Incluye Playoff de Permanencia (Playout)
+                                        </label>
+                                    </div>
+                                </div>
+                                <div id="ligaPlayoutSub" class="cm-grid-2" style="margin-top: 12px;" hidden>
+                                    <div class="cm-field">
+                                        <label for="ligaPlayoutPos">Posiciones que juegan Playoff de permanencia</label>
+                                        <input type="text" id="ligaPlayoutPos" class="cm-input" placeholder="Ej: 13-14">
+                                    </div>
+                                    <div class="cm-field">
+                                        <label for="ligaPlayoutFormato">Formato del Playoff de permanencia</label>
+                                        <select id="ligaPlayoutFormato" class="cm-select">
+                                            <option value="ida_vuelta">Ida y Vuelta</option>
+                                            <option value="partido_unico">Partido Único</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ASCENSOS -->
+                        <div class="cm-check-card">
+                            <label class="cm-check-toggle">
+                                <input type="checkbox" id="ligaTieneAscensos">
+                                ¿Esta liga tiene ascensos?
+                            </label>
+                            <div id="ligaAscensosPanel" class="cm-subpanel" hidden>
+                                <div class="cm-grid-2">
+                                    <div class="cm-field">
+                                        <label for="ligaAscDirectos">Posiciones de ascenso directo</label>
+                                        <input type="text" id="ligaAscDirectos" class="cm-input" placeholder="Ej: 1-2 ó 1, 2">
+                                    </div>
+                                    <div class="cm-field" style="justify-content: center;">
+                                        <label class="cm-check-toggle" style="margin-top: 16px;">
+                                            <input type="checkbox" id="ligaTienePlayoff">
+                                            Incluye Playoff de Ascenso
+                                        </label>
+                                    </div>
+                                </div>
+                                <div id="ligaPlayoffSub" style="margin-top: 12px;" hidden>
+                                    <div class="cm-grid-2">
+                                        <div class="cm-field">
+                                            <label for="ligaPoLibran">Posiciones que libran la 1ª fase (pase directo)</label>
+                                            <input type="text" id="ligaPoLibran" class="cm-input" placeholder="Ej: 3-4 (dejar vacío si todos juegan 1ª fase)">
+                                        </div>
+                                        <div class="cm-field">
+                                            <label for="ligaPoJuegan">Posiciones que juegan la 1ª fase del Playoff</label>
+                                            <input type="text" id="ligaPoJuegan" class="cm-input" placeholder="Ej: 5-8 ó 3-6">
+                                        </div>
+                                    </div>
+                                    <div class="cm-grid-2" style="margin-top: 10px;">
+                                        <div class="cm-field">
+                                            <label for="ligaPoEmp">Cruces del Playoff</label>
+                                            <select id="ligaPoEmp" class="cm-select">
+                                                <option value="mejor_vs_peor">Prefijado (Mejor vs Peor clasificado)</option>
+                                                <option value="sorteo">Sorteo puro</option>
+                                            </select>
+                                        </div>
+                                        <div class="cm-field">
+                                            <label for="ligaPoFormato">Formato de eliminatorias</label>
+                                            <select id="ligaPoFormato" class="cm-select">
+                                                <option value="ida_vuelta">Ida y Vuelta</option>
+                                                <option value="partido_unico">Partido Único</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PREVIEW EN VIVO DE ZONAS -->
+                        <div style="margin-top: 14px;">
+                            <div style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: #475569;">
+                                Previsualización de zonas en la clasificación:
+                            </div>
+                            <div id="ligaZonesPreview" class="cm-zones-preview"></div>
+                            <div id="ligaZonesWarning" class="cm-alert is-error" hidden></div>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 2B: FORMULARIO ESPECÍFICO DE COPA -->
+                    <div id="sectionCopa" class="cm-form-section" hidden>
+                        <div class="cm-form-section-title">
+                            <i class="fa-solid fa-trophy" style="color: var(--gold);"></i>
+                            2. Configuración de Formato — Copa
+                        </div>
+
+                        <div class="cm-grid-2">
+                            <div class="cm-field">
+                                <label for="copaSubtipo">Tipo de Copa</label>
+                                <select id="copaSubtipo" class="cm-select">
+                                    <option value="eliminatoria_pura">Eliminatoria Pura (KO directa)</option>
+                                    <option value="grupos_eliminatoria">Fase de Grupos / Liguilla + Eliminatoria</option>
+                                </select>
+                            </div>
+                            <div class="cm-field">
+                                <label for="copaNumEquipos">Número total de equipos (2–32)</label>
+                                <input type="number" id="copaNumEquipos" class="cm-input" min="2" max="32" value="16">
+                            </div>
+                        </div>
+
+                        <!-- SUBPANEL FASE DE GRUPOS -->
+                        <div id="copaGruposPanel" class="cm-check-card" hidden>
+                            <div style="font-weight: 900; font-size: 0.88rem; margin-bottom: 10px; color: var(--primary);">
+                                <i class="fa-solid fa-layer-group" style="color: var(--indigo);"></i> Configuración de la Fase de Grupos
+                            </div>
+                            <div class="cm-grid-3">
+                                <div class="cm-field">
+                                    <label for="copaEqPorGrupo">Equipos por grupo</label>
+                                    <input type="number" id="copaEqPorGrupo" class="cm-input" min="2" max="32" value="4">
+                                    <span id="copaGruposCalc" class="cm-help">4 grupos de 4 equipos</span>
+                                </div>
+                                <div class="cm-field">
+                                    <label for="copaModalidadGrupos">Partidos en fase de grupos</label>
+                                    <select id="copaModalidadGrupos" class="cm-select">
+                                        <option value="ida">Solo Ida</option>
+                                        <option value="ida_vuelta">Ida y Vuelta</option>
+                                        <option value="jornadas_fijas">Número determinado de jornadas</option>
+                                    </select>
+                                </div>
+                                <div id="copaJornadasFijasWrap" class="cm-field" hidden>
+                                    <label for="copaJornadasFijas">Nº de jornadas determinadas</label>
+                                    <input type="number" id="copaJornadasFijas" class="cm-input" min="1" max="30" value="4">
+                                </div>
+                            </div>
+                            <div class="cm-grid-2" style="margin-top: 10px;">
+                                <div class="cm-field">
+                                    <label for="copaClasifGrupo">Clasificados a eliminatorias por grupo</label>
+                                    <input type="number" id="copaClasifGrupo" class="cm-input" min="1" max="24" value="2">
+                                </div>
+                                <div class="cm-field">
+                                    <label for="copaMejoresTerceros">Mejores terceros adicionales (opcional)</label>
+                                    <input type="number" id="copaMejoresTerceros" class="cm-input" min="0" max="16" value="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ELIMINATORIAS -->
+                        <div class="cm-check-card">
+                            <div style="font-weight: 900; font-size: 0.88rem; margin-bottom: 10px; color: var(--primary);">
+                                <i class="fa-solid fa-diagram-project" style="color: var(--accent);"></i> Sistema de Eliminatorias (Cuadro KO)
+                            </div>
+                            <div class="cm-grid-3">
+                                <div class="cm-field">
+                                    <label for="copaFormatoPartido">Formato de eliminatorias</label>
+                                    <select id="copaFormatoPartido" class="cm-select">
+                                        <option value="partido_unico">Partido Único</option>
+                                        <option value="ida_vuelta">Ida y Vuelta</option>
+                                    </select>
+                                </div>
+                                <div class="cm-field">
+                                    <label for="copaDetCruces">Determinación de cruces KO</label>
+                                    <select id="copaDetCruces" class="cm-select">
+                                        <option value="sorteo_puro">Sorteo Puro</option>
+                                        <option value="prefijado">Prefijados (Estilo Mundial / Llave fija)</option>
+                                    </select>
+                                </div>
+                                <div id="copaEsqPrefWrap" class="cm-field" hidden>
+                                    <label for="copaEsqPrefijado">Esquema prefijado</label>
+                                    <select id="copaEsqPrefijado" class="cm-select">
+                                        <option value="mundial">Estilo Mundial (1ºA vs 2ºB, 1ºB vs 2ºA…)</option>
+                                        <option value="clasificacion_general">Ranking General (1º vs Último…)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <label class="cm-check-toggle" style="margin-top: 10px; font-size: 0.82rem;">
+                                <input type="checkbox" id="copaFinalUnico" checked>
+                                Disputar la Gran Final siempre a partido único
+                            </label>
+
+                            <div id="copaRondasPreview" class="cm-help" style="margin-top: 10px; font-weight: 700; color: var(--primary);"></div>
+                        </div>
+
+                        <!-- MOMENTO DEL SORTEO (solo en modo creación de competición) -->
+                        <div id="copaSorteoWrap" class="cm-check-card">
+                            <div class="cm-field">
+                                <label for="copaSorteoInicial">Sorteo inicial (Fase de Grupos o 1ª Ronda Eliminatoria)</label>
+                                <select id="copaSorteoInicial" class="cm-select">
+                                    <option value="ahora_auto">Realizar sorteo ahora automáticamente</option>
+                                    <option value="ahora_manual">Definir sorteo ahora manualmente</option>
+                                    <option value="mas_adelante">Dejar para más adelante (a mano o automáticamente)</option>
+                                </select>
+                            </div>
+                            <div id="copaManualDrawEditor" class="cm-manual-draw-box" hidden></div>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 3: SELECCIÓN DE EQUIPOS (solo modo competición) -->
+                    <div id="sectionEquipos" class="cm-form-section">
+                        <div class="cm-form-section-title">
+                            <i class="fa-solid fa-shield-halved" style="color: var(--emerald);"></i>
+                            3. Equipos Participantes
+                            <span id="teamsCounterBadge" class="cm-pill is-status" style="margin-left: auto;">0 / 16 seleccionados</span>
+                        </div>
+
+                        <div class="cm-teams-bar">
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <button type="button" class="cm-btn-ghost cm-btn-sm" data-preset-teams="div1">1ª División (16)</button>
+                                <button type="button" class="cm-btn-ghost cm-btn-sm" data-preset-teams="div2">2ª División (16)</button>
+                                <button type="button" class="cm-btn-ghost cm-btn-sm" data-preset-teams="all">Todos (32)</button>
+                                <button type="button" class="cm-btn-ghost cm-btn-sm" data-preset-teams="clear">Limpiar</button>
+                            </div>
+                            <input type="search" id="teamsSearchInput" class="cm-input" placeholder="Buscar club..." style="max-width: 210px; padding: 6px 10px;">
+                        </div>
+
+                        <div id="teamsPickerGrid" class="cm-teams-grid"></div>
+
+                        <label class="cm-check-toggle" style="margin-top: 14px; font-size: 0.82rem;">
+                            <input type="checkbox" id="wizSaveAlsoAsTemplate">
+                            Guardar también este formato como nueva Plantilla reutilizable
+                        </label>
+                    </div>
+
+                    <div id="wizardFeedback" class="cm-alert" hidden></div>
+                </div>
+
+                <div class="cm-modal-foot">
+                    <button type="button" class="cm-btn-ghost" data-close-modal="modalWizard">Cancelar</button>
+                    <button type="submit" id="btnWizardSubmit" class="cm-btn-primary">
+                        <i class="fa-solid fa-check"></i> Crear Competición
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL 2: FICHA DETALLADA DE COMPETICIÓN EXISTENTE (SOLO LECTURA)
+         ================================================================= -->
+    <div id="modalDetail" class="cm-modal-backdrop" hidden>
+        <div class="cm-modal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+            <div class="cm-modal-head" id="detailModalHead">
+                <div>
+                    <h3 id="detailModalTitle" class="cm-modal-title">Detalle de Competición</h3>
+                    <p id="detailModalSub" class="cm-modal-sub">Formato oficial congelado — Solo lectura</p>
+                </div>
+                <button type="button" class="cm-modal-close" data-close-modal="modalDetail" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="detailModalBody" class="cm-modal-body"></div>
+
+            <div id="detailModalFoot" class="cm-modal-foot"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>{{ site_footer }}</p>
+        </div>
+    </footer>
+
+    <script id="cmBootstrapData" type="application/json">
+        {{ {
+            "competiciones": competiciones,
+            "plantillas": plantillas,
+            "paletas": paletas,
+            "trofeos": trofeos,
+            "equipos": equipos_lista,
+            "temporada": temporada_actual
+        } | tojson }}
+    </script>
+    <script defer src="{{ url_for('static', filename='admin_competiciones.js') }}"></script>
+</body>
+</html>

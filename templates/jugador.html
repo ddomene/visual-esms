@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ site_name }} - {{ jugador }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+<link rel="stylesheet" href="/static/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="grafico-data" type="application/json">
+{
+  "labels": {{ labels | tojson }},
+  "st": {{ st | tojson }},
+  "tk": {{ tk | tojson }},
+  "ps": {{ ps | tojson }},
+  "sh": {{ sh | tojson }},
+  "kab": {{ kab | tojson }},
+  "tab": {{ tab | tojson }},
+  "pab": {{ pab | tojson }},
+  "sab": {{ sab | tojson }},
+  "potencial": {{ (potenciales_hist if potenciales_hist is defined else []) | tojson }},
+  "rol": {{ posicion | tojson }},
+  "gam": [{% for h in historial %}{{ h.stats[12]|int }}{{ "," if not loop.last }}{% endfor %}],
+  "mins": [{% for h in historial %}{{ h.stats[14]|int }}{{ "," if not loop.last }}{% endfor %}],
+  "sav": [{% for h in historial %}{{ h.stats[16]|int }}{{ "," if not loop.last }}{% endfor %}],
+  "con": [{% for h in historial %}{{ h.stats[17]|int }}{{ "," if not loop.last }}{% endfor %}],
+  "gls": [{% for h in historial %}{{ h.stats[21]|int }}{{ "," if not loop.last }}{% endfor %}],
+  "ass": [{% for h in historial %}{{ h.stats[22]|int }}{{ "," if not loop.last }}{% endfor %}]
+}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const dataTag = document.getElementById('grafico-data');
+    if (!dataTag) return;
+
+    const data = JSON.parse(dataTag.textContent);
+    const canvas = document.getElementById('graficoJugador');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+
+    function getDatasetsByMode(mode) {
+        if (mode === 'core') {
+            return [
+                {
+                    label: 'ST (Portería)',
+                    data: data.st,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.10)',
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    tension: 0.35,
+                    fill: false
+                },
+                {
+                    label: 'TK (Defensa)',
+                    data: data.tk,
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.10)',
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    tension: 0.35,
+                    fill: false
+                },
+                {
+                    label: 'PS (Pase)',
+                    data: data.ps,
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'rgba(245, 158, 11, 0.10)',
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    tension: 0.35,
+                    fill: false
+                },
+                {
+                    label: 'SH (Tiro)',
+                    data: data.sh,
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.10)',
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    tension: 0.35,
+                    fill: false
+                }
+            ];
+        } else if (mode === 'potencial') {
+            return [
+                {
+                    label: 'Potencial ESMS (pts)',
+                    data: data.potencial,
+                    borderColor: '#0f172a',
+                    backgroundColor: 'rgba(56, 189, 248, 0.18)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#e11d48',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 1.5,
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    tension: 0.35,
+                    fill: true
+                }
+            ];
+        } else if (mode === 'actividad') {
+            if (data.rol === 'GK') {
+                return [
+                    {
+                        label: 'Partidos (Gam)',
+                        data: data.gam || [],
+                        borderColor: '#0f172a',
+                        backgroundColor: 'rgba(15, 23, 42, 0.08)',
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Paradas (Sav)',
+                        data: data.sav || [],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                        borderWidth: 2.8,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Encajados (Con)',
+                        data: data.con || [],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        tension: 0.3
+                    }
+                ];
+            }
+            return [
+                {
+                    label: 'Partidos (Gam)',
+                    data: data.gam || [],
+                    borderColor: '#0f172a',
+                    backgroundColor: 'rgba(15, 23, 42, 0.08)',
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    tension: 0.3
+                },
+                {
+                    label: 'Goles (Gls)',
+                    data: data.gls || [],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                    borderWidth: 2.8,
+                    pointRadius: 3.5,
+                    pointHoverRadius: 6,
+                    tension: 0.3,
+                    fill: true
+                },
+                {
+                    label: 'Asistencias (Ass)',
+                    data: data.ass || [],
+                    borderColor: '#0284c7',
+                    backgroundColor: 'rgba(2, 132, 199, 0.12)',
+                    borderWidth: 2.5,
+                    pointRadius: 3.5,
+                    pointHoverRadius: 6,
+                    tension: 0.3,
+                    fill: true
+                }
+            ];
+        }
+        // Por defecto: Experiencia AB (KAb, TAb, PAb, SAb)
+        return [
+            {
+                label: 'St (KAb)',
+                data: data.kab,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                borderWidth: 2.8,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                tension: 0.4
+            },
+            {
+                label: 'Tk (TAb)',
+                data: data.tab,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.08)',
+                borderWidth: 2.8,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                tension: 0.4
+            },
+            {
+                label: 'Ps (PAb)',
+                data: data.pab,
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                borderWidth: 2.8,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                tension: 0.4
+            },
+            {
+                label: 'Sh (SAb)',
+                data: data.sab,
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                borderWidth: 2.8,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                tension: 0.4
+            }
+        ];
+    }
+
+    const chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.labels,
+            datasets: getDatasetsByMode('ab')
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    align: 'end',
+                    labels: {
+                        usePointStyle: true,
+                        boxWidth: 8,
+                        font: { family: "'Inter', sans-serif", size: 12, weight: '700' },
+                        color: '#334155'
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.94)',
+                    titleFont: { family: "'Inter', sans-serif", size: 12, weight: '800' },
+                    bodyFont: { family: "'Inter', sans-serif", size: 12, weight: '600' },
+                    padding: 10,
+                    cornerRadius: 8,
+                    displayColors: true
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(226, 232, 240, 0.6)' },
+                    ticks: {
+                        font: { size: 10, weight: '600' },
+                        color: '#64748b',
+                        maxRotation: 40,
+                        minRotation: 0,
+                        autoSkip: true,
+                        maxTicksLimit: 18
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(226, 232, 240, 0.8)' },
+                    ticks: {
+                        font: { size: 11, weight: '700' },
+                        color: '#475569'
+                    }
+                }
+            }
+        }
+    });
+
+    // Conmutador de modo de la gráfica (Experiencia AB / Habilidades Core / Potencial / Actividad)
+    document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.chart-mode-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const mode = this.getAttribute('data-mode');
+            chartInstance.data.datasets = getDatasetsByMode(mode);
+            if (mode === 'potencial' && Array.isArray(data.potencial) && data.potencial.length) {
+                const pMin = Math.min(...data.potencial);
+                const pMax = Math.max(...data.potencial);
+                const pad = pMin === pMax ? 1.5 : Math.max(0.5, (pMax - pMin) * 0.25);
+                chartInstance.options.scales.y.beginAtZero = false;
+                chartInstance.options.scales.y.suggestedMin = Math.max(0, +(pMin - pad).toFixed(2));
+                chartInstance.options.scales.y.suggestedMax = +(pMax + pad).toFixed(2);
+            } else {
+                chartInstance.options.scales.y.beginAtZero = true;
+                chartInstance.options.scales.y.suggestedMin = undefined;
+                chartInstance.options.scales.y.suggestedMax = undefined;
+            }
+            chartInstance.update();
+        });
+    });
+
+    // Pestañas rápidas de densidad y filtro por competición en la tabla cronológica
+    const histTable = document.getElementById('history-table');
+    const histCountBadge = document.getElementById('hist-visible-count');
+    const histEmptyRow = document.getElementById('hist-empty-row');
+    let activeComp = 'all';
+
+    function applyHistoryFilters() {
+        if (!histTable) return;
+        const rows = histTable.querySelectorAll('tbody tr[data-comp]');
+        let visible = 0;
+        rows.forEach(tr => {
+            const match = (activeComp === 'all' || tr.getAttribute('data-comp') === activeComp);
+            tr.style.display = match ? '' : 'none';
+            if (match) visible += 1;
+        });
+        if (histEmptyRow) {
+            histEmptyRow.style.display = (rows.length > 0 && visible === 0) ? '' : 'none';
+        }
+        if (histCountBadge) {
+            histCountBadge.textContent = (activeComp === 'all')
+                ? `${rows.length} registros cronológicos`
+                : `${visible} de ${rows.length} registros (${activeComp})`;
+        }
+    }
+
+    document.querySelectorAll('.pj-density-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.pj-density-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const density = this.getAttribute('data-density');
+            if (histTable && density) {
+                histTable.setAttribute('data-density', density);
+            }
+        });
+    });
+
+    document.querySelectorAll('.pj-comp-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.pj-comp-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            activeComp = this.getAttribute('data-comp') || 'all';
+            applyHistoryFilters();
+        });
+    });
+
+    // Selector rápido de compañero de equipo
+    const selComp = document.getElementById('select-companero');
+    if (selComp) {
+        selComp.addEventListener('change', function () {
+            if (this.value) window.location.href = this.value;
+        });
+    }
+
+    // Copiar código ESMS del jugador al portapapeles
+    const copyChip = document.querySelector('.pj-code-chip[data-copy]');
+    if (copyChip && navigator.clipboard) {
+        copyChip.addEventListener('click', function () {
+            const val = this.getAttribute('data-copy');
+            if (!val) return;
+            navigator.clipboard.writeText(val).then(() => {
+                const labelEl = this.querySelector('.pj-code-label');
+                const orig = labelEl ? labelEl.textContent : '';
+                this.classList.add('copied');
+                if (labelEl) labelEl.textContent = 'Copiado';
+                setTimeout(() => {
+                    this.classList.remove('copied');
+                    if (labelEl) labelEl.textContent = orig;
+                }, 1400);
+            }).catch(() => {});
+        });
+    }
+});
+</script>
+<style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a; /* Azul noche profundo de la cabecera */
+            --primary-light: #1e293b;
+            --accent: #e11d48; /* Rojo deportivo / Crimson */
+            --accent-hover: #be123c;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #d97706;
+            --primary-navy: #0f2e51;
+            --accent-red: #dc3545;
+            --accent-gold: #ffc107;
+            --light-grey: #e9ecef;
+            --border-grey: #dee2e6;
+            --white: #fff;
+            --tm-navy: #1a3151;
+            --tm-blue: #2c82c9;
+            --tm-light-blue: #eef5fa;
+            --tm-grey: #f4f6f8;
+            --tm-border: #dee2e6;
+            --tm-orange: #e67e22;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            color: #333;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* BARRA DE NAVEGACIÓN SUPERIOR */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .nav-badge {
+            background-color: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .teams-ticker-zone {
+            background-color: var(--primary); /* Mismo fondo exacto que la cabecera */
+            padding: 4px 0 16px 0; /* Ajuste de espaciado */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+        
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1); /* Línea divisoria sutil en oscuro */
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--accent); /* Rojo para destacar Primera */
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15); /* Gris integrado para Segunda */
+            color: #cbd5e1;
+        }
+
+        .ticker-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        .ticker-team-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            text-decoration: none;
+        }
+
+        .ticker-team-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background-color: rgba(225, 29, 72, 0.15); /* Resplandor rojo carmesí */
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        /* Marcador de posición para el escudo mini */
+        .mini-shield {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Adaptación móvil inteligente */
+        @media (max-width: 1200px) {
+            .ticker-grid {
+                display: flex;
+                overflow-x: auto;
+                scroll-behavior: smooth;
+                white-space: nowrap;
+                padding-bottom: 4px;
+            }
+            .ticker-team-card {
+                min-width: 60px;
+                flex-shrink: 0;
+            }
+            .ticker-grid::-webkit-scrollbar {
+                height: 4px;
+            }
+            .ticker-grid::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 10px;
+            }
+        }
+
+        /* HERO BANNER PRINCIPAL */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #020617 100%);
+            color: white;
+            padding: 50px 0;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-image: radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.12) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 700px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background-color: rgba(225, 29, 72, 0.2);
+            color: #fda4af;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(225, 29, 72, 0.3);
+        }
+
+        .hero-title {
+            font-size: 2.3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+       
+        .main-grid {
+            display: grid;
+            grid-template-columns: 8fr 4fr;
+            gap: 32px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 992px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* PIE DE PÁGINA */
+        .footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            padding: 32px 0;
+            font-size: 0.85rem;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            margin-top: 60px;
+        }
+
+        /* Contenedor maestro del doble Ticker */
+        .ticker-container {
+            width: 100%;
+            background: #ffffff;
+            border-bottom: 2px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Base común para ambas marquesinas */
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+        }
+
+       
+        /* Animación y contenido del carrusel */
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite; /* 45s para que se desplace de forma suave y legible */
+        }
+
+        /* Tarjeta individual del equipo */
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        /* Círculo contenedor con el color del club */
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+
+        /* Bordes distintivos opacionales según la categoría */
+        .mini-shield.div-1 { border: 2px solid #fbbf24; } /* Borde Oro */
+        .mini-shield.div-2 { border: 2px solid #94a3b8; } /* Borde Plata */
+
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        /* Animación infinita */
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+</style>
+<link rel="stylesheet" href="/static/css/jugador.css?v=1.0">
+</head>
+<body>
+<nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+            <!-- BUSCADOR GLOBAL SPOTLIGHT (Ctrl + K) -->
+        <button type="button" class="btn-spotlight-trigger" title="Buscar en todo el sitio (Ctrl+K)">
+            <i class="fa-solid fa-magnifying-glass" style="color: #e11d48;"></i>
+            <span class="spotlight-btn-label">Buscar...</span>
+            <span class="spotlight-kbd-badge">Ctrl K</span>
+        </button>
+        <div class="nav-badge">
+                <a href="/equipo/{{ equipo_id }}">Volver al equipo</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="teams-ticker-zone, hero">
+        <div class="container">
+            
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <main class="jugador-main" style="--club-accent: {{ color_club if color_club is defined and color_club else '#e11d48' }};">
+
+        <!-- 1. PLAYER SHOWCASE HERO -->
+        <section class="pj-hero-card" aria-label="Ficha principal del jugador">
+            <div class="pj-banner">
+                <img src="/static/escudos/{{ equipo_id }}.png"
+                     alt=""
+                     aria-hidden="true"
+                     class="pj-banner-watermark"
+                     onerror="this.style.display='none'">
+
+                <!-- IDENTIDAD, RETRATO Y ACCIONES -->
+                <div class="pj-identity">
+                    <div class="pj-portrait-wrap {% if datos.Inj|int > 0 %}status-inj{% elif datos.Sus|int > 0 %}status-sus{% endif %}">
+                        <img src="{{ foto_perfil }}" alt="{{ jugador_clean }}" onerror="this.src='/static/jugadores/default.png'">
+                        <span class="pj-pos-floating bg-pos-{{ posicion }}">{{ posicion }}</span>
+                    </div>
+
+                    <div class="pj-title-group">
+                        <div class="pj-badges-row">
+                            <a href="/equipo/{{ equipo_id }}" class="pj-club-pill" title="Ir a plantilla de {{ nombre_club }}">
+                                <img src="/static/escudos/{{ equipo_id }}.png" alt="{{ nombre_club }}" onerror="this.style.display='none'">
+                                <span>{{ nombre_club }}</span>
+                            </a>
+                            <span class="pj-div-pill">{{ division_num }}ª División {{ site_name }}</span>
+                            <span class="pj-rank-pill">
+                                <i class="fa-solid fa-ranking-star"></i> #{{ ranking_en_club }} de {{ total_plantilla }} en Club
+                            </span>
+                            {% if datos.Inj|int > 0 %}
+                            <span class="pj-status-pill inj">
+                                <i class="fa-solid fa-briefcase-medical"></i> Lesionado ({{ datos.Inj }} sem.)
+                            </span>
+                            {% elif datos.Sus|int > 0 %}
+                            <span class="pj-status-pill sus">
+                                <i class="fa-solid fa-square"></i> Sancionado ({{ datos.Sus }} part.)
+                            </span>
+                            {% else %}
+                            <span class="pj-status-pill ok">
+                                <i class="fa-solid fa-circle-check"></i> Disponible
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="pj-title-row">
+                            <h1 class="pj-player-name">{{ jugador_clean }}</h1>
+                            <button type="button"
+                                    class="pj-code-chip"
+                                    data-copy="{{ jugador }}"
+                                    title="Haz clic para copiar el código ESMS: {{ jugador }}">
+                                <i class="fa-solid fa-hashtag"></i>
+                                <span class="pj-code-label">{{ jugador }}</span>
+                            </button>
+                        </div>
+
+                        <div class="pj-actions-row">
+                            <a href="/comparador?tab=jugadores&j1={{ equipo_id }}:{{ jugador }}" class="pj-action-btn primary">
+                                <i class="fa-solid fa-code-compare"></i> Comparar H2H
+                            </a>
+                            <a href="/scouting?target={{ equipo_id }}:{{ jugador }}" class="pj-action-btn">
+                                <i class="fa-solid fa-crosshairs"></i> Clones &amp; Scouting
+                            </a>
+                            {% if companeros %}
+                            <select id="select-companero" class="pj-companion-select" aria-label="Cambiar a otro jugador de {{ nombre_club }}">
+                                <option value="">Cambiar compañero de {{ nombre_club }}...</option>
+                                {% for comp in companeros %}
+                                <option value="/jugador/{{ equipo_id }}/{{ comp.name }}" {{ 'selected' if comp.name == jugador else '' }}>
+                                    [{{ comp.pos }}] {{ comp.name_clean }} — {{ comp.pot }} pts
+                                </option>
+                                {% endfor %}
+                            </select>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL DERECHO: POTENCIAL Y VALORACIÓN SALARIAL -->
+                <div class="pj-valuation-cluster">
+                    <div class="pj-glass-box highlight-pot">
+                        <span class="pj-glass-label">
+                            <i class="fa-solid fa-bolt text-warning"></i> Potencial ESMS
+                        </span>
+                        <div class="pj-glass-val pot num-mono">
+                            {{ potencial }} <small>pts</small>
+                        </div>
+                        <div class="pj-glass-sub">
+                            {% if delta_potencial > 0 %}
+                                <span class="pj-delta-up"><i class="fa-solid fa-arrow-trend-up"></i> +{{ delta_potencial }}</span>
+                                <span>desde inicio</span>
+                            {% elif delta_potencial < 0 %}
+                                <span class="pj-delta-down"><i class="fa-solid fa-arrow-trend-down"></i> {{ delta_potencial }}</span>
+                                <span>desde inicio</span>
+                            {% else %}
+                                <span class="pj-delta-flat">Estable · {{ historial|length }} reg.</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="pj-glass-box">
+                        <span class="pj-glass-label">
+                            <i class="fa-solid fa-coins text-success"></i> Salario 1/2 Temp.
+                        </span>
+                        <div class="pj-glass-val sal num-mono">
+                            {{ "%.2f"|format(sueldo) }} <small>M€</small>
+                        </div>
+                        <div class="pj-glass-sub">
+                            <span>Anual: <strong class="text-white num-mono">{{ "%.2f"|format(sueldo_anual) }} M€</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIRA DE TELEMETRÍA BIOGRÁFICA (6 INDICADORES SIN DUPLICADOS) -->
+            <div class="pj-bio-strip">
+                <div class="pj-bio-item">
+                    <div class="pj-bio-icon sky"><i class="fa-solid fa-crosshairs"></i></div>
+                    <div class="pj-bio-meta">
+                        <span class="pj-bio-lbl">Demarcación</span>
+                        <span class="pj-bio-val">{{ posicion_larga }}</span>
+                        <span class="pj-bio-sub">Rol oficial {{ posicion }}</span>
+                    </div>
+                </div>
+
+                <div class="pj-bio-item">
+                    <div class="pj-bio-icon amber"><i class="fa-solid fa-cake-candles"></i></div>
+                    <div class="pj-bio-meta">
+                        <span class="pj-bio-lbl">Edad</span>
+                        <span class="pj-bio-val num-mono">{{ edad }} años</span>
+                        <span class="pj-bio-sub">{{ 'Sub-23' if edad|int <= 23 else ('Veterano' if edad|int >= 31 else 'Plenitud') }}</span>
+                    </div>
+                </div>
+
+                <div class="pj-bio-item">
+                    <div class="pj-bio-icon slate"><i class="fa-solid fa-flag"></i></div>
+                    <div class="pj-bio-meta">
+                        <span class="pj-bio-lbl">Nacionalidad</span>
+                        <span class="pj-bio-val">
+                            {% if bandera %}
+                            <img src="{{ bandera }}" alt="{{ iso }}" class="nat-flag">
+                            {% endif %}
+                            <span>{{ iso }}</span>
+                        </span>
+                        <span class="pj-bio-sub">Código federación</span>
+                    </div>
+                </div>
+
+                <div class="pj-bio-item">
+                    <div class="pj-bio-icon green"><i class="fa-solid fa-heart-pulse"></i></div>
+                    <div class="pj-bio-meta">
+                        <span class="pj-bio-lbl">Estado Físico (Fit)</span>
+                        <span class="pj-bio-val num-mono {{ 'text-success' if fit >= 90 else ('text-warning' if fit >= 75 else 'text-danger') }}">
+                            {{ fit }}%
+                        </span>
+                        <div class="pj-fit-track">
+                            <div class="pj-fit-fill {{ 'fit-high' if fit >= 90 else ('fit-mid' if fit >= 75 else 'fit-low') }}" style="width: {{ fit if fit <= 100 else 100 }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pj-bio-item">
+                    <div class="pj-bio-icon rose"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="pj-bio-meta">
+                        <span class="pj-bio-lbl">Disciplina &amp; Agres.</span>
+                        <span class="pj-bio-val num-mono">Ag {{ datos.Ag }} · DP {{ datos.DP }}</span>
+                        <span class="pj-bio-sub">{{ 'Atención sanciones' if datos.DP|int >= 15 else 'Riesgo controlado' }}</span>
+                    </div>
+                </div>
+
+                <div class="pj-bio-item">
+                    <div class="pj-bio-icon indigo"><i class="fa-solid fa-layer-group"></i></div>
+                    <div class="pj-bio-meta">
+                        <span class="pj-bio-lbl">Perfil &amp; Escala</span>
+                        <span class="pj-bio-val num-mono">1ª: {{ media }} · 2ª: {{ secundario }}</span>
+                        <span class="pj-bio-sub">Escala: {{ escala_salario }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBNAVEGACIÓN JERÁRQUICA DEL CLUB Y SCOUTING -->
+            <nav class="pj-subnav" aria-label="Navegación contextual de club y scouting">
+                <div class="pj-tabs">
+                    <a href="/equipo/{{ equipo_id }}" class="pj-tab-btn">
+                        <i class="fa-solid fa-people-group"></i> Plantilla
+                    </a>
+                    <a href="/rendimiento/{{ equipo_id }}" class="pj-tab-btn">
+                        <i class="fa-solid fa-chart-line"></i> Rendimiento
+                    </a>
+                    <a href="/planificacion/{{ equipo_id }}" class="pj-tab-btn">
+                        <i class="fa-solid fa-clipboard-list"></i> Planificación
+                    </a>
+                    <a href="/presupuesto/{{ equipo_id }}" class="pj-tab-btn">
+                        <i class="fa-solid fa-scale-balanced"></i> Presupuesto
+                    </a>
+                    <a href="/alineaciones/{{ equipo_id }}" class="pj-tab-btn">
+                        <i class="fa-solid fa-chalkboard-user"></i> Pizarra Táctica
+                    </a>
+                    <a href="/cantera/{{ equipo_id }}" class="pj-tab-btn">
+                        <i class="fa-solid fa-seedling"></i> Cantera
+                    </a>
+                </div>
+
+                <div class="pj-tools">
+                    <a href="/potencial_equipo/{{ equipo_id }}" class="pj-tool-btn">
+                        <i class="fa-solid fa-chart-simple"></i> Detalle Potencial
+                    </a>
+                    <a href="/potencial_equipoV2/{{ equipo_id }}" class="pj-tool-btn">
+                        <i class="fa-solid fa-ranking-star"></i> Top 16
+                    </a>
+                    <a href="/calculadora/{{ equipo_id }}" class="pj-tool-btn">
+                        <i class="fa-solid fa-calculator"></i> Calculadora
+                    </a>
+                    <a href="/scouting?target={{ equipo_id }}:{{ jugador }}" class="pj-tool-btn pj-tool-accent">
+                        <i class="fa-solid fa-crosshairs"></i> Scouting Pro
+                    </a>
+                    <a href="/buscador" class="pj-tool-btn">
+                        <i class="fa-solid fa-magnifying-glass"></i> Buscador
+                    </a>
+                </div>
+            </nav>
+        </section>
+
+        <!-- FILA DE ANÁLISIS TÉCNICO: HABILIDADES + ESTADÍSTICAS Y TERRENO DE JUEGO VERTICAL -->
+        <div class="row g-3 mb-4 align-items-stretch">
+            <!-- COLUMNA IZQUIERDA: ATRIBUTOS CORE (ARRIBA) + ESTADÍSTICAS ACUMULADAS (ABAJO) -->
+            <div class="col-xl-6 col-lg-12 d-flex flex-column gap-3">
+                <!-- 1. ATRIBUTOS CORE Y BARRAS DE EXPERIENCIA AB (LAS 4 VISIBLES, PRIORIZADAS POR ROL) -->
+                {% set prio_map = {
+                    'GK': {'ST': 0, 'TK': 2, 'PS': 2, 'SH': 2},
+                    'DF': {'TK': 0, 'PS': 1, 'SH': 2, 'ST': 3},
+                    'DM': {'TK': 0, 'PS': 0, 'SH': 2, 'ST': 3},
+                    'MF': {'PS': 0, 'TK': 1, 'SH': 1, 'ST': 3},
+                    'AM': {'PS': 0, 'SH': 0, 'TK': 2, 'ST': 3},
+                    'FW': {'SH': 0, 'PS': 1, 'TK': 2, 'ST': 3}
+                } %}
+                {% set prim_map = {
+                    'GK': ['ST'],
+                    'DF': ['TK'],
+                    'DM': ['TK', 'PS'],
+                    'MF': ['PS'],
+                    'AM': ['PS', 'SH'],
+                    'FW': ['SH']
+                } %}
+                {% set cur_prio = prio_map.get(posicion, {'PS': 0, 'TK': 1, 'SH': 1, 'ST': 3}) %}
+                {% set cur_prim = prim_map.get(posicion, ['PS']) %}
+                {% set raw_skills = [
+                    {'code': 'ST', 'ab_code': 'KAb', 'name': 'ST · Portería (Shot Stopping)', 'val': datos.St|int, 'ab': datos.KAb|int, 'color': '#10b981', 'text_cls': 'text-success', 'sort_key': cur_prio['ST'] * 100 - (datos.St|int)},
+                    {'code': 'TK', 'ab_code': 'TAb', 'name': 'TK · Defensa y Entrada (Tackling)', 'val': datos.Tk|int, 'ab': datos.TAb|int, 'color': '#3b82f6', 'text_cls': 'text-primary', 'sort_key': cur_prio['TK'] * 100 - (datos.Tk|int)},
+                    {'code': 'PS', 'ab_code': 'PAb', 'name': 'PS · Pase y Creación (Passing)', 'val': datos.Ps|int, 'ab': datos.PAb|int, 'color': '#f59e0b', 'text_cls': 'text-warning', 'sort_key': cur_prio['PS'] * 100 - (datos.Ps|int)},
+                    {'code': 'SH', 'ab_code': 'SAb', 'name': 'SH · Definición y Tiro (Shooting)', 'val': datos.Sh|int, 'ab': datos.SAb|int, 'color': '#ef4444', 'text_cls': 'text-danger', 'sort_key': cur_prio['SH'] * 100 - (datos.Sh|int)}
+                ] %}
+                {% set ns_fp = namespace(total_pts=0, best_ab=-1, best_code='', best_ab_name='', best_next=0) %}
+                {% for sk in raw_skills %}
+                    {% set ns_fp.total_pts = ns_fp.total_pts + sk.val %}
+                    {% set sk_active = (posicion == 'GK' and sk.code == 'ST') or (posicion != 'GK' and sk.code != 'ST') %}
+                    {% if sk_active and sk.ab > ns_fp.best_ab %}
+                        {% set ns_fp.best_ab = sk.ab %}
+                        {% set ns_fp.best_code = sk.code %}
+                        {% set ns_fp.best_ab_name = sk.ab_code %}
+                        {% set ns_fp.best_next = sk.val + 1 %}
+                    {% endif %}
+                {% endfor %}
+
+                <div class="tm-section-card h-auto">
+                    <div class="tm-section-header">
+                        <span><i class="fa-solid fa-sliders text-info me-2"></i>Atributos Core &amp; Progreso de Nivel (AB / 1000)</span>
+                        <span class="badge bg-dark border border-secondary text-light" style="font-size:0.65rem;">Prioridad {{ posicion }} · Subida a 1000 AB</span>
+                    </div>
+                    <div>
+                        {% for sk in raw_skills|sort(attribute='sort_key') %}
+                        {% set sk_pct = ((sk.ab / 1000) * 100)|round(1) %}
+                        {% set sk_faltan = 1000 - sk.ab if sk.ab < 1000 else 0 %}
+                        {% set is_prim = sk.code in cur_prim %}
+                        {% set is_offrole = (posicion != 'GK' and sk.code == 'ST') or (posicion == 'GK' and sk.code != 'ST' and sk.val <= 2) %}
+                        <div class="skill-row {{ 'is-primary-role' if is_prim else ('is-muted-role' if is_offrole else '') }}" style="--skill-accent: {{ sk.color }};">
+                            <span class="skill-badge-lg" style="background:{{ sk.color }};">{{ sk.val }}</span>
+                            <div class="ab-progress-wrap">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+                                    <div class="skill-title-cluster">
+                                        <span class="fw-bold text-dark" style="font-size:0.82rem;">{{ sk.name }}</span>
+                                        {% if is_prim %}
+                                        <span class="pj-role-pill primary">Primaria</span>
+                                        {% elif is_offrole %}
+                                        <span class="pj-role-pill inactive">Sec. / Fuera rol</span>
+                                        {% else %}
+                                        <span class="pj-role-pill secondary">Secundaria</span>
+                                        {% endif %}
+                                    </div>
+                                    <span class="num-mono fw-bold text-muted" style="font-size:0.75rem;">
+                                        {{ sk.ab_code }}: <strong class="text-dark">{{ sk.ab }}</strong> / 1000
+                                        <span class="{{ sk.text_cls }} ms-1">(faltan {{ sk_faltan }})</span>
+                                        {% if sk.ab >= 1000 %}
+                                        <span class="pj-ab-alert ready"><i class="fa-solid fa-circle-arrow-up"></i> ¡Sube a {{ sk.val + 1 }}!</span>
+                                        {% elif sk.ab >= 800 %}
+                                        <span class="pj-ab-alert imminent"><i class="fa-solid fa-fire"></i> A +{{ sk_faltan }} de {{ sk.code }} {{ sk.val + 1 }}</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <div class="ab-progress-bar-bg">
+                                    <div class="ab-progress-bar-fill" style="width:{{ sk_pct if sk_pct <= 100 else 100 }}%;background:{{ sk.color }};"></div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Huella técnica proporcional del jugador -->
+                    <div class="pj-skill-footprint">
+                        <div class="pj-footprint-head">
+                            <span><i class="fa-solid fa-shapes text-primary me-1"></i>Huella Técnica (Suma Core: <strong class="num-mono">{{ ns_fp.total_pts }}</strong> pts)</span>
+                            {% if ns_fp.best_code %}
+                            <span>Más cerca de subir: <strong class="num-mono text-dark">{{ ns_fp.best_code }} → {{ ns_fp.best_next }}</strong> ({{ ns_fp.best_ab }}/1000 {{ ns_fp.best_ab_name }})</span>
+                            {% endif %}
+                        </div>
+                        <div class="pj-footprint-bar" aria-label="Distribución porcentual de atributos Core">
+                            {% set denom = ns_fp.total_pts if ns_fp.total_pts > 0 else 1 %}
+                            {% for sk in raw_skills %}
+                            <div class="pj-footprint-seg" style="width: {{ ((sk.val / denom) * 100)|round(1) }}%; background: {{ sk.color }};" title="{{ sk.code }}: {{ sk.val }} ({{ ((sk.val / denom) * 100)|round(1) }}%)"></div>
+                            {% endfor %}
+                        </div>
+                        <div class="pj-footprint-legend">
+                            <div class="d-flex flex-wrap gap-3">
+                                {% for sk in raw_skills %}
+                                <span><span class="pj-fp-dot" style="background:{{ sk.color }};"></span>{{ sk.code }} <strong class="num-mono">{{ ((sk.val / denom) * 100)|round(0)|int }}%</strong></span>
+                                {% endfor %}
+                            </div>
+                            <span>1ª: <strong>{{ media }}</strong> · 2ª: <strong>{{ secundario }}</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. ESTADÍSTICAS ACUMULADAS EN PLANTILLA ACTUAL (ADAPTADAS POR ROL + RATIOS /90') -->
+                {% set g_gam = datos.Gam|int %}
+                {% set g_sub = datos.Sub|int %}
+                {% set g_tit = g_gam - g_sub if g_gam >= g_sub else 0 %}
+                {% set g_min = datos.Min|int %}
+                {% set g_mom = datos.Mom|int %}
+                {% set g_sav = datos.Sav|int %}
+                {% set g_con = datos.Con|int %}
+                {% set g_ktk = datos.Ktk|int %}
+                {% set g_kps = datos.Kps|int %}
+                {% set g_sht = datos.Sht|int %}
+                {% set g_gls = datos.Gls|int %}
+                {% set g_ass = datos.Ass|int %}
+                {% set min_pj = (g_min / g_gam)|round(0)|int if g_gam > 0 else 0 %}
+                {% set pct_tit = ((g_tit * 100) / g_gam)|round(0)|int if g_gam > 0 else 0 %}
+
+                <div class="tm-section-card h-auto">
+                    <div class="tm-section-header">
+                        <span><i class="fa-solid fa-chart-pie text-warning me-2"></i>Estadísticas Acumuladas &amp; Ratios /90'</span>
+                        <span class="badge bg-dark border border-secondary" style="font-size:0.65rem;">
+                            {{ 'Modo Portero (GK)' if posicion == 'GK' else 'Modo Jugador de Campo (' ~ posicion ~ ')' }}
+                        </span>
+                    </div>
+                    <div class="season-kpi-grid">
+                        <div class="season-kpi-tile accent-indigo">
+                            <div class="season-kpi-num">{{ g_gam }} <span class="text-muted fw-normal" style="font-size:0.8rem;">({{ g_sub }})</span></div>
+                            <div class="season-kpi-lbl">Partidos (Supl.)</div>
+                            <div class="season-kpi-sub">{{ g_tit }} tit. · {{ pct_tit }}%</div>
+                        </div>
+                        <div class="season-kpi-tile accent-sky">
+                            <div class="season-kpi-num text-primary">{{ g_min }}'</div>
+                            <div class="season-kpi-lbl">Minutos Jugados</div>
+                            <div class="season-kpi-sub">{{ min_pj }}' / partido</div>
+                        </div>
+
+                        {% if posicion == 'GK' %}
+                        {% set sav_90 = ((g_sav * 90) / g_min)|round(2) if g_min > 0 else 0 %}
+                        {% set con_90 = ((g_con * 90) / g_min)|round(2) if g_min > 0 else 0 %}
+                        {% set tot_rem = g_sav + g_con %}
+                        {% set pct_sav = ((g_sav * 100) / tot_rem)|round(1) if tot_rem > 0 else 0 %}
+                        <div class="season-kpi-tile accent-emerald">
+                            <div class="season-kpi-num text-success">{{ g_sav }}</div>
+                            <div class="season-kpi-lbl">Paradas (Sav)</div>
+                            <div class="season-kpi-sub">{{ "%.2f"|format(sav_90) }} / 90'</div>
+                        </div>
+                        <div class="season-kpi-tile accent-rose">
+                            <div class="season-kpi-num text-danger">{{ g_con }}</div>
+                            <div class="season-kpi-lbl">Goles Encaj. (Con)</div>
+                            <div class="season-kpi-sub">{{ "%.2f"|format(con_90) }} / 90'</div>
+                        </div>
+                        <div class="season-kpi-tile accent-emerald">
+                            <div class="season-kpi-num text-success">{{ pct_sav }}%</div>
+                            <div class="season-kpi-lbl">% Paradas</div>
+                            <div class="season-kpi-sub">{{ g_sav }} de {{ tot_rem }} tiros</div>
+                        </div>
+                        <div class="season-kpi-tile accent-sky">
+                            <div class="season-kpi-num">{{ (g_min / g_con)|round(0)|int ~ "'" if g_con > 0 else ('Invicto' if g_min > 0 else '—') }}</div>
+                            <div class="season-kpi-lbl">Min / Gol Enc.</div>
+                            <div class="season-kpi-sub">Resistencia arco</div>
+                        </div>
+                        <div class="season-kpi-tile accent-amber">
+                            <div class="season-kpi-num text-warning">{{ g_mom }}</div>
+                            <div class="season-kpi-lbl">MVP Partido (Mom)</div>
+                            <div class="season-kpi-sub">{{ ((g_mom * 100) / g_gam)|round(1) if g_gam > 0 else '0.0' }}% de PJ</div>
+                        </div>
+                        <div class="season-kpi-tile accent-indigo">
+                            <div class="season-kpi-num">{{ pct_tit }}%</div>
+                            <div class="season-kpi-lbl">Titularidad</div>
+                            <div class="season-kpi-sub">{{ g_tit }} de {{ g_gam }} PJ</div>
+                        </div>
+                        {% else %}
+                        {% set gls_90 = ((g_gls * 90) / g_min)|round(2) if g_min > 0 else 0 %}
+                        {% set ass_90 = ((g_ass * 90) / g_min)|round(2) if g_min > 0 else 0 %}
+                        {% set ga_tot = g_gls + g_ass %}
+                        {% set ga_90 = ((ga_tot * 90) / g_min)|round(2) if g_min > 0 else 0 %}
+                        {% set acc_90 = (((g_ktk + g_kps) * 90) / g_min)|round(1) if g_min > 0 else 0 %}
+                        {% set shot_pct = ((g_gls * 100) / g_sht)|round(1) if g_sht > 0 else 0 %}
+                        <div class="season-kpi-tile accent-emerald">
+                            <div class="season-kpi-num text-success">{{ g_gls }}</div>
+                            <div class="season-kpi-lbl">Goles (Gls)</div>
+                            <div class="season-kpi-sub">{{ "%.2f"|format(gls_90) }} / 90'</div>
+                        </div>
+                        <div class="season-kpi-tile accent-sky">
+                            <div class="season-kpi-num text-info">{{ g_ass }}</div>
+                            <div class="season-kpi-lbl">Asistencias (Ass)</div>
+                            <div class="season-kpi-sub">{{ "%.2f"|format(ass_90) }} / 90'</div>
+                        </div>
+                        <div class="season-kpi-tile accent-emerald">
+                            <div class="season-kpi-num text-dark">{{ ga_tot }}</div>
+                            <div class="season-kpi-lbl">Prod. Ofensiva (G+A)</div>
+                            <div class="season-kpi-sub">{{ "%.2f"|format(ga_90) }} / 90'</div>
+                        </div>
+                        <div class="season-kpi-tile accent-rose">
+                            <div class="season-kpi-num">{{ g_sht }}</div>
+                            <div class="season-kpi-lbl">Tiros Totales (Sht)</div>
+                            <div class="season-kpi-sub">{{ shot_pct }}% acierto</div>
+                        </div>
+                        <div class="season-kpi-tile accent-indigo">
+                            <div class="season-kpi-num">{{ g_ktk }} / {{ g_kps }}</div>
+                            <div class="season-kpi-lbl">Robos / Pases Cl.</div>
+                            <div class="season-kpi-sub">{{ "%.1f"|format(acc_90) }} acc / 90'</div>
+                        </div>
+                        <div class="season-kpi-tile accent-amber">
+                            <div class="season-kpi-num text-warning">{{ g_mom }}</div>
+                            <div class="season-kpi-lbl">MVP Partido (Mom)</div>
+                            <div class="season-kpi-sub">{{ ((g_mom * 100) / g_gam)|round(1) if g_gam > 0 else '0.0' }}% de PJ</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: TERRENO DE JUEGO VERTICAL + DESGLOSE DE PARTIDOS POR POSICIÓN -->
+            <div class="col-xl-6 col-lg-12">
+                <div class="tm-section-card h-100 d-flex flex-column">
+                    <div class="tm-section-header">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-futbol text-success"></i>
+                            <span>Posiciones &amp; Partidos en Temporada</span>
+                        </div>
+                        <span class="badge bg-primary px-2 py-1" style="font-size:0.68rem;">
+                            <i class="fa-solid fa-shirt me-1"></i>{{ posiciones_partidos.total_partidos }} PJ Oficiales
+                        </span>
+                    </div>
+
+                    <div class="pitch-analytics-card-body">
+                        <div class="pitch-analytics-wrapper">
+                            <!-- CAMPO DE FÚTBOL VERTICAL -->
+                            <div class="pitch-vertical-col">
+                                <div class="pitch-vertical-box">
+                                    <!-- Marcaciones reglamentarias del césped -->
+                                    <div class="pv-half-line"></div>
+                                    <div class="pv-center-circle"></div>
+                                    <div class="pv-center-spot"></div>
+                                    <div class="pv-penalty-area-top"></div>
+                                    <div class="pv-goal-area-top"></div>
+                                    <div class="pv-penalty-area-bottom"></div>
+                                    <div class="pv-goal-area-bottom"></div>
+
+                                    <!-- Nodos de posición sobre el césped -->
+                                    <div class="pv-positions-overlay">
+                                        <!-- FW: Delantero -->
+                                        {% set p_fw = posiciones_partidos.posiciones_map['FW'] %}
+                                        <div class="pv-node-row">
+                                            <div class="pv-node {% if p_fw.activa %}is-active{% else %}is-faded{% endif %} {% if p_fw.es_principal and p_fw.activa %}is-primary{% endif %}" title="Delantero (FW): {{ p_fw.partidos }} partidos">
+                                                <span class="pv-badge pos-fw">FW</span>
+                                                {% if p_fw.activa %}
+                                                <span class="pv-matches-pill">{{ p_fw.partidos }} PJ</span>
+                                                {% endif %}
+                                                {% if p_fw.es_principal and p_fw.activa %}
+                                                <span class="pv-star"><i class="fa-solid fa-star"></i></span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <!-- AM: Mediapunta -->
+                                        {% set p_am = posiciones_partidos.posiciones_map['AM'] %}
+                                        <div class="pv-node-row">
+                                            <div class="pv-node {% if p_am.activa %}is-active{% else %}is-faded{% endif %} {% if p_am.es_principal and p_am.activa %}is-primary{% endif %}" title="Mediapunta (AM): {{ p_am.partidos }} partidos">
+                                                <span class="pv-badge pos-am">AM</span>
+                                                {% if p_am.activa %}
+                                                <span class="pv-matches-pill">{{ p_am.partidos }} PJ</span>
+                                                {% endif %}
+                                                {% if p_am.es_principal and p_am.activa %}
+                                                <span class="pv-star"><i class="fa-solid fa-star"></i></span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <!-- MF: Centrocampista -->
+                                        {% set p_mf = posiciones_partidos.posiciones_map['MF'] %}
+                                        <div class="pv-node-row">
+                                            <div class="pv-node {% if p_mf.activa %}is-active{% else %}is-faded{% endif %} {% if p_mf.es_principal and p_mf.activa %}is-primary{% endif %}" title="Centrocampista (MF): {{ p_mf.partidos }} partidos">
+                                                <span class="pv-badge pos-mf">MF</span>
+                                                {% if p_mf.activa %}
+                                                <span class="pv-matches-pill">{{ p_mf.partidos }} PJ</span>
+                                                {% endif %}
+                                                {% if p_mf.es_principal and p_mf.activa %}
+                                                <span class="pv-star"><i class="fa-solid fa-star"></i></span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <!-- DM: Pivote Defensivo -->
+                                        {% set p_dm = posiciones_partidos.posiciones_map['DM'] %}
+                                        <div class="pv-node-row">
+                                            <div class="pv-node {% if p_dm.activa %}is-active{% else %}is-faded{% endif %} {% if p_dm.es_principal and p_dm.activa %}is-primary{% endif %}" title="Pivote Defensivo (DM): {{ p_dm.partidos }} partidos">
+                                                <span class="pv-badge pos-dm">DM</span>
+                                                {% if p_dm.activa %}
+                                                <span class="pv-matches-pill">{{ p_dm.partidos }} PJ</span>
+                                                {% endif %}
+                                                {% if p_dm.es_principal and p_dm.activa %}
+                                                <span class="pv-star"><i class="fa-solid fa-star"></i></span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <!-- DF: Defensa -->
+                                        {% set p_df = posiciones_partidos.posiciones_map['DF'] %}
+                                        <div class="pv-node-row">
+                                            <div class="pv-node {% if p_df.activa %}is-active{% else %}is-faded{% endif %} {% if p_df.es_principal and p_df.activa %}is-primary{% endif %}" title="Defensa (DF): {{ p_df.partidos }} partidos">
+                                                <span class="pv-badge pos-df">DF</span>
+                                                {% if p_df.activa %}
+                                                <span class="pv-matches-pill">{{ p_df.partidos }} PJ</span>
+                                                {% endif %}
+                                                {% if p_df.es_principal and p_df.activa %}
+                                                <span class="pv-star"><i class="fa-solid fa-star"></i></span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <!-- GK: Portero -->
+                                        {% set p_gk = posiciones_partidos.posiciones_map['GK'] %}
+                                        <div class="pv-node-row">
+                                            <div class="pv-node {% if p_gk.activa %}is-active{% else %}is-faded{% endif %} {% if p_gk.es_principal and p_gk.activa %}is-primary{% endif %}" title="Portero (GK): {{ p_gk.partidos }} partidos">
+                                                <span class="pv-badge pos-gk">GK</span>
+                                                {% if p_gk.activa %}
+                                                <span class="pv-matches-pill">{{ p_gk.partidos }} PJ</span>
+                                                {% endif %}
+                                                {% if p_gk.es_principal and p_gk.activa %}
+                                                <span class="pv-star"><i class="fa-solid fa-star"></i></span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- DESGLOSE DE PARTIDOS POR POSICIÓN AL LADO -->
+                            <div class="pitch-stats-col">
+                                <!-- Métricas resumen -->
+                                <div class="pv-summary-bar mb-3">
+                                    <div class="pv-summary-tile">
+                                        <span class="pv-summary-label">Pos. Principal</span>
+                                        <span class="pv-summary-val text-primary fw-black">{{ posiciones_partidos.posicion_principal }}</span>
+                                    </div>
+                                    <div class="pv-summary-tile">
+                                        <span class="pv-summary-label">Polivalencia</span>
+                                        {% if posiciones_partidos.es_polivalente %}
+                                        <span class="pv-summary-val text-success fw-bold"><i class="fa-solid fa-arrows-split-up-and-left me-1"></i>{{ posiciones_partidos.num_posiciones_jugadas }} Pos.</span>
+                                        {% else %}
+                                        <span class="pv-summary-val text-muted fw-bold">1 Posición</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="pv-summary-tile">
+                                        <span class="pv-summary-label">Total Minutos</span>
+                                        <span class="pv-summary-val text-dark fw-bold">{{ posiciones_partidos.total_minutos }}'</span>
+                                    </div>
+                                </div>
+
+                                <!-- Lista detallada de partidos por posición -->
+                                <div class="pv-positions-list">
+                                    {% for pos_item in posiciones_partidos.lista_posiciones %}
+                                    <div class="pv-pos-item {% if pos_item.es_principal %}is-main-pos{% endif %}">
+                                        <div class="d-flex align-items-center justify-content-between mb-1">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="pos-badge pos-{{ pos_item.pos|lower }} text-white px-2 py-0.5 rounded fw-bold" style="font-size:0.75rem;">
+                                                    {{ pos_item.pos }}
+                                                </span>
+                                                <div>
+                                                    <span class="fw-bold text-dark" style="font-size:0.84rem;">{{ pos_item.nombre_pos }}</span>
+                                                    {% if pos_item.es_principal %}
+                                                    <span class="badge bg-warning text-dark border border-warning ms-1" style="font-size:0.6rem; font-weight:800; padding:2px 5px;">
+                                                        <i class="fa-solid fa-star me-0.5"></i>PRINCIPAL
+                                                    </span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="text-end">
+                                                <span class="fw-black text-dark" style="font-size:0.96rem;">{{ pos_item.partidos }}</span>
+                                                <span class="text-muted fw-bold" style="font-size:0.75rem;">PJ</span>
+                                                {% if pos_item.minutos > 0 %}
+                                                <span class="text-muted ms-1" style="font-size:0.72rem;">({{ pos_item.minutos }}')</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <!-- Barra de porcentaje de partidos -->
+                                        <div class="d-flex align-items-center gap-2 mt-2">
+                                            <div class="progress flex-grow-1" style="height: 6px; background-color: #f1f5f9; border-radius: 4px; overflow: hidden;">
+                                                <div class="progress-bar pv-pos-bar-{{ pos_item.pos|lower }}" role="progressbar"
+                                                     style="width: {{ pos_item.porcentaje }}%; border-radius: 4px;"
+                                                     aria-valuenow="{{ pos_item.porcentaje }}" aria-valuemin="0" aria-valuemax="100">
+                                                </div>
+                                            </div>
+                                            <span class="fw-bold text-muted num-mono" style="font-size:0.72rem; min-width: 44px; text-align: right;">
+                                                {{ pos_item.porcentaje }}%
+                                            </span>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+
+                                {% if posiciones_partidos.total_partidos == 0 %}
+                                <div class="pv-empty-state">
+                                    <i class="fa-solid fa-circle-info me-1 text-info"></i> El jugador aún no ha disputado minutos oficiales en la temporada actual.
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <!-- CAJA INDEPENDIENTE: HISTORIAL DE TRASPASOS Y MOVIMIENTOS EN MERCADO -->
+        {% if traspasos_jugador %}
+        <div class="tm-section-card mb-4">
+            <div class="tm-section-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-money-bill-transfer text-primary"></i>
+                    <span>Historial de Traspasos y Movimientos en Mercado</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    {% set ns = namespace(total_coste=0) %}
+                    {% for tr in traspasos_jugador %}
+                        {% set ns.total_coste = ns.total_coste + (tr.coste|float if tr.coste else 0) %}
+                    {% endfor %}
+                    {% if ns.total_coste > 0 %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size:0.72rem;">
+                        <i class="fa-solid fa-coins me-1"></i>Inversión Acumulada: <strong>{{ ns.total_coste|round(1) }} M€</strong>
+                    </span>
+                    {% endif %}
+                    <span class="badge bg-secondary px-2 py-1" style="font-size:0.72rem;">
+                        <i class="fa-solid fa-clock-rotate-left me-1"></i>{{ traspasos_jugador|length }} Movimiento{% if traspasos_jugador|length != 1 %}s{% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table-transfers-pro">
+                    <thead>
+                        <tr>
+                            <th style="width: 140px;">Temporada</th>
+                            <th>Club Origen</th>
+                            <th class="text-center" style="width: 44px;"></th>
+                            <th>Club Destino</th>
+                            <th class="text-center" style="width: 140px;">Modalidad</th>
+                            <th class="text-end" style="width: 140px; padding-right: 18px;">Coste</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tr in traspasos_jugador %}
+                        <tr>
+                            <!-- Temporada & Ventana -->
+                            <td>
+                                <div class="d-flex align-items-center gap-1">
+                                    <span class="badge bg-dark text-white fw-bold px-2 py-1" style="font-size:0.72rem;">{{ tr.temporada }}</span>
+                                    <span class="badge bg-light text-secondary border fw-medium px-2 py-1" style="font-size:0.72rem;">{{ tr.momento }}</span>
+                                </div>
+                            </td>
+
+                            <!-- Club Origen -->
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if tr.origen_id == 'lib' %}
+                                    <div class="transfer-avatar-free">
+                                        <i class="fa-solid fa-user-clock text-secondary"></i>
+                                    </div>
+                                    <span class="text-secondary fw-semibold">Agentes Libres</span>
+                                    {% else %}
+                                    <img src="/static/escudos/{{ tr.origen_id }}.png" alt="{{ tr.origen_nombre }}" class="transfer-club-crest" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                    <a href="/equipo/{{ tr.origen_id }}" class="transfer-club-link">{{ tr.origen_nombre }}</a>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <!-- Flecha Dirección -->
+                            <td class="text-center">
+                                <span class="transfer-arrow-circle">
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </span>
+                            </td>
+
+                            <!-- Club Destino -->
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if tr.destino_id == 'lib' %}
+                                    <div class="transfer-avatar-free">
+                                        <i class="fa-solid fa-user-clock text-secondary"></i>
+                                    </div>
+                                    <span class="text-secondary fw-semibold">Agentes Libres</span>
+                                    {% else %}
+                                    <img src="/static/escudos/{{ tr.destino_id }}.png" alt="{{ tr.destino_nombre }}" class="transfer-club-crest" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                    <a href="/equipo/{{ tr.destino_id }}" class="transfer-club-link">{{ tr.destino_nombre }}</a>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <!-- Tipo de Operación -->
+                            <td class="text-center">
+                                {% if tr.tipo == 'Traspaso' %}
+                                <span class="transfer-op-badge op-traspaso">
+                                    <i class="fa-solid fa-money-bill-wave"></i> Traspaso
+                                </span>
+                                {% elif tr.tipo == 'Intercambio' %}
+                                <span class="transfer-op-badge op-intercambio">
+                                    <i class="fa-solid fa-right-left"></i> Intercambio
+                                </span>
+                                {% elif tr.tipo == 'Libres' %}
+                                <span class="transfer-op-badge op-libres">
+                                    <i class="fa-solid fa-handshake"></i> Libre
+                                </span>
+                                {% elif tr.tipo == 'Draft' %}
+                                <span class="transfer-op-badge op-draft">
+                                    <i class="fa-solid fa-graduation-cap"></i> Draft
+                                </span>
+                                {% elif tr.tipo == 'Subastas' %}
+                                <span class="transfer-op-badge op-subastas">
+                                    <i class="fa-solid fa-gavel"></i> Subasta
+                                </span>
+                                {% else %}
+                                <span class="transfer-op-badge op-default">
+                                    {{ tr.tipo }}
+                                </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Coste -->
+                            <td class="text-end" style="padding-right: 18px;">
+                                {% if tr.coste > 0 %}
+                                <span class="transfer-cost-paid">{{ tr.coste }} M€</span>
+                                {% elif tr.tipo == 'Intercambio' %}
+                                <span class="transfer-cost-zero">Trueque</span>
+                                {% elif tr.tipo == 'Libres' %}
+                                <span class="transfer-cost-zero">Gratis</span>
+                                {% else %}
+                                <span class="transfer-cost-zero">0 M€</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- GRÁFICA DE EVOLUCIÓN DEL JUGADOR (4 MODOS + RESUMEN DE DELTAS) -->
+        {% set ns_hist = namespace(comps=[], has_gk=(posicion == 'GK')) %}
+        {% for h in historial %}
+            {% if h.competicion not in ns_hist.comps %}
+                {% set ns_hist.comps = ns_hist.comps + [h.competicion] %}
+            {% endif %}
+            {% if (h.stats[16]|int > 0) or (h.stats[17]|int > 0) %}
+                {% set ns_hist.has_gk = true %}
+            {% endif %}
+        {% endfor %}
+
+        <div class="tm-section-card mb-4">
+            <div class="tm-section-header">
+                <div>
+                    <i class="fa-solid fa-chart-line text-success me-2"></i>Evolución Cronológica del Jugador ({{ historial|length }} jornadas registradas)
+                </div>
+                <div class="d-flex align-items-center gap-1 flex-wrap">
+                    <button type="button" class="chart-mode-btn active" data-mode="ab">Experiencia AB</button>
+                    <button type="button" class="chart-mode-btn" data-mode="core">Habilidades Core</button>
+                    <button type="button" class="chart-mode-btn" data-mode="potencial">Potencial ESMS</button>
+                    <button type="button" class="chart-mode-btn" data-mode="actividad">Actividad en Partido</button>
+                </div>
+            </div>
+            {% if kab|length >= 2 %}
+            {% set d_kab = (kab[-1] - kab[0]) + ((st[-1] - st[0]) * 1000) %}
+            {% set d_tab = (tab[-1] - tab[0]) + ((tk[-1] - tk[0]) * 1000) %}
+            {% set d_pab = (pab[-1] - pab[0]) + ((ps[-1] - ps[0]) * 1000) %}
+            {% set d_sab = (sab[-1] - sab[0]) + ((sh[-1] - sh[0]) * 1000) %}
+            <div class="pj-chart-summary">
+                <div class="pj-chart-pills">
+                    {% if posicion == 'GK' %}
+                    <span class="pj-chart-chip">
+                        <span style="color:#10b981;">●</span> KAb ganado: <strong class="num-mono {{ 'text-success' if d_kab > 0 else '' }}">{{ '+' if d_kab > 0 else '' }}{{ d_kab }}</strong>
+                    </span>
+                    {% else %}
+                    <span class="pj-chart-chip">
+                        <span style="color:#3b82f6;">●</span> TAb: <strong class="num-mono {{ 'text-primary' if d_tab > 0 else '' }}">{{ '+' if d_tab > 0 else '' }}{{ d_tab }}</strong>
+                    </span>
+                    <span class="pj-chart-chip">
+                        <span style="color:#f59e0b;">●</span> PAb: <strong class="num-mono {{ 'text-warning' if d_pab > 0 else '' }}">{{ '+' if d_pab > 0 else '' }}{{ d_pab }}</strong>
+                    </span>
+                    <span class="pj-chart-chip">
+                        <span style="color:#ef4444;">●</span> SAb: <strong class="num-mono {{ 'text-danger' if d_sab > 0 else '' }}">{{ '+' if d_sab > 0 else '' }}{{ d_sab }}</strong>
+                    </span>
+                    {% endif %}
+                    <span class="pj-chart-chip">
+                        Potencial: <strong class="num-mono {{ 'text-success' if delta_potencial > 0 else ('text-danger' if delta_potencial < 0 else '') }}">{{ ('+' if delta_potencial > 0 else '') ~ delta_potencial if delta_potencial != 0 else 'Estable (' ~ potencial ~ ')' }}</strong>
+                    </span>
+                </div>
+                <span class="text-muted fw-semibold" style="font-size:0.72rem;">
+                    Tramo: <strong class="text-dark">{{ labels[0] }}</strong> → <strong class="text-dark">{{ labels[-1] }}</strong>
+                </span>
+            </div>
+            {% endif %}
+            <div class="p-3 bg-white">
+                <div style="width:100%; height: 290px; position: relative;">
+                    <canvas id="graficoJugador"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLA DE HISTORIAL POR JORNADAS / RONDAS CON DENSIDAD Y FILTRO DE COMPETICIÓN -->
+        <div class="tm-section-card mb-4">
+            <div class="tm-section-header">
+                <span><i class="fas fa-list-ol text-info me-2"></i>Historial Detallado por Jornadas y Competiciones</span>
+                <span id="hist-visible-count" class="badge bg-dark border border-secondary text-light" style="font-size:0.68rem;">{{ historial|length }} registros cronológicos</span>
+            </div>
+
+            <!-- Barra rápida de densidad y filtro por competición -->
+            <div class="pj-history-toolbar">
+                <div class="pj-density-tabs" role="group" aria-label="Densidad de columnas del historial">
+                    <span class="pj-toolbar-label"><i class="fa-solid fa-table-columns me-1"></i>Vista</span>
+                    <button type="button" class="pj-density-btn active" data-density="full">Completa</button>
+                    <button type="button" class="pj-density-btn" data-density="ab">Progresión AB</button>
+                    <button type="button" class="pj-density-btn" data-density="perf">Rendimiento</button>
+                </div>
+
+                <div class="pj-comp-filters" role="group" aria-label="Filtrar historial por competición">
+                    <span class="pj-toolbar-label"><i class="fa-solid fa-trophy me-1"></i>Competición</span>
+                    <button type="button" class="pj-comp-btn active" data-comp="all">
+                        Todas ({{ historial|length }})
+                    </button>
+                    {% for comp_name in ns_hist.comps %}
+                    {% set comp_cnt = historial|selectattr('competicion', 'equalto', comp_name)|list|length %}
+                    <button type="button" class="pj-comp-btn" data-comp="{{ comp_name }}">
+                        {% if comp_name in trofeos %}
+                        <img src="{{ trofeos[comp_name] }}" alt="{{ comp_name }}" onerror="this.style.display='none'">
+                        {% endif %}
+                        {{ comp_name }} ({{ comp_cnt }})
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table id="history-table" class="table-history-pro" data-density="full" data-hide-gk="{{ 'false' if ns_hist.has_gk else 'true' }}">
+                    <thead>
+                        <tr class="group-row">
+                            <th colspan="3" class="text-start ps-3">Competición y Fase</th>
+                            <th colspan="1" class="border-left-divider text-center">Estado</th>
+                            <th colspan="4" data-col-group="core" class="border-left-divider text-center">Habilidades Core</th>
+                            <th colspan="4" data-col-group="ab" class="border-left-divider text-center">Progresión Experiencia (AB)</th>
+                            <th colspan="{{ 11 if ns_hist.has_gk else 9 }}" data-col-group="perf" class="border-left-divider text-center">Estadísticas Acumuladas en la Jornada</th>
+                        </tr>
+                        <tr class="col-row">
+                            <th class="text-start ps-3">Competición</th>
+                            <th>Jornada</th>
+                            <th>Potencial</th>
+                            <th class="border-left-divider">Fit</th>
+                            <th data-col-group="core" class="border-left-divider" style="color:#34d399;">St</th>
+                            <th data-col-group="core" style="color:#60a5fa;">Tk</th>
+                            <th data-col-group="core" style="color:#fbbf24;">Ps</th>
+                            <th data-col-group="core" style="color:#f87171;">Sh</th>
+                            <th data-col-group="ab" class="border-left-divider">KAb</th>
+                            <th data-col-group="ab">TAb</th>
+                            <th data-col-group="ab">PAb</th>
+                            <th data-col-group="ab">SAb</th>
+                            <th data-col-group="perf" class="border-left-divider" title="Partidos Jugados">Gam</th>
+                            <th data-col-group="perf" title="Suplencias">Sub</th>
+                            <th data-col-group="perf" title="Minutos">Min</th>
+                            <th data-col-group="perf" title="MVP del Partido">Mom</th>
+                            <th data-col-group="perf" data-gk-only="true" title="Paradas">Sav</th>
+                            <th data-col-group="perf" data-gk-only="true" title="Goles Encajados">Con</th>
+                            <th data-col-group="perf" title="Entradas Clave">Ktk</th>
+                            <th data-col-group="perf" title="Pases Clave">Kps</th>
+                            <th data-col-group="perf" title="Tiros">Sht</th>
+                            <th data-col-group="perf" title="Goles">Gls</th>
+                            <th data-col-group="perf" title="Asistencias">Ass</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for h in historial %}
+                        <tr data-comp="{{ h.competicion }}" class="{{ 'row-j99' if h.jornada == 'J99' else '' }}">
+                            <td class="text-start ps-3">
+                                <span class="comp-pill">
+                                    {% if h.competicion in trofeos %}
+                                        <img src="{{ trofeos[h.competicion] }}" alt="{{ h.competicion }}" onerror="this.style.display='none'">
+                                    {% endif %}
+                                    {{ h.competicion }}
+                                </span>
+                            </td>
+                            <td class="fw-bold text-dark">{{ h.jornada }}</td>
+                            <td>
+                                <span class="badge bg-dark num-mono" style="font-size:0.74rem;">{{ h.potencial }}</span>
+                            </td>
+                            <td class="border-left-divider {{ 'text-success fw-bold' if h.stats[26]|int >= 90 else ('text-warning fw-bold' if h.stats[26]|int >= 75 else 'text-danger fw-bold') }}">{{ h.stats[26] }}%</td>
+                            <td data-col-group="core" class="border-left-divider fw-bold" style="color:#047857;background:rgba(16,185,129,0.04);">{{ h.stats[3] }}</td>
+                            <td data-col-group="core" class="fw-bold" style="color:#1d4ed8;background:rgba(59,130,246,0.04);">{{ h.stats[4] }}</td>
+                            <td data-col-group="core" class="fw-bold" style="color:#b45309;background:rgba(245,158,11,0.04);">{{ h.stats[5] }}</td>
+                            <td data-col-group="core" class="fw-bold" style="color:#b91c1c;background:rgba(239,68,68,0.04);">{{ h.stats[6] }}</td>
+                            <td data-col-group="ab" class="border-left-divider text-muted">{{ h.stats[8] }}</td>
+                            <td data-col-group="ab" class="text-muted">{{ h.stats[9] }}</td>
+                            <td data-col-group="ab" class="text-muted">{{ h.stats[10] }}</td>
+                            <td data-col-group="ab" class="text-muted">{{ h.stats[11] }}</td>
+                            <td data-col-group="perf" class="border-left-divider fw-bold text-dark">{{ h.stats[12] }}</td>
+                            <td data-col-group="perf">{{ h.stats[13] }}</td>
+                            <td data-col-group="perf">{{ h.stats[14] }}</td>
+                            <td data-col-group="perf" class="{{ 'text-warning fw-bold' if h.stats[15]|int > 0 else '' }}">{{ h.stats[15] }}</td>
+                            <td data-col-group="perf" data-gk-only="true">{{ h.stats[16] }}</td>
+                            <td data-col-group="perf" data-gk-only="true">{{ h.stats[17] }}</td>
+                            <td data-col-group="perf">{{ h.stats[18] }}</td>
+                            <td data-col-group="perf">{{ h.stats[19] }}</td>
+                            <td data-col-group="perf">{{ h.stats[20] }}</td>
+                            <td data-col-group="perf" class="{{ 'text-success fw-bold' if h.stats[21]|int > 0 else '' }}">{{ h.stats[21] }}</td>
+                            <td data-col-group="perf" class="{{ 'text-primary fw-bold' if h.stats[22]|int > 0 else '' }}">{{ h.stats[22] }}</td>
+                        </tr>
+                    {% endfor %}
+                        <tr id="hist-empty-row" class="pj-history-empty-row" style="display:none;">
+                            <td colspan="23">No hay registros para la competición seleccionada.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    {% include '_footer.html' %}
+</div>
+    
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

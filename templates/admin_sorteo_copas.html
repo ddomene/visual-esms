@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteos y Cruces de Copas • Admin {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #e11d48;
+            --accent-hover: #be123c;
+            --gold: #d97706;
+            --gold-bg: #fef3c7;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        /* HEADER NAVBAR */
+        .admin-nav {
+            background-color: var(--primary);
+            color: white;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+        .nav-brand-badge {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        /* MAIN CONTAINER */
+        .admin-container {
+            max-width: 1240px;
+            margin: 28px auto 60px auto;
+            padding: 0 20px;
+        }
+
+        .breadcrumb-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+        .breadcrumb-nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .breadcrumb-nav a:hover {
+            color: var(--accent);
+        }
+
+        /* HERO CARD */
+        .hero-card {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: var(--radius-lg);
+            padding: 30px 32px;
+            color: white;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .hero-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #d97706 0%, #ea580c 50%, #e11d48 100%);
+        }
+        .hero-left h1 {
+            font-size: 1.65rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .hero-left p {
+            color: #94a3b8;
+            font-size: 0.92rem;
+            max-width: 680px;
+            line-height: 1.5;
+            margin: 0;
+        }
+        .hero-badge-copa {
+            background: rgba(217, 119, 6, 0.2);
+            border: 1px solid rgba(217, 119, 6, 0.5);
+            color: #fbbf24;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* STEP CARDS */
+        .step-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .step-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .step-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0;
+        }
+        .step-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* COMPETICION GRID PILLS */
+        .comp-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .comp-card {
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: var(--text-main);
+            background: #ffffff;
+            position: relative;
+        }
+        .comp-card:hover {
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.04);
+        }
+        .comp-card.active {
+            border-color: var(--comp-color, var(--primary));
+            background: var(--comp-bg, #f8fafc);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+        }
+        .comp-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            flex-shrink: 0;
+        }
+        .comp-icon-box img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+        .comp-info-name {
+            font-weight: 800;
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+        }
+        .comp-info-type {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* RONDA PILLS */
+        .rondas-strip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .ronda-pill {
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .ronda-pill:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .ronda-pill.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+        }
+
+        /* STATUS BADGE BOX */
+        .status-banner {
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.88rem;
+        }
+        .status-banner.pendiente {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+        .status-banner.programada {
+            background: #fefce8;
+            border: 1px solid #fef08a;
+            color: #854d0e;
+        }
+        .status-banner.jugada {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+        .status-badge {
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* CLASIFICADOS DRAWER */
+        .clasificados-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .clasificado-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+        }
+        .clasificado-card img {
+            width: 26px;
+            height: 26px;
+            object-fit: contain;
+        }
+        .clasificado-meta {
+            min-width: 0;
+        }
+        .clasificado-name {
+            font-weight: 700;
+            font-size: 0.82rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .clasificado-proc {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* INPUT TABS */
+        .input-tabs-nav {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .input-tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 18px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .input-tab-btn:hover {
+            color: var(--text-main);
+        }
+        .input-tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+        .tab-pane {
+            display: none;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* SORTEA2 INPUT */
+        .url-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .url-input {
+            flex: 1;
+            min-width: 280px;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.92rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .url-input:focus {
+            border-color: var(--primary);
+        }
+        .btn-action-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-action-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+        .btn-action-secondary {
+            background: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-action-secondary:hover {
+            border-color: var(--primary);
+            background: #f8fafc;
+        }
+        .quick-sorteo-chips {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .quick-sorteo-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .quick-sorteo-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* MATCHES PREVIEW GRID */
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .match-card-editor {
+            background: #ffffff;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        .match-card-editor:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+        }
+        .match-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .match-card-body {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+        }
+        .team-box-editor {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+        }
+        .team-box-editor img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+        }
+        .team-box-editor .team-title {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--text-main);
+            max-width: 140px;
+            line-height: 1.2;
+        }
+        .team-box-editor .team-role {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .vs-switch-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-switch-sides {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+        }
+        .btn-switch-sides:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: rotate(180deg);
+        }
+        .vs-text {
+            font-weight: 900;
+            font-size: 0.82rem;
+            color: #94a3b8;
+        }
+        .match-card-footer {
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+        .btn-remove-match {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 6px;
+            border-radius: 4px;
+        }
+        .btn-remove-match:hover {
+            background: #fee2e2;
+        }
+
+        /* SUMMARY & SAVE FOOTER */
+        .save-bar {
+            background: var(--surface);
+            border: 2px solid #0f172a;
+            border-radius: var(--radius-lg);
+            padding: 22px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 10px 30px -5px rgba(0,0,0,0.1);
+            position: sticky;
+            bottom: 20px;
+            z-index: 50;
+        }
+        .save-bar-left {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .save-bar-title {
+            font-weight: 800;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .save-bar-options {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+        .custom-check-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            user-select: none;
+            font-weight: 600;
+        }
+
+        /* MODAL DE RESULTADO */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-card {
+            background: #ffffff;
+            border-radius: 16px;
+            max-width: 520px;
+            width: 100%;
+            padding: 32px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            animation: modalPop 0.25s ease-out;
+        }
+        @keyframes modalPop {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR ADMIN -->
+    <header class="admin-nav">
+        <a href="/admin" class="nav-brand">
+            <i class="fa-solid fa-trophy" style="color: #fbbf24;"></i>
+            <span>{{ site_name }}</span>
+            <span class="nav-brand-badge">Sorteos de Copas</span>
+        </a>
+        <div class="nav-links">
+            <a href="/admin" class="nav-btn"><i class="fa-solid fa-arrow-left"></i> Dashboard Admin</a>
+            <a href="/calendario" class="nav-btn" target="_blank"><i class="fa-solid fa-calendar-days"></i> Calendario</a>
+        </div>
+    </header>
+
+    <main class="admin-container">
+        <!-- BREADCRUMB -->
+        <div class="breadcrumb-nav">
+            <a href="/admin">Dashboard</a>
+            <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem;"></i>
+            <span>Sorteo y Cruces de Copas</span>
+            <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem;"></i>
+            <span style="font-weight: 700; color: var(--text-main);">{{ comp_actual.nombre }} • {{ ronda_actual }}</span>
+        </div>
+
+        <!-- HERO BANNER -->
+        <div class="hero-card">
+            <div class="hero-left">
+                <span class="hero-badge-copa">
+                    <i class="fa-solid {{ comp_actual.icono_fa }}"></i> Temporada {{ temporada_actual.nombre }}
+                </span>
+                <h1 style="margin-top: 10px;">
+                    Sorteo y Cruces de Copas
+                </h1>
+                <p>
+                    Programa y genera los emparejamientos oficiales para las rondas eliminatorias antes de la simulación definitiva. Importa directamente desde sorteos de Sortea2, pega listas de texto o realiza sorteos aleatorios certificados.
+                </p>
+            </div>
+            <div class="hero-right" style="text-align: right;">
+                <a href="{{ comp_actual.url_cuadro }}" target="_blank" class="nav-btn" style="background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3);">
+                    <i class="fa-solid fa-sitemap"></i> Ver Cuadro {{ comp_actual.nombre }}
+                </a>
+            </div>
+        </div>
+
+        <!-- PASO 1: SELECCIÓN DE COMPETICIÓN Y RONDA -->
+        <section class="step-section">
+            <div class="step-header">
+                <div class="step-title-wrap">
+                    <div class="step-number">1</div>
+                    <div>
+                        <h3 class="step-title">Competición y Ronda Eliminatoria</h3>
+                        <div class="step-desc">Selecciona para qué torneo y fase deseas generar o actualizar los cruces oficiales.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SELECTOR DE COMPETICIÓN -->
+            <div class="comp-selector-grid">
+                {% for key, cfg in config_copas.items() %}
+                <a href="/admin/sorteo-copas/{{ key }}/{{ ronda_actual if ronda_actual in cfg.rondas else cfg.rondas[0] }}" 
+                   class="comp-card {% if comp_actual.slug == key %}active{% endif %}"
+                   style="--comp-color: {{ cfg.color }}; --comp-bg: {{ cfg.bg_color }};">
+                    <div class="comp-icon-box">
+                        <img src="{{ cfg.icono }}" alt="{{ cfg.nombre }}" onerror="this.src='https://placehold.co/28x28?text=🏆'">
+                    </div>
+                    <div>
+                        <div class="comp-info-name">{{ cfg.nombre }}</div>
+                        <div class="comp-info-type">{{ cfg.rondas|length }} fases eliminatorias</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+
+            <!-- SELECTOR DE RONDA -->
+            <div style="margin-top: 16px;">
+                <span style="font-size: 0.82rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">
+                    Fase / Ronda del Torneo:
+                </span>
+                <div class="rondas-strip">
+                    {% for r in comp_actual.rondas %}
+                    <a href="/admin/sorteo-copas/{{ comp_actual.slug }}/{{ r }}" 
+                       class="ronda-pill {% if ronda_actual == r %}active{% endif %}">
+                        <i class="fa-solid fa-trophy" style="font-size: 0.75rem;"></i> {{ r }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- STATUS BANNER -->
+            <div class="status-banner {{ estado_ronda.estado }}" id="status-banner">
+                <div>
+                    <span class="status-badge">
+                        {% if estado_ronda.estado == 'jugada' %}
+                            <i class="fa-solid fa-circle-check" style="color: #ef4444;"></i> Ronda Disputada
+                        {% elif estado_ronda.estado == 'programada' %}
+                            <i class="fa-solid fa-calendar-check" style="color: #eab308;"></i> Ronda Programada con {{ estado_ronda.total_partidos }} cruces
+                        {% else %}
+                            <i class="fa-solid fa-clock" style="color: #22c55e;"></i> Pendiente de Programar
+                        {% endif %}
+                    </span>
+                    <span style="margin-left: 10px; font-weight: 500;">
+                        {% if estado_ronda.estado == 'jugada' %}
+                            Contiene actas de partidos con resultados oficiales jugados.
+                        {% elif estado_ronda.estado == 'programada' %}
+                            Los partidos ya están listados en el sistema pero aún no se han simulado los resultados.
+                        {% else %}
+                            No hay enfrentamientos guardados aún en {{ comp_actual.nombre }} ({{ ronda_actual }}).
+                        {% endif %}
+                    </span>
+                </div>
+                <div>
+                    <span style="font-size: 0.8rem; font-weight: 700; opacity: 0.85;">
+                        Carpeta: {{ comp_actual.carpeta }}/{{ ronda_actual }}
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- PASO 2: EQUIPOS CLASIFICADOS DE LA RONDA ANTERIOR -->
+        {% if clasificados_info.clasificados %}
+        <section class="step-section">
+            <div class="step-header">
+                <div class="step-title-wrap">
+                    <div class="step-number">2</div>
+                    <div>
+                        <h3 class="step-title">
+                            Equipos Clasificados para {{ ronda_actual }} ({{ clasificados_info.total_clasificados }})
+                        </h3>
+                        <div class="step-desc">
+                            {% if clasificados_info.ronda_anterior %}
+                                Ganadores oficiales de la ronda anterior ({{ clasificados_info.ronda_anterior }}).
+                            {% else %}
+                                Equipos participantes de la ronda inicial.
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <button type="button" class="btn-action-secondary" id="btn-sortear-clasificados-auto" title="Crear emparejamientos aleatorios automáticamente entre estos equipos">
+                        <i class="fa-solid fa-dice"></i> Sortear Aleatoriamente
+                    </button>
+                </div>
+            </div>
+
+            <div class="clasificados-grid">
+                {% for eq in clasificados_info.clasificados %}
+                <div class="clasificado-card" title="{{ eq.procedencia }}">
+                    <img src="{{ eq.escudo }}" alt="{{ eq.nombre }}" onerror="this.src='https://placehold.co/26x26?text=🛡️'">
+                    <div class="clasificado-meta">
+                        <div class="clasificado-name">{{ eq.nombre }}</div>
+                        <div class="clasificado-proc">{{ eq.procedencia }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- PASO 3: MÉTODOS DE ENTRADA DEL SORTEO -->
+        <section class="step-section">
+            <div class="step-header">
+                <div class="step-title-wrap">
+                    <div class="step-number">3</div>
+                    <div>
+                        <h3 class="step-title">Cargar Resultados del Sorteo</h3>
+                        <div class="step-desc">Elige el método más cómodo para cargar los emparejamientos de esta ronda.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABS DE ENTRADA -->
+            <div class="input-tabs-nav">
+                <button type="button" class="input-tab-btn active" data-tab="tab-sortea2">
+                    <i class="fa-solid fa-link"></i> Importar de Sortea2
+                </button>
+                <button type="button" class="input-tab-btn" data-tab="tab-texto">
+                    <i class="fa-solid fa-paste"></i> Pegar Texto
+                </button>
+                <button type="button" class="input-tab-btn" data-tab="tab-manual">
+                    <i class="fa-solid fa-plus"></i> Añadir Manual
+                </button>
+            </div>
+
+            <!-- TAB 1: SORTEA2 -->
+            <div class="tab-pane active" id="tab-sortea2">
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+                    Introduce el enlace público del sorteo realizado en <strong>sortea2.com</strong>. El sistema extraerá los emparejamientos automáticamente:
+                </p>
+                <div class="url-input-group">
+                    <input type="url" id="input-sortea2-url" class="url-input" 
+                           placeholder="https://www.sortea2.com/versorteo/..." 
+                           value="">
+                    <button type="button" class="btn-action-primary" id="btn-fetch-sortea2">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Importar Cruces
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: TEXTO PLANO -->
+            <div class="tab-pane" id="tab-texto">
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 10px;">
+                    Pega una lista de cruces, uno por línea (formato: <code>Equipo Local - Equipo Visitante</code>):
+                </p>
+                <textarea id="input-texto-cruces" rows="5" class="url-input" style="width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.9rem;" placeholder="FC Barcelona - Real Sporting de Gijon&#10;Villarreal CF - Real Zaragoza&#10;Atletico de Madrid - Real Madrid CF&#10;Deportivo Alaves - CD Castellon"></textarea>
+                <div style="margin-top: 10px;">
+                    <button type="button" class="btn-action-primary" id="btn-parse-texto">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Interpretar y Cargar Texto
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 3: MANUAL -->
+            <div class="tab-pane" id="tab-manual">
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+                    Selecciona dos equipos para añadir un nuevo enfrentamiento a la lista:
+                </p>
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <select id="select-manual-local" class="url-input" style="max-width: 280px; padding: 10px;">
+                        <option value="">-- Seleccionar Local --</option>
+                        {% for c, info in equipos.items() %}
+                        {% if c != 'lib' %}
+                        <option value="{{ c }}">{{ info.nombre }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                    <span style="font-weight: 900; color: #94a3b8;">VS</span>
+                    <select id="select-manual-vis" class="url-input" style="max-width: 280px; padding: 10px;">
+                        <option value="">-- Seleccionar Visitante --</option>
+                        {% for c, info in equipos.items() %}
+                        {% if c != 'lib' %}
+                        <option value="{{ c }}">{{ info.nombre }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                    <button type="button" class="btn-action-secondary" id="btn-add-manual-match">
+                        <i class="fa-solid fa-plus"></i> Añadir Cruce
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PASO 4: PREVISUALIZACIÓN Y EDITOR DE ENFRENTAMIENTOS -->
+        <section class="step-section" id="section-previa-cruces">
+            <div class="step-header">
+                <div class="step-title-wrap">
+                    <div class="step-number">4</div>
+                    <div>
+                        <h3 class="step-title">
+                            Enfrentamientos a Generar (<span id="total-cruces-count">0</span> partidos)
+                        </h3>
+                        <div class="step-desc">
+                            Revisa el orden de los partidos y la condición de local/visitante antes de guardarlos.
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn-action-secondary" id="btn-limpiar-cruces" style="color: #ef4444; border-color: #fecaca;">
+                        <i class="fa-solid fa-trash"></i> Vaciar Lista
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONTENEDOR DE PARTIDOS -->
+            <div class="matches-grid" id="matches-container">
+                <!-- Se inyecta dinámicamente vía JS -->
+            </div>
+
+            <div id="empty-matches-placeholder" style="text-align: center; padding: 40px 20px; color: var(--text-muted); background: #f8fafc; border: 2px dashed var(--border); border-radius: var(--radius-md);">
+                <i class="fa-solid fa-clipboard-list fa-3x" style="color: #cbd5e1; margin-bottom: 12px;"></i>
+                <h4 style="font-weight: 800; font-size: 1.05rem; margin-bottom: 4px; color: var(--text-main);">No hay enfrentamientos cargados todavía</h4>
+                <p style="font-size: 0.85rem; margin: 0;">Utiliza la importación de Sortea2 o pega una lista arriba para poblar los cruces de esta ronda.</p>
+            </div>
+        </section>
+
+        <!-- SAVE BAR INFERIOR -->
+        <div class="save-bar" id="save-bar">
+            <div class="save-bar-left">
+                <div class="save-bar-title">
+                    <i class="fa-solid fa-file-signature" style="color: var(--accent);"></i>
+                    <span>Generación Oficial: <strong>{{ comp_actual.nombre }} • {{ ronda_actual }}</strong></span>
+                </div>
+                <div class="save-bar-options">
+                    <label class="custom-check-label">
+                        <input type="checkbox" id="check-copiar-plantillas" checked>
+                        <span>Copiar plantillas (.txt) de los equipos a la ronda</span>
+                    </label>
+                    <label class="custom-check-label" id="label-sobrescribir" style="display: {% if estado_ronda.estado == 'jugada' %}inline-flex{% else %}none{% endif %}; color: #ef4444;">
+                        <input type="checkbox" id="check-sobrescribir">
+                        <span>Confirmar sobrescritura de ronda disputada</span>
+                    </label>
+                </div>
+            </div>
+            <div>
+                <button type="button" class="btn-action-primary" id="btn-guardar-oficial" style="padding: 14px 28px; font-size: 0.95rem;">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar y Generar Enfrentamientos
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL DE ÉXITO -->
+    <div class="modal-backdrop" id="modal-exito">
+        <div class="modal-card">
+            <div style="width: 60px; height: 60px; border-radius: 50%; background: #dcfce7; color: #16a34a; font-size: 1.8rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto;">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 style="font-weight: 900; font-size: 1.35rem; color: var(--text-main); margin-bottom: 8px;">
+                ¡Enfrentamientos Generados!
+            </h3>
+            <p id="modal-exito-mensaje" style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 24px;">
+                Los partidos se han guardado con éxito y las plantillas están listas para la simulación.
+            </p>
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <a href="{{ comp_actual.url_cuadro }}" class="btn-action-primary" id="btn-modal-cuadro" target="_blank">
+                    <i class="fa-solid fa-sitemap"></i> Ver Cuadro Oficial
+                </a>
+                <a href="/simulador" class="btn-action-secondary" target="_blank">
+                    <i class="fa-solid fa-gamepad"></i> Abrir Simulador
+                </a>
+                <button type="button" class="btn-action-secondary" onclick="cerrarModalExito()">
+                    Aceptar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATOS EN MEMORIA CLIENTE
+        const COMP_ACTUAL = "{{ comp_actual.slug }}";
+        const RONDA_ACTUAL = "{{ ronda_actual }}";
+        const EQUIPOS_DICT = {{ equipos|tojson }};
+        const CLASIFICADOS_INICIALES = {{ clasificados_info.clasificados|tojson }};
+        const PARTIDOS_EXISTENTES = {{ estado_ronda.partidos|tojson }};
+
+        let enfrentamientosActuales = [];
+
+        // Inicializar con partidos existentes si ya hay programados
+        if (PARTIDOS_EXISTENTES && PARTIDOS_EXISTENTES.length > 0) {
+            enfrentamientosActuales = PARTIDOS_EXISTENTES.map(p => ({
+                local_id: p.local_id,
+                local_nombre: p.local_nombre,
+                local_escudo: p.local_escudo,
+                visitante_id: p.visitante_id,
+                visitante_nombre: p.visitante_nombre,
+                visitante_escudo: p.visitante_escudo,
+                estadio: p.estadio
+            }));
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            renderizarEnfrentamientos();
+
+            // Pestañas de entrada
+            document.querySelectorAll(".input-tab-btn").forEach(btn => {
+                btn.addEventListener("click", function() {
+                    document.querySelectorAll(".input-tab-btn").forEach(b => b.classList.remove("active"));
+                    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+                    this.classList.add("active");
+                    const target = document.getElementById(this.dataset.tab);
+                    if (target) target.classList.add("active");
+                });
+            });
+
+            // Botón importar Sortea2
+            document.getElementById("btn-fetch-sortea2").addEventListener("click", importarSortea2);
+
+            // Botón interpretar texto
+            document.getElementById("btn-parse-texto").addEventListener("click", interpretarTexto);
+
+            // Botón añadir manual
+            document.getElementById("btn-add-manual-match").addEventListener("click", anadirManual);
+
+            // Botón sortear clasificados automático
+            const btnSortearAuto = document.getElementById("btn-sortear-clasificados-auto");
+            if (btnSortearAuto) {
+                btnSortearAuto.addEventListener("click", sortearClasificadosAuto);
+            }
+
+            // Botón limpiar
+            document.getElementById("btn-limpiar-cruces").addEventListener("click", function() {
+                if (confirm("¿Estás seguro de vaciar la lista de enfrentamientos?")) {
+                    enfrentamientosActuales = [];
+                    renderizarEnfrentamientos();
+                }
+            });
+
+            // Botón guardar
+            document.getElementById("btn-guardar-oficial").addEventListener("click", guardarEnfrentamientosOficiales);
+        });
+
+        function cargarUrlEjemplo(url) {
+            document.getElementById("input-sortea2-url").value = url;
+            importarSortea2();
+        }
+
+        async function importarSortea2() {
+            const url = document.getElementById("input-sortea2-url").value.trim();
+            if (!url) {
+                alert("Por favor introduce una URL válida de Sortea2.");
+                return;
+            }
+
+            const btn = document.getElementById("btn-fetch-sortea2");
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Conectando...';
+            btn.disabled = true;
+
+            try {
+                const resp = await fetch("/api/admin/sorteo-copas/importar-sortea2", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ url: url })
+                });
+                const data = await resp.json();
+                if (!resp.ok || data.status === "error") {
+                    throw new Error(data.error || "Error al procesar el sorteo de Sortea2.");
+                }
+
+                if (!data.partidos || data.partidos.length === 0) {
+                    alert("No se encontraron partidos en este sorteo.");
+                    return;
+                }
+
+                enfrentamientosActuales = data.partidos;
+                renderizarEnfrentamientos();
+
+                if (data.errores && data.errores.length > 0) {
+                    alert("Avisos durante la importación:\n" + data.errores.join("\n"));
+                }
+            } catch (err) {
+                alert("Error al importar desde Sortea2:\n" + err.message);
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function interpretarTexto() {
+            const texto = document.getElementById("input-texto-cruces").value.trim();
+            if (!texto) {
+                alert("Por favor pega el texto de los cruces.");
+                return;
+            }
+
+            try {
+                const resp = await fetch("/api/admin/sorteo-copas/interpretar-texto", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ texto: texto })
+                });
+                const data = await resp.json();
+                if (!resp.ok || data.status === "error") {
+                    throw new Error(data.error || "Error al interpretar texto.");
+                }
+
+                if (!data.partidos || data.partidos.length === 0) {
+                    alert("No se reconocieron enfrentamientos en el texto.");
+                    return;
+                }
+
+                enfrentamientosActuales = data.partidos;
+                renderizarEnfrentamientos();
+
+                if (data.errores && data.errores.length > 0) {
+                    alert("Avisos durante la lectura:\n" + data.errores.join("\n"));
+                }
+            } catch (err) {
+                alert("Error al interpretar texto:\n" + err.message);
+            }
+        }
+
+        function anadirManual() {
+            const locId = document.getElementById("select-manual-local").value;
+            const visId = document.getElementById("select-manual-vis").value;
+
+            if (!locId || !visId) {
+                alert("Debes seleccionar ambos equipos.");
+                return;
+            }
+            if (locId === visId) {
+                alert("El equipo local y visitante no pueden ser el mismo.");
+                return;
+            }
+
+            const infoLoc = EQUIPOS_DICT[locId] || {};
+            const infoVis = EQUIPOS_DICT[visId] || {};
+
+            enfrentamientosActuales.push({
+                local_id: locId,
+                local_nombre: infoLoc.nombre || locId,
+                local_escudo: `/static/escudos/${locId}.png`,
+                visitante_id: visId,
+                visitante_nombre: infoVis.nombre || visId,
+                visitante_escudo: `/static/escudos/${visId}.png`,
+                estadio: `Estadio de ${infoLoc.nombre || locId}`
+            });
+
+            document.getElementById("select-manual-local").value = "";
+            document.getElementById("select-manual-vis").value = "";
+            renderizarEnfrentamientos();
+        }
+
+        function sortearClasificadosAuto() {
+            if (!CLASIFICADOS_INICIALES || CLASIFICADOS_INICIALES.length < 2) {
+                alert("No hay suficientes equipos clasificados para sortear.");
+                return;
+            }
+
+            const ids = CLASIFICADOS_INICIALES.map(c => c.id);
+            // Algoritmo Fisher-Yates
+            for (let i = ids.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [ids[i], ids[j]] = [ids[j], ids[i]];
+            }
+
+            const nuevos = [];
+            for (let i = 0; i < ids.length - 1; i += 2) {
+                const locId = ids[i];
+                const visId = ids[i + 1];
+                const infoLoc = EQUIPOS_DICT[locId] || {};
+                const infoVis = EQUIPOS_DICT[visId] || {};
+                nuevos.push({
+                    local_id: locId,
+                    local_nombre: infoLoc.nombre || locId,
+                    local_escudo: `/static/escudos/${locId}.png`,
+                    visitante_id: visId,
+                    visitante_nombre: infoVis.nombre || visId,
+                    visitante_escudo: `/static/escudos/${visId}.png`,
+                    estadio: `Estadio de ${infoLoc.nombre || locId}`
+                });
+            }
+
+            enfrentamientosActuales = nuevos;
+            renderizarEnfrentamientos();
+        }
+
+        function invertirLocalia(index) {
+            if (index < 0 || index >= enfrentamientosActuales.length) return;
+            const p = enfrentamientosActuales[index];
+            const tempId = p.local_id;
+            const tempNom = p.local_nombre;
+            const tempEsc = p.local_escudo;
+
+            p.local_id = p.visitante_id;
+            p.local_nombre = p.visitante_nombre;
+            p.local_escudo = p.visitante_escudo;
+
+            p.visitante_id = tempId;
+            p.visitante_nombre = tempNom;
+            p.visitante_escudo = tempEsc;
+            p.estadio = `Estadio de ${p.local_nombre}`;
+
+            renderizarEnfrentamientos();
+        }
+
+        function eliminarPartido(index) {
+            enfrentamientosActuales.splice(index, 1);
+            renderizarEnfrentamientos();
+        }
+
+        function renderizarEnfrentamientos() {
+            const container = document.getElementById("matches-container");
+            const placeholder = document.getElementById("empty-matches-placeholder");
+            const countSpan = document.getElementById("total-cruces-count");
+
+            countSpan.textContent = enfrentamientosActuales.length;
+
+            if (enfrentamientosActuales.length === 0) {
+                container.style.display = "none";
+                placeholder.style.display = "block";
+                return;
+            }
+
+            container.style.display = "grid";
+            placeholder.style.display = "none";
+
+            container.innerHTML = enfrentamientosActuales.map((p, idx) => `
+                <div class="match-card-editor">
+                    <div class="match-card-header">
+                        <span><i class="fa-solid fa-gamepad"></i> Cruce #${idx + 1}</span>
+                        <span>Eliminatoria</span>
+                    </div>
+                    <div class="match-card-body">
+                        <!-- LOCAL -->
+                        <div class="team-box-editor">
+                            <img src="${p.local_escudo}" alt="${p.local_nombre}" onerror="this.src='https://placehold.co/44x44?text=🛡️'">
+                            <div class="team-title" title="${p.local_nombre}">${p.local_nombre}</div>
+                            <span class="team-role">Local</span>
+                        </div>
+
+                        <!-- VS & SWITCH -->
+                        <div class="vs-switch-box">
+                            <button type="button" class="btn-switch-sides" onclick="invertirLocalia(${idx})" title="Invertir condición de Local y Visitante">
+                                <i class="fa-solid fa-right-left"></i>
+                            </button>
+                            <span class="vs-text">VS</span>
+                        </div>
+
+                        <!-- VISITANTE -->
+                        <div class="team-box-editor">
+                            <img src="${p.visitante_escudo}" alt="${p.visitante_nombre}" onerror="this.src='https://placehold.co/44x44?text=🛡️'">
+                            <div class="team-title" title="${p.visitante_nombre}">${p.visitante_nombre}</div>
+                            <span class="team-role">Visitante</span>
+                        </div>
+                    </div>
+                    <div class="match-card-footer">
+                        <span><i class="fa-solid fa-location-dot"></i> ${p.estadio || 'Estadio oficial'}</span>
+                        <button type="button" class="btn-remove-match" onclick="eliminarPartido(${idx})" title="Eliminar este partido">
+                            <i class="fa-solid fa-trash-can"></i> Quitar
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        async function guardarEnfrentamientosOficiales() {
+            if (enfrentamientosActuales.length === 0) {
+                alert("Debes cargar al menos un enfrentamiento para guardar la ronda.");
+                return;
+            }
+
+            const copiarPlantillas = document.getElementById("check-copiar-plantillas").checked;
+            const sobrescribir = document.getElementById("check-sobrescribir").checked;
+
+            const btn = document.getElementById("btn-guardar-oficial");
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+            btn.disabled = true;
+
+            try {
+                const resp = await fetch("/api/admin/sorteo-copas/guardar", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        competicion: COMP_ACTUAL,
+                        ronda: RONDA_ACTUAL,
+                        enfrentamientos: enfrentamientosActuales,
+                        copiar_plantillas: copiarPlantillas,
+                        sobrescribir: sobrescribir
+                    })
+                });
+                const data = await resp.json();
+                if (!resp.ok || data.status === "error") {
+                    throw new Error(data.error || "No se pudo guardar la ronda.");
+                }
+
+                document.getElementById("modal-exito-mensaje").textContent = data.mensaje || "Enfrentamientos guardados correctamente.";
+                document.getElementById("modal-exito").style.display = "flex";
+
+                // Actualizar estado en el banner
+                const banner = document.getElementById("status-banner");
+                if (banner) {
+                    banner.className = "status-banner programada";
+                    banner.querySelector(".status-badge").innerHTML = `<i class="fa-solid fa-calendar-check" style="color: #eab308;"></i> Ronda Programada con ${enfrentamientosActuales.length} cruces`;
+                }
+            } catch (err) {
+                alert("Error al guardar enfrentamientos:\n" + err.message);
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function cerrarModalExito() {
+            document.getElementById("modal-exito").style.display = "none";
+        }
+    </script>
+</body>
+</html>

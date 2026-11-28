@@ -1,0 +1,671 @@
+<!-- ===================================================================
+     SPOTLIGHT Visual ESMS: BUSCADOR GLOBAL Y PALETA DE COMANDOS (Ctrl + K)
+     =================================================================== -->
+<style>
+/* BOTÓN TRIGGER EN BARRA SUPERIOR */
+.btn-spotlight-trigger {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #ffffff !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 7px 14px !important;
+    border-radius: 10px !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    font-family: inherit !important;
+}
+
+.btn-spotlight-trigger:hover {
+    background: rgba(225, 29, 72, 0.2) !important;
+    border-color: #e11d48 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25) !important;
+}
+
+.spotlight-kbd-badge {
+    background: rgba(0, 0, 0, 0.4) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    padding: 1px 6px !important;
+    border-radius: 5px !important;
+    font-size: 0.68rem !important;
+    font-family: monospace !important;
+    color: #94a3b8 !important;
+    letter-spacing: 0.5px !important;
+}
+
+/* OVERLAY / BACKDROP */
+.spotlight-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 999999;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 8vh 16px 20px 16px;
+    box-sizing: border-box;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.spotlight-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* MODAL PALETA DE COMANDOS */
+.spotlight-modal {
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 680px;
+    box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(225, 29, 72, 0.15);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 82vh;
+    transform: scale(0.97) translateY(-8px);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    color: #f8fafc;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.spotlight-backdrop.active .spotlight-modal {
+    transform: scale(1) translateY(0);
+}
+
+/* HEADER DEL INPUT */
+.spotlight-search-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.spotlight-search-icon {
+    font-size: 1.25rem;
+    color: #e11d48;
+}
+
+.spotlight-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    width: 100%;
+    font-family: inherit;
+}
+
+.spotlight-input::placeholder {
+    color: #64748b;
+    font-weight: 500;
+    font-size: 1rem;
+}
+
+.spotlight-clear-btn {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    font-size: 1.15rem;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: color 0.15s;
+}
+
+.spotlight-clear-btn:hover {
+    color: #ffffff;
+}
+
+/* CONTENEDOR DE RESULTADOS */
+.spotlight-results {
+    padding: 12px 16px;
+    overflow-y: auto;
+    max-height: 56vh;
+    overscroll-behavior: contain;
+}
+
+/* CATEGORÍAS */
+.spotlight-category-title {
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #94a3b8;
+    margin: 14px 6px 8px 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.spotlight-category-title:first-child {
+    margin-top: 4px;
+}
+
+/* ITEMS DE RESULTADO */
+.spotlight-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #ffffff;
+    text-decoration: none;
+    margin-bottom: 4px;
+    transition: all 0.12s ease;
+    cursor: pointer;
+}
+
+.spotlight-item:hover,
+.spotlight-item.is-selected {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+    transform: translateX(2px);
+}
+
+.spotlight-item.is-selected {
+    border-left: 3px solid #e11d48;
+    background: rgba(225, 29, 72, 0.12);
+}
+
+.spotlight-item-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+
+.spotlight-item-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+}
+
+.spotlight-item-shield {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.spotlight-item-photo {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.spotlight-item-text {
+    min-width: 0;
+}
+
+.spotlight-item-title {
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+}
+
+.spotlight-item-sub {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+}
+
+/* BADGES Y ACCIONES RÁPIDAS */
+.spotlight-badge {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.spotlight-badge-pos-gk { background: #fef3c7; color: #b45309; }
+.spotlight-badge-pos-df { background: #e0f2fe; color: #0369a1; }
+.spotlight-badge-pos-mf { background: #ecfdf5; color: #047857; }
+.spotlight-badge-pos-fw { background: #fee2e2; color: #b91c1c; }
+
+.spotlight-club-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.spotlight-action-chip {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+
+.spotlight-action-chip:hover {
+    background: #e11d48;
+    border-color: #e11d48;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* ESTADOS DE CARGA Y VACÍO */
+.spotlight-loading-box,
+.spotlight-empty-box {
+    text-align: center;
+    padding: 36px 20px;
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+.spotlight-empty-icon {
+    font-size: 2.4rem;
+    color: #475569;
+    margin-bottom: 10px;
+    display: block;
+}
+
+/* FOOTER INFORMATIVO */
+.spotlight-footer {
+    padding: 10px 20px;
+    background: rgba(0, 0, 0, 0.35);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.spotlight-hints {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.spotlight-hint-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.spotlight-hint-kbd {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: monospace;
+    font-size: 0.68rem;
+    color: #cbd5e1;
+}
+
+@media (max-width: 640px) {
+    .spotlight-btn-label, .spotlight-kbd-badge {
+        display: none !important;
+    }
+    .spotlight-club-actions {
+        display: none !important;
+    }
+    .spotlight-hints {
+        display: none;
+    }
+}
+</style>
+
+<!-- MODAL OVERLAY -->
+<div id="spotlight-backdrop" class="spotlight-backdrop" role="dialog" aria-modal="true" aria-label="Buscador Spotlight {{ site_name }}">
+    <div class="spotlight-modal" id="spotlight-modal">
+        <div class="spotlight-search-header">
+            <i class="fa-solid fa-magnifying-glass spotlight-search-icon"></i>
+            <input type="text" id="spotlight-input" class="spotlight-input" placeholder="Buscar clubes, jugadores, jornadas o herramientas (ej: zar, pau sans, j19, pizarra)..." autocomplete="off" spellcheck="false">
+            <button type="button" id="spotlight-close-btn" class="spotlight-clear-btn" title="Cerrar (Esc)">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="spotlight-results" class="spotlight-results">
+            <!-- Resultados renderizados dinámicamente -->
+        </div>
+
+        <div class="spotlight-footer">
+            <div class="spotlight-hints">
+                <span class="spotlight-hint-item"><span class="spotlight-hint-kbd">↑</span><span class="spotlight-hint-kbd">↓</span> Navegar</span>
+                <span class="spotlight-hint-item"><span class="spotlight-hint-kbd">↵</span> Abrir</span>
+                <span class="spotlight-hint-item"><span class="spotlight-hint-kbd">Esc</span> Cerrar</span>
+            </div>
+            <div style="font-weight: 800; display: flex; align-items: center; gap: 6px; color: #94a3b8;">
+                <i class="fa-solid fa-bolt" style="color: #e11d48;"></i> Spotlight {{ site_name }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // Si se incluyó más de una vez en la misma plantilla, eliminar duplicados del DOM
+    const allBackdrops = document.querySelectorAll("#spotlight-backdrop");
+    if (allBackdrops.length > 1) {
+        for (let i = 1; i < allBackdrops.length; i++) {
+            allBackdrops[i].remove();
+        }
+    }
+
+    if (window._SPOTLIGHT_INITIALIZED) return;
+    window._SPOTLIGHT_INITIALIZED = true;
+
+    let debounceTimer = null;
+    let selectedIndex = -1;
+    let currentNavigableItems = [];
+
+    const backdrop = document.getElementById("spotlight-backdrop");
+    const modal = document.getElementById("spotlight-modal");
+    const input = document.getElementById("spotlight-input");
+    const closeBtn = document.getElementById("spotlight-close-btn");
+    const resultsContainer = document.getElementById("spotlight-results");
+
+    function abrirSpotlight() {
+        if (!backdrop) return;
+        backdrop.style.display = "flex";
+        requestAnimationFrame(() => {
+            backdrop.classList.add("active");
+            if (input) {
+                input.focus();
+                input.select();
+            }
+        });
+        if (input && !input.value.trim()) {
+            ejecutarBusqueda("");
+        }
+    }
+
+    function cerrarSpotlight() {
+        if (!backdrop) return;
+        backdrop.classList.remove("active");
+        setTimeout(() => {
+            backdrop.style.display = "none";
+            selectedIndex = -1;
+            currentNavigableItems = [];
+        }, 200);
+    }
+
+    // Delegación universal de eventos para botones trigger
+    document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn-spotlight-trigger");
+        if (btn) {
+            e.preventDefault();
+            abrirSpotlight();
+        }
+    });
+
+    if (closeBtn) closeBtn.addEventListener("click", cerrarSpotlight);
+
+    if (backdrop) {
+        backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) cerrarSpotlight();
+        });
+    }
+
+    // Atajos de teclado globales (Ctrl+K, Cmd+K, Escape)
+    window.addEventListener("keydown", (e) => {
+        // Ctrl+K o Cmd+K para alternar
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            if (backdrop.classList.contains("active")) {
+                cerrarSpotlight();
+            } else {
+                abrirSpotlight();
+            }
+            return;
+        }
+
+        // Si está abierto
+        if (backdrop && backdrop.classList.contains("active")) {
+            if (e.key === "Escape") {
+                e.preventDefault();
+                cerrarSpotlight();
+            } else if (e.key === "ArrowDown") {
+                e.preventDefault();
+                moverSeleccion(1);
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                moverSeleccion(-1);
+            } else if (e.key === "Enter") {
+                if (selectedIndex >= 0 && currentNavigableItems[selectedIndex]) {
+                    e.preventDefault();
+                    currentNavigableItems[selectedIndex].click();
+                }
+            }
+        }
+    });
+
+    function moverSeleccion(delta) {
+        if (currentNavigableItems.length === 0) return;
+        selectedIndex += delta;
+        if (selectedIndex >= currentNavigableItems.length) selectedIndex = 0;
+        if (selectedIndex < 0) selectedIndex = currentNavigableItems.length - 1;
+
+        currentNavigableItems.forEach((item, idx) => {
+            if (idx === selectedIndex) {
+                item.classList.add("is-selected");
+                item.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            } else {
+                item.classList.remove("is-selected");
+            }
+        });
+    }
+
+    // Búsqueda en vivo al teclear
+    if (input) {
+        input.addEventListener("input", () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                ejecutarBusqueda(input.value.trim());
+            }, 80);
+        });
+    }
+
+    async function ejecutarBusqueda(q) {
+        resultsContainer.innerHTML = `
+            <div class="spotlight-loading-box">
+                <i class="fa-solid fa-spinner fa-spin fa-2x" style="color:#e11d48; margin-bottom:10px; display:block;"></i>
+                Buscando en el ecosistema {{ site_name }}...
+            </div>
+        `;
+        selectedIndex = -1;
+        currentNavigableItems = [];
+
+        try {
+            const res = await fetch(`/api/spotlight/search?q=${encodeURIComponent(q)}`);
+            const data = await res.json();
+            if (data.status !== "ok") throw new Error(data.error || "Error");
+            renderResultados(data);
+        } catch (err) {
+            resultsContainer.innerHTML = `
+                <div class="spotlight-empty-box">
+                    <i class="fa-solid fa-circle-exclamation spotlight-empty-icon" style="color:#ef4444;"></i>
+                    No se pudo completar la búsqueda: ${err.message}
+                </div>
+            `;
+        }
+    }
+
+    function renderResultados(data) {
+        const { clubes = [], jugadores = [], competiciones = [], herramientas = [] } = data.results || {};
+        const total = (clubes.length + jugadores.length + competiciones.length + herramientas.length);
+
+        if (total === 0) {
+            resultsContainer.innerHTML = `
+                <div class="spotlight-empty-box">
+                    <i class="fa-solid fa-magnifying-glass spotlight-empty-icon"></i>
+                    <div>No se encontraron coincidencias para "<strong>${escapeHtml(data.query)}</strong>"</div>
+                    <div style="font-size:0.78rem; color:#64748b; margin-top:6px;">
+                        Prueba con términos como <em>"zar"</em>, <em>"pau sans"</em>, <em>"j19"</em> o <em>"pizarra"</em>.
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        let html = "";
+
+        // 1. HERRAMIENTAS DESTACADAS (o sugerencias iniciales)
+        if (herramientas.length > 0) {
+            html += `<div class="spotlight-category-title"><i class="fa-solid fa-bolt" style="color:#e11d48;"></i> ${data.es_vacio ? 'Accesos Rápidos Populares' : 'Herramientas & Módulos'}</div>`;
+            herramientas.forEach(h => {
+                html += `
+                    <a href="${h.url}" class="spotlight-item js-spotlight-nav-item">
+                        <div class="spotlight-item-left">
+                            <div class="spotlight-item-icon-box" style="background: rgba(255,255,255,0.06); color:${h.color || '#ffffff'};">
+                                <i class="fa-solid ${h.icono || 'fa-arrow-right'}"></i>
+                            </div>
+                            <div class="spotlight-item-text">
+                                <div class="spotlight-item-title">${escapeHtml(h.titulo)}</div>
+                                <div class="spotlight-item-sub">${escapeHtml(h.subtitulo)}</div>
+                            </div>
+                        </div>
+                        <span class="spotlight-badge" style="background: rgba(255,255,255,0.08); color: #cbd5e1;">${escapeHtml(h.categoria)}</span>
+                    </a>
+                `;
+            });
+        }
+
+        // 2. CLUBES
+        if (clubes.length > 0) {
+            html += `<div class="spotlight-category-title"><i class="fa-solid fa-shield-halved" style="color:#38bdf8;"></i> Clubes {{ site_name }} (${clubes.length})</div>`;
+            clubes.forEach(c => {
+                html += `
+                    <div class="spotlight-item js-spotlight-nav-item" onclick="if(event.target.tagName !== 'A') window.location.href='${c.url}';">
+                        <div class="spotlight-item-left">
+                            <img src="${c.escudo}" class="spotlight-item-shield" alt="${c.nombre}" onerror="this.src='https://placehold.co/34x34?text=🛡️'">
+                            <div class="spotlight-item-text">
+                                <div class="spotlight-item-title">${escapeHtml(c.nombre)} <span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">(${c.id.toUpperCase()})</span></div>
+                                <div class="spotlight-item-sub">${escapeHtml(c.division_label)}</div>
+                            </div>
+                        </div>
+                        <div class="spotlight-club-actions">
+                            ${c.acciones.map(a => `
+                                <a href="${a.url}" class="spotlight-action-chip" title="${a.label}">
+                                    <i class="fa-solid ${a.icon}"></i> ${a.label}
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // 3. JUGADORES
+        if (jugadores.length > 0) {
+            html += `<div class="spotlight-category-title"><i class="fa-solid fa-user-ninja" style="color:#f59e0b;"></i> Jugadores (${jugadores.length})</div>`;
+            jugadores.forEach(j => {
+                let badgeClass = "spotlight-badge-pos-mf";
+                if (j.pos === "GK") badgeClass = "spotlight-badge-pos-gk";
+                else if (j.pos === "DF") badgeClass = "spotlight-badge-pos-df";
+                else if (j.pos === "FW") badgeClass = "spotlight-badge-pos-fw";
+
+                html += `
+                    <a href="${j.url}" class="spotlight-item js-spotlight-nav-item">
+                        <div class="spotlight-item-left">
+                            <img src="${j.foto}" class="spotlight-item-photo" alt="${j.name_clean}" onerror="this.src='https://placehold.co/36x36?text=👤'">
+                            <div class="spotlight-item-text">
+                                <div class="spotlight-item-title">${escapeHtml(j.name_clean)}</div>
+                                <div class="spotlight-item-sub">
+                                    <span style="font-weight:800; color:#cbd5e1;">${escapeHtml(j.equipo)}</span> • ${escapeHtml(j.stats_resumen)} • ${j.age} años
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <img src="${j.escudo}" style="width:20px; height:20px; object-fit:contain;" alt="Escudo">
+                            <span class="spotlight-badge ${badgeClass}">${j.pos}</span>
+                        </div>
+                    </a>
+                `;
+            });
+        }
+
+        // 4. COMPETICIONES Y JORNADAS
+        if (competiciones.length > 0) {
+            html += `<div class="spotlight-category-title"><i class="fa-solid fa-trophy" style="color:#10b981;"></i> Competiciones & Jornadas (${competiciones.length})</div>`;
+            competiciones.forEach(comp => {
+                html += `
+                    <a href="${comp.url}" class="spotlight-item js-spotlight-nav-item">
+                        <div class="spotlight-item-left">
+                            <div class="spotlight-item-icon-box" style="background: rgba(16,185,129,0.1); color:#34d399;">
+                                <i class="fa-solid ${comp.icono || 'fa-calendar'}"></i>
+                            </div>
+                            <div class="spotlight-item-text">
+                                <div class="spotlight-item-title">${escapeHtml(comp.titulo)}</div>
+                                <div class="spotlight-item-sub">${escapeHtml(comp.subtitulo)}</div>
+                            </div>
+                        </div>
+                        <span class="spotlight-badge" style="background: rgba(16,185,129,0.15); color:#6ee7b7;">${escapeHtml(comp.badge)}</span>
+                    </a>
+                `;
+            });
+        }
+
+        resultsContainer.innerHTML = html;
+
+        // Actualizar lista de navegables por flechas
+        currentNavigableItems = Array.from(resultsContainer.querySelectorAll(".js-spotlight-nav-item"));
+        if (currentNavigableItems.length > 0) {
+            selectedIndex = 0;
+            currentNavigableItems[0].classList.add("is-selected");
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return "";
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+})();
+</script>

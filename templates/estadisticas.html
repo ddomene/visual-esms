@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas & Audiencia Web | {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #0284c7;
+            --accent-hover: #0369a1;
+            --danger: #e11d48;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* 1. HEADER BANNER */
+        .stats-header-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);
+            color: #ffffff;
+            padding: 34px 0 28px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-header-banner::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 480px;
+            height: 480px;
+            background: radial-gradient(circle, rgba(2, 132, 199, 0.25) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .stats-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats-badge-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(2, 132, 199, 0.25);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+        }
+
+        .stats-title {
+            font-size: 1.95rem;
+            font-weight: 900;
+            letter-spacing: -0.6px;
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+
+        .stats-subtitle {
+            font-size: 0.92rem;
+            color: #94a3b8;
+            max-width: 650px;
+        }
+
+        /* Time Filter Pills */
+        .time-filter-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .time-filter-btn {
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .time-filter-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .time-filter-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+        }
+
+        /* 2. KPI TOP CARDS */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-top: -24px;
+            margin-bottom: 28px;
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (max-width: 1100px) {
+            .kpi-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-val {
+            font-size: 1.6rem;
+            font-weight: 900;
+            line-height: 1.1;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .kpi-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .kpi-sub {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* 3. MAIN DASHBOARD SECTION (2 COLUMNS) */
+        .dash-columns {
+            display: grid;
+            grid-template-columns: 7fr 5fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 1024px) {
+            .dash-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dash-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .dash-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .dash-card-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dash-card-title i {
+            color: var(--accent);
+        }
+
+        /* Chart Canvas */
+        .chart-container {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        /* Country List */
+        .country-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 230px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .country-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .country-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 130px;
+        }
+
+        .country-flag {
+            width: 24px;
+            height: 17px;
+            object-fit: cover;
+            border-radius: 3px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .country-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .country-bar-wrap {
+            flex: 1;
+            background: #f1f5f9;
+            height: 8px;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .country-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+            border-radius: 999px;
+        }
+
+        .country-right {
+            text-align: right;
+            min-width: 65px;
+        }
+
+        .country-visits {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .country-pct {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Devices bar */
+        .devices-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .device-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+        .device-icon {
+            font-size: 1.1rem;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .device-pct {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .device-label {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* 4. RANKING TABLE SECTION */
+        .ranking-section {
+            margin-bottom: 40px;
+        }
+
+        .ranking-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .ranking-toolbar {
+            padding: 20px 24px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .ranking-title-group h3 {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ranking-title-group p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .toolbar-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box-input {
+            position: relative;
+        }
+
+        .search-box-input input {
+            padding: 8px 12px 8px 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: #f8fafc;
+            width: 220px;
+            transition: all 0.2s;
+        }
+
+        .search-box-input input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        .search-box-input i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .filter-cat-select {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: #f8fafc;
+            cursor: pointer;
+        }
+
+        /* Table Styling */
+        .ranking-table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .ranking-table th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            font-size: 0.73rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .ranking-table td {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            font-size: 0.84rem;
+        }
+
+        .ranking-table tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        /* Rank badges */
+        .rank-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.82rem;
+        }
+
+        .rank-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.4);
+        }
+
+        .rank-silver {
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(100, 116, 139, 0.3);
+        }
+
+        .rank-bronze {
+            background: linear-gradient(135deg, #b45309 0%, #78350f 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(180, 83, 9, 0.3);
+        }
+
+        .rank-normal {
+            background: #f1f5f9;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* View Info */
+        .view-info-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .view-icon-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .view-name-title {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .view-name-title:hover {
+            color: var(--accent);
+        }
+
+        .view-path-code {
+            font-family: monospace;
+            font-size: 0.72rem;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 1px 6px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 2px;
+        }
+
+        /* Progress Bar Column */
+        .traffic-bar-cell {
+            min-width: 120px;
+        }
+
+        .traffic-num {
+            font-weight: 900;
+            color: var(--primary);
+            font-size: 0.95rem;
+        }
+
+        .traffic-progress-bg {
+            background: #e2e8f0;
+            height: 6px;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .traffic-progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 999px;
+        }
+
+        /* Strategic Badges */
+        .rec-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            white-space: nowrap;
+            margin-bottom: 4px;
+        }
+
+        .badge-star {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .badge-high {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+        }
+
+        .badge-medium {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        .badge-low {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        .badge-zero {
+            background: #f8fafc;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+        }
+
+        .rec-text {
+            font-size: 0.74rem;
+            color: #475569;
+            line-height: 1.35;
+            max-width: 380px;
+        }
+
+        /* 5. DECISION STRATEGIC CARDS (BOTTOM) */
+        .decision-cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .decision-cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .decision-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 22px;
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .decision-card.upgrade-card {
+            border-left: 5px solid #10b981;
+        }
+
+        .decision-card.attention-card {
+            border-left: 5px solid #f59e0b;
+        }
+
+        .decision-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .decision-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .decision-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .decision-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .decision-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.82rem;
+            color: #334155;
+            line-height: 1.4;
+        }
+
+        .decision-item i {
+            margin-top: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CABECERA GLOBAL Visual ESMS -->
+    {% include '_header_nav.html' %}
+
+    <!-- 1. HEADER BANNER -->
+    <header class="stats-header-banner">
+        <div class="container">
+            <div class="stats-header-content">
+                <div>
+                    <div class="stats-badge-eyebrow">
+                        <i class="fa-solid fa-chart-line"></i> Telemetría y Analítica Web {{ site_name }}
+                    </div>
+                    <h1 class="stats-title">Estadísticas & Audiencia Web</h1>
+                    <p class="stats-subtitle">
+                        Monitoreo en tiempo real de visitas, procedencia geográfica por países, evolución cronológica y ranking estratégico de vistas de mayor a menor afluencia.
+                    </p>
+                </div>
+
+                <!-- Filtro de Días -->
+                <div class="time-filter-wrap">
+                    <a href="/estadisticas?dias=7" class="time-filter-btn {{ 'active' if filtro_dias == 7 else '' }}">
+                        <i class="fa-solid fa-calendar-week"></i> 7 Días
+                    </a>
+                    <a href="/estadisticas?dias=30" class="time-filter-btn {{ 'active' if filtro_dias == 30 else '' }}">
+                        <i class="fa-solid fa-calendar-days"></i> 30 Días
+                    </a>
+                    <a href="/estadisticas?dias=90" class="time-filter-btn {{ 'active' if filtro_dias == 90 else '' }}">
+                        <i class="fa-solid fa-layer-group"></i> Histórico
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- 2. KPI TOP CARDS -->
+        <div class="kpi-grid">
+            
+            <!-- TOTAL VISITAS -->
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #e0f2fe; color: #0284c7;">
+                    <i class="fa-solid fa-eye"></i>
+                </div>
+                <div>
+                    <div class="kpi-label">Total Visitas</div>
+                    <div class="kpi-val">{{ "{:,}".format(metricas.total_visitas) }}</div>
+                    <div class="kpi-sub"><i class="fa-solid fa-arrow-trend-up text-success"></i> {{ metricas.visitas_7d }} últimos 7 días</div>
+                </div>
+            </div>
+
+            <!-- VISITANTES ÚNICOS -->
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #f3e8ff; color: #9333ea;">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <div class="kpi-label">Visitantes Únicos</div>
+                    <div class="kpi-val">{{ "{:,}".format(metricas.visitantes_unicos) }}</div>
+                    <div class="kpi-sub"><i class="fa-solid fa-shield-halved text-primary"></i> Anónimo SHA-256</div>
+                </div>
+            </div>
+
+            <!-- ALCANCE INTERNACIONAL -->
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #ecfdf5; color: #10b981;">
+                    <i class="fa-solid fa-earth-americas"></i>
+                </div>
+                <div>
+                    <div class="kpi-label">Países Conectados</div>
+                    <div class="kpi-val">{{ metricas.total_paises }}</div>
+                    <div class="kpi-sub"><i class="fa-solid fa-location-dot text-danger"></i> Líder: {{ metricas.top_pais }}</div>
+                </div>
+            </div>
+
+            <!-- VISTA ESTRELLA #1 -->
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #fffbeb; color: #d97706;">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div style="min-width:0;">
+                    <div class="kpi-label">Vista #1 Más Visitada</div>
+                    <div class="kpi-val" style="font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ metricas.top_vista }}">
+                        {{ metricas.top_vista.split('(')[0] }}
+                    </div>
+                    <div class="kpi-sub"><i class="fa-solid fa-fire text-danger"></i> Máxima concurrencia</div>
+                </div>
+            </div>
+
+            <!-- TRÁFICO HOY -->
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #fee2e2; color: #e11d48;">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <div class="kpi-label">Visitas Hoy</div>
+                    <div class="kpi-val">{{ metricas.visitas_hoy }}</div>
+                    <div class="kpi-sub"><i class="fa-solid fa-clock-rotate-left"></i> Ayer: {{ metricas.visitas_ayer }}</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 3. MAIN DASHBOARD SECTION (2 COLUMNS) -->
+        <div class="dash-columns">
+            
+            <!-- COLUMNA IZQUIERDA: GRÁFICO TEMPORAL DE VISITAS -->
+            <div class="dash-card">
+                <div class="dash-card-header">
+                    <div class="dash-card-title">
+                        <i class="fa-solid fa-chart-area"></i> Evolución de Visitas Diarias por Fecha
+                    </div>
+                    <span class="badge" style="background: #e0f2fe; color: #0284c7; font-size: 0.72rem; padding: 4px 10px; border-radius: 999px; font-weight: 800;">
+                        Periodo: {{ filtro_dias }} días
+                    </span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartEvolucionVisitas"></canvas>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: DESGLOSE POR PAÍSES Y DISPOSITIVOS -->
+            <div class="dash-card">
+                <div class="dash-card-header">
+                    <div class="dash-card-title">
+                        <i class="fa-solid fa-globe"></i> Audiencia por Países
+                    </div>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">
+                        {{ metricas.total_paises }} territorios
+                    </span>
+                </div>
+
+                <!-- Lista de Países -->
+                <div class="country-list">
+                    {% for p in metricas.distribucion_paises %}
+                    <div class="country-item">
+                        <div class="country-left">
+                            <img src="{{ p.flag }}" alt="{{ p.nombre }}" class="country-flag" onerror="this.src='https://flagcdn.com/es.svg'">
+                            <span class="country-name">{{ p.nombre }}</span>
+                        </div>
+                        <div class="country-bar-wrap">
+                            <div class="country-bar-fill" style="width: {{ p.porcentaje }}%;"></div>
+                        </div>
+                        <div class="country-right">
+                            <span class="country-visits">{{ p.total }}</span>
+                            <span class="country-pct">({{ p.porcentaje }}%)</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Dispositivos de Acceso -->
+                <div class="devices-row">
+                    {% for d in metricas.dispositivos %}
+                    <div class="device-box">
+                        <div class="device-icon"><i class="fa-solid {{ d.icono }}"></i></div>
+                        <div class="device-pct">{{ d.porcentaje }}%</div>
+                        <div class="device-label">{{ d.tipo.split(' ')[0] }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 4. TABLA DE RANKING DE VISTAS (DE MÁS A MENOS VISITADAS) -->
+        <section class="ranking-section">
+            <div class="ranking-card">
+                <div class="ranking-toolbar">
+                    <div class="ranking-title-group">
+                        <h3><i class="fa-solid fa-ranking-star text-warning"></i> Ranking de Vistas Web (De Más a Menos Visitadas)</h3>
+                        <p>Herramienta analítica de decisión: conoce qué secciones triunfan para enriquecerlas con nuevas mejoras y cuáles tienen baja afluencia para remodelarlas o potenciarlas.</p>
+                    </div>
+                    
+                    <div class="toolbar-controls">
+                        <!-- Buscador instantáneo -->
+                        <div class="search-box-input">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="inputBuscarVista" placeholder="Buscar vista o URL..." oninput="filtrarVistas()">
+                        </div>
+
+                        <!-- Filtro por Categoría -->
+                        <select class="filter-cat-select" id="selectCategoria" onchange="filtrarVistas()">
+                            <option value="all">Todas las categorías</option>
+                            <option value="Día de Partido">Día de Partido</option>
+                            <option value="Mercado & Finanzas">Mercado & Finanzas</option>
+                            <option value="Competiciones">Competiciones</option>
+                            <option value="Historia">Historia & Premios</option>
+                            <option value="Análisis">Análisis & Scouting</option>
+                            <option value="General">General / Portada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tabla de Vistas -->
+                <div class="ranking-table-responsive">
+                    <table class="ranking-table" id="tablaVistas">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px; text-align: center;"># Rank</th>
+                                <th>Vista / Sección de la Web</th>
+                                <th>Tráfico de Visitas</th>
+                                <th>Visitantes Únicos</th>
+                                <th>% Cuota</th>
+                                <th>Última Visita</th>
+                                <th>Diagnóstico y Recomendación Estratégica</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set max_v = metricas.ranking_vistas[0].total_visitas if metricas.ranking_vistas else 1 %}
+                            {% for v in metricas.ranking_vistas %}
+                            <tr class="vista-row" data-name="{{ v.name|lower }}" data-path="{{ v.path|lower }}" data-cat="{{ v.categoria }}">
+                                
+                                <!-- Posición de Ranking -->
+                                <td style="text-align: center;">
+                                    {% if v.rank == 1 %}
+                                        <span class="rank-badge rank-gold" title="Puesto 1 - Vista más popular"><i class="fa-solid fa-crown"></i></span>
+                                    {% elif v.rank == 2 %}
+                                        <span class="rank-badge rank-silver" title="Puesto 2">2</span>
+                                    {% elif v.rank == 3 %}
+                                        <span class="rank-badge rank-bronze" title="Puesto 3">3</span>
+                                    {% else %}
+                                        <span class="rank-badge rank-normal">{{ v.rank }}</span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Nombre y Ruta de la Vista -->
+                                <td>
+                                    <div class="view-info-wrap">
+                                        <div class="view-icon-box" style="background: {{ v.color or 'var(--accent)' }};">
+                                            <i class="fa-solid {{ v.icono or 'fa-link' }}"></i>
+                                        </div>
+                                        <div>
+                                            <a href="{{ v.path }}" class="view-name-title" target="_blank" title="Abrir vista en nueva pestaña">
+                                                {{ v.name }} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem; color: #94a3b8;"></i>
+                                            </a>
+                                            <span class="view-path-code">{{ v.path }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Volumen de Visitas -->
+                                <td class="traffic-bar-cell">
+                                    <div class="traffic-num">{{ v.total_visitas }}</div>
+                                    <div class="traffic-progress-bg">
+                                        <div class="traffic-progress-fill" style="width: {{ (v.total_visitas / max_v * 100)|round(1) }}%;"></div>
+                                    </div>
+                                </td>
+
+                                <!-- Visitantes Únicos -->
+                                <td>
+                                    <span style="font-weight: 700; color: var(--primary);">{{ v.unicos }}</span>
+                                </td>
+
+                                <!-- Porcentaje -->
+                                <td>
+                                    <span style="font-weight: 800; color: #0284c7;">{{ v.porcentaje }}%</span>
+                                </td>
+
+                                <!-- Última Visita -->
+                                <td>
+                                    <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">
+                                        {{ v.ultima_visita_formateada }}
+                                    </span>
+                                </td>
+
+                                <!-- Diagnóstico Estratégico -->
+                                <td>
+                                    <span class="rec-badge {{ v.recomendacion_badge_class }}">
+                                        {{ v.recomendacion_badge }}
+                                    </span>
+                                    <p class="rec-text">{{ v.recomendacion_texto }}</p>
+                                </td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. DECISION STRATEGIC CARDS (BOTTOM) -->
+        <div class="decision-cards-grid">
+            
+            <!-- VISTAS ESTRELLA -->
+            <div class="decision-card upgrade-card">
+                <div class="decision-header">
+                    <div class="decision-icon" style="background: #dcfce7; color: #15803d;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <h4 class="decision-title">¿Dónde incorporar nuevas mejoras? (Vistas Estrella)</h4>
+                        <span style="font-size: 0.75rem; color: #16a34a; font-weight: 700;">Máximo Retorno de la Inversión en Desarrollo</span>
+                    </div>
+                </div>
+                <ul class="decision-list">
+                    <li class="decision-item">
+                        <i class="fa-solid fa-circle-check text-success"></i>
+                        <div>
+                            <b>{{ metricas.ranking_vistas[0].name if metricas.ranking_vistas else 'Prensa' }} (#1):</b> Concentra la mayor cuota de atención. Es el lugar idóneo para añadir filtros dinámicos, gráficos interactivos o novedades de producto.
+                        </div>
+                    </li>
+                    {% if metricas.ranking_vistas|length > 1 %}
+                    <li class="decision-item">
+                        <i class="fa-solid fa-circle-check text-success"></i>
+                        <div>
+                            <b>{{ metricas.ranking_vistas[1].name }} (#2):</b> Tráfico elevado y recurrente. Cualquier mejora de usabilidad aquí tendrá un impacto masivo en los mánagers.
+                        </div>
+                    </li>
+                    {% endif %}
+                    {% if metricas.ranking_vistas|length > 2 %}
+                    <li class="decision-item">
+                        <i class="fa-solid fa-circle-check text-success"></i>
+                        <div>
+                            <b>{{ metricas.ranking_vistas[2].name }} (#3):</b> Excelente tracción. Conviene reforzar sus accesos rápidos y mantener el rendimiento impecable.
+                        </div>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- VISTAS QUE REQUIEREN ATENCIÓN -->
+            <div class="decision-card attention-card">
+                <div class="decision-header">
+                    <div class="decision-icon" style="background: #fef3c7; color: #b45309;">
+                        <i class="fa-solid fa-wrench"></i>
+                    </div>
+                    <div>
+                        <h4 class="decision-title">¿Qué vistas requieren ser mejoradas o promocionadas?</h4>
+                        <span style="font-size: 0.75rem; color: #b45309; font-weight: 700;">Optimización de Adopción & Visibilidad</span>
+                    </div>
+                </div>
+                <ul class="decision-list">
+                    {% set bottom_vistas = metricas.ranking_vistas[-3:] %}
+                    {% for bv in bottom_vistas %}
+                    <li class="decision-item">
+                        <i class="fa-solid fa-triangle-exclamation text-warning"></i>
+                        <div>
+                            <b>{{ bv.name }} (Puesto #{{ bv.rank }}):</b> Registra baja interacción ({{ bv.total_visitas }} visitas). Recomendación: incluir accesos directos desde la portada, recordatorios en la prensa o simplificar su flujo.
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- INICIALIZACIÓN DE CHART.JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('chartEvolucionVisitas').getContext('2d');
+            
+            // Datos inyectados desde el servidor
+            const serieDatos = {{ metricas.serie_temporal | tojson }};
+            const labels = serieDatos.map(d => d.label);
+            const dataVisitas = serieDatos.map(d => d.visitas);
+            const dataUnicos = serieDatos.map(d => d.unicos);
+
+            // Gradiente para visitas
+            const gradientVisitas = ctx.createLinearGradient(0, 0, 0, 260);
+            gradientVisitas.addColorStop(0, 'rgba(2, 132, 199, 0.35)');
+            gradientVisitas.addColorStop(1, 'rgba(2, 132, 199, 0.00)');
+
+            // Gradiente para únicos
+            const gradientUnicos = ctx.createLinearGradient(0, 0, 0, 260);
+            gradientUnicos.addColorStop(0, 'rgba(147, 51, 234, 0.25)');
+            gradientUnicos.addColorStop(1, 'rgba(147, 51, 234, 0.00)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Páginas Vistas (Total)',
+                            data: dataVisitas,
+                            borderColor: '#0284c7',
+                            backgroundColor: gradientVisitas,
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.35,
+                            pointBackgroundColor: '#0284c7',
+                            pointHoverRadius: 6,
+                            pointRadius: 3
+                        },
+                        {
+                            label: 'Visitantes Únicos',
+                            data: dataUnicos,
+                            borderColor: '#9333ea',
+                            backgroundColor: gradientUnicos,
+                            borderWidth: 2,
+                            borderDash: [4, 4],
+                            fill: true,
+                            tension: 0.35,
+                            pointBackgroundColor: '#9333ea',
+                            pointHoverRadius: 5,
+                            pointRadius: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    family: 'Inter',
+                                    size: 11,
+                                    weight: 700
+                                },
+                                boxWidth: 14,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleFont: { family: 'Inter', size: 12, weight: 800 },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            padding: 10,
+                            cornerRadius: 8,
+                            displayColors: true
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { family: 'Inter', size: 11, weight: 600 },
+                                color: '#64748b'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: {
+                                precision: 0,
+                                font: { family: 'Inter', size: 11, weight: 600 },
+                                color: '#64748b'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        // Filtrado en tiempo real de la tabla de vistas
+        function filtrarVistas() {
+            const query = (document.getElementById('inputBuscarVista').value || '').toLowerCase().trim();
+            const cat = document.getElementById('selectCategoria').value;
+            const rows = document.querySelectorAll('.vista-row');
+
+            rows.forEach(r => {
+                const name = r.getAttribute('data-name') || '';
+                const path = r.getAttribute('data-path') || '';
+                const rowCat = r.getAttribute('data-cat') || '';
+
+                const matchesQuery = !query || name.includes(query) || path.includes(query);
+                const matchesCat = (cat === 'all') || (rowCat.includes(cat));
+
+                if (matchesQuery && matchesCat) {
+                    r.style.display = '';
+                } else {
+                    r.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+    {% include '_footer.html' %}
+</body>
+</html>
+

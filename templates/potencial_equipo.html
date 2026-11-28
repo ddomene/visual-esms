@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="/static/style.css">
+<title>{{ site_name }} - Calculadora de Salarios</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a; /* Azul noche profundo de la cabecera */
+            --primary-light: #1e293b;
+            --accent: #e11d48; /* Rojo deportivo / Crimson */
+            --accent-hover: #be123c;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+          body {
+            background-color: var(--tm-grey);
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* BARRA DE NAVEGACIÓN SUPERIOR */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .nav-badge {
+            background-color: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .teams-ticker-zone {
+            background-color: var(--primary); /* Mismo fondo exacto que la cabecera */
+            padding: 4px 0 16px 0; /* Ajuste de espaciado */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+        
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1); /* Línea divisoria sutil en oscuro */
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--accent); /* Rojo para destacar Primera */
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15); /* Gris integrado para Segunda */
+            color: #cbd5e1;
+        }
+
+        .ticker-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        .ticker-team-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            text-decoration: none;
+        }
+
+        .ticker-team-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background-color: rgba(225, 29, 72, 0.15); /* Resplandor rojo carmesí */
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        /* Marcador de posición para el escudo mini */
+        .mini-shield {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Adaptación móvil inteligente */
+        @media (max-width: 1200px) {
+            .ticker-grid {
+                display: flex;
+                overflow-x: auto;
+                scroll-behavior: smooth;
+                white-space: nowrap;
+                padding-bottom: 4px;
+            }
+            .ticker-team-card {
+                min-width: 60px;
+                flex-shrink: 0;
+            }
+            .ticker-grid::-webkit-scrollbar {
+                height: 4px;
+            }
+            .ticker-grid::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 10px;
+            }
+        }
+
+        /* HERO BANNER PRINCIPAL */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #020617 100%);
+            color: white;
+            padding: 50px 0;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-image: radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.12) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 700px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background-color: rgba(225, 29, 72, 0.2);
+            color: #fda4af;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(225, 29, 72, 0.3);
+        }
+
+        .hero-title {
+            font-size: 2.3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+       
+        .main-grid {
+            display: grid;
+            grid-template-columns: 8fr 4fr;
+            gap: 32px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 992px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* PIE DE PÁGINA */
+        .footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            padding: 32px 0;
+            font-size: 0.85rem;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            margin-top: 60px;
+        }
+
+        
+        /* Contenedor maestro del doble Ticker */
+        .ticker-container {
+            width: 100%;
+            background: #ffffff;
+            border-bottom: 2px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Base común para ambas marquesinas */
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+        }
+
+       
+        /* Animación y contenido del carrusel */
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite; /* 45s para que se desplace de forma suave y legible */
+        }
+
+        /* Tarjeta individual del equipo */
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        /* Círculo contenedor con el color del club */
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+
+        /* Bordes distintivos opacionales según la categoría */
+        .mini-shield.div-1 { border: 2px solid #fbbf24; } /* Borde Oro */
+        .mini-shield.div-2 { border: 2px solid #94a3b8; } /* Borde Plata */
+
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        /* Animación infinita */
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* Ocultar saltos de línea sueltos previos al navbar sin tocar el HTML de cabecera */
+        body > br, body > h1:empty {
+            display: none;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #1e293b;
+        }
+
+        /* === ESTILOS PROFESIONALES INFORME DE POTENCIAL (TRANSFERMARKT / SCISPORTS) === */
+        .tm-club-header {
+            background: #ffffff;
+            border: 1px solid #d5dbdf;
+            border-top: 4px solid var(--club-accent, #1a3151);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .tm-club-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 28px;
+            gap: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tm-club-identity {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .tm-crest-box {
+            width: 84px;
+            height: 84px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            flex-shrink: 0;
+        }
+
+        .tm-crest-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .tm-club-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tm-club-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tm-division-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background-color: #1a3151;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .tm-range-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+        }
+
+        .tm-rank-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.73rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 6px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #b45309;
+        }
+
+        .tm-club-name {
+            font-size: 1.9rem;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: -0.6px;
+            margin: 0;
+            line-height: 1.15;
+        }
+
+        .tm-club-subtitle {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .tm-valuation-box {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            padding: 16px 24px;
+            border-radius: 10px;
+            text-align: right;
+            min-width: 255px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            border-right: 4px solid #f59e0b;
+        }
+
+        .tm-valuation-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #94a3b8;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .tm-valuation-value {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: #fbbf24;
+            line-height: 1.1;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tm-valuation-sub {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+
+        .tm-kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tm-kpi-item {
+            padding: 14px 20px;
+            border-right: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tm-kpi-item:last-child {
+            border-right: none;
+        }
+
+        .tm-kpi-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            color: #1a3151;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .tm-kpi-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tm-kpi-title {
+            font-size: 0.71rem;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .tm-kpi-data {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .tm-subnav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 24px;
+            background: #f8fafc;
+        }
+
+        .tm-nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tm-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.81rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            transition: all 0.2s ease;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            text-decoration: none;
+        }
+
+        .tm-action-btn:hover {
+            background: #1a3151;
+            color: #ffffff;
+            border-color: #1a3151;
+            transform: translateY(-1px);
+        }
+
+        .tm-action-btn.primary-btn {
+            background: #1a3151;
+            color: #ffffff;
+            border-color: #1a3151;
+        }
+
+        .tm-action-btn.primary-btn:hover {
+            background: #2c82c9;
+            border-color: #2c82c9;
+        }
+
+        .tm-jornada-select {
+            padding: 7px 12px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* TARJETAS DE DISTRIBUCIÓN POR LÍNEAS */
+        .tm-lines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .tm-line-card {
+            background: #ffffff;
+            border: 1px solid #d5dbdf;
+            border-radius: 10px;
+            padding: 14px 18px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tm-line-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tm-line-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tm-line-score {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .tm-line-bar {
+            width: 100%;
+            height: 6px;
+            background: #f1f5f9;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .tm-line-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .tm-line-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* BARRA DE FILTROS Y BÚSQUEDA */
+        .tm-filter-bar {
+            background: #ffffff;
+            border: 1px solid #d5dbdf;
+            border-radius: 10px;
+            padding: 14px 20px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);
+        }
+
+        .tm-filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tm-filter-pill {
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.79rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tm-filter-pill:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .tm-filter-pill.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+
+        .tm-search-wrapper {
+            position: relative;
+            min-width: 240px;
+            flex-grow: 1;
+            max-width: 320px;
+        }
+
+        .tm-search-wrapper i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .tm-search-input {
+            width: 100%;
+            padding: 7px 12px 7px 34px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .tm-search-input:focus {
+            border-color: #2c82c9;
+            box-shadow: 0 0 0 3px rgba(44, 130, 201, 0.12);
+        }
+
+        /* TABLA DE POTENCIAL TÉCNICO */
+        .tm-pot-box {
+            background: #ffffff;
+            border: 1px solid #d5dbdf;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+            margin-bottom: 28px;
+        }
+
+        .tm-pot-header {
+            background: #1a3151;
+            color: #ffffff;
+            padding: 14px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #f59e0b;
+        }
+
+        .tm-pot-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tm-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        .tm-table thead th {
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 11px 12px;
+            border-bottom: 2px solid #cbd5e1;
+            white-space: nowrap;
+        }
+
+        .tm-table tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: middle;
+        }
+
+        .tm-table tbody tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
+
+        .tm-table tbody tr:hover {
+            background-color: #f0f7ff;
+        }
+
+        .tm-table tfoot td {
+            background: #f8fafc;
+            border-top: 2px solid #cbd5e1;
+            padding: 14px 12px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .tm-player-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 210px;
+        }
+
+        .tm-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tm-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tm-player-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.25;
+        }
+
+        .tm-player-link {
+            font-weight: 700;
+            color: #1a3151;
+            font-size: 0.92rem;
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+
+        .tm-player-link:hover {
+            color: #2c82c9;
+            text-decoration: underline;
+        }
+
+        .tm-player-sub {
+            font-size: 0.73rem;
+            color: #64748b;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .top16-tag {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.12);
+            color: #047857;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .position-chip {
+            padding: 4px 9px;
+            color: #ffffff;
+            border-radius: 4px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            display: inline-block;
+            min-width: 38px;
+            text-align: center;
+        }
+        .pos-gk { background-color: #f59e0b; }
+        .pos-df { background-color: #3b82f6; }
+        .pos-dm { background-color: #0d9488; }
+        .pos-mf { background-color: #16a34a; }
+        .pos-am { background-color: #65a30d; }
+        .pos-fw { background-color: #ef4444; }
+
+        .nat-flag {
+            width: 22px;
+            height: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 2px;
+        }
+
+        .stat-cell {
+            display: inline-block;
+            min-width: 26px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-align: center;
+            color: #475569;
+        }
+
+        .stat-cell.stat-primary {
+            background: #1a3151;
+            color: #ffffff;
+            font-weight: 800;
+        }
+
+        .stat-cell.stat-secondary {
+            background: #e2e8f0;
+            color: #0f172a;
+            font-weight: 800;
+        }
+
+        .pot-breakdown {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.76rem;
+            color: #64748b;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-family: 'Inter', monospace;
+        }
+
+        .tm-pct-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            min-width: 110px;
+        }
+
+        .tm-pct-bar {
+            width: 52px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .tm-pct-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #10b981);
+            border-radius: 3px;
+        }
+
+        .tm-pot-pill {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.12);
+            color: #b45309;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            font-weight: 800;
+            font-size: 0.88rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'Inter', monospace;
+        }
+
+        .rank-medal {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .rank-1 { background: #f59e0b; }
+        .rank-2 { background: #94a3b8; }
+        .rank-3 { background: #d97706; }
+    </style>
+</head>
+
+<body>
+<br><br>
+<h1>{{ titulo }}</h1>
+  <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+        </div>
+    </nav>
+
+    <section class="teams-ticker-zone, hero">
+        <div class="container">
+            
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+{% block content %}
+<div class="container my-4">
+
+    <!-- CABECERA TÉCNICA DEL CLUB ESTILO TRANSFERMARKT / SCISPORTS -->
+    <div class="tm-club-header" style="--club-accent: {{ color_club }};">
+        <div class="tm-club-top">
+            <div class="tm-club-identity">
+                <div class="tm-crest-box">
+                    <img src="/static/escudos/{{ equipo }}.png" alt="{{ nombre_largo }}" onerror="this.src='/static/escudos/default.png'">
+                </div>
+                <div class="tm-club-title-group">
+                    <div class="tm-club-badges">
+                        <a href="/clasificacion/{{ division_num }}" class="tm-division-pill" style="background-color: {{ color_club }};">
+                            <i class="fa-solid fa-trophy"></i> {{ division_nombre }}
+                        </a>
+                        {% if ranking_pos %}
+                        <span class="tm-rank-pill" title="Posición en el Ranking General de Potencial ({{ jornada }})">
+                            <i class="fa-solid fa-ranking-star"></i> #{{ ranking_pos }} de {{ total_clubes_jornada }} en {{ site_name }} ({{ jornada }})
+                        </span>
+                        {% endif %}
+                        {% if rangos.liga != '-' %}
+                        <span class="tm-range-pill" title="Rango Presupuestario Liga">
+                            <i class="fa-solid fa-circle" style="color: {{ color_rango_liga }}; font-size: 0.55rem;"></i> Rango Liga: {{ rangos.liga }}
+                        </span>
+                        {% endif %}
+                        {% if rangos.copa != '-' %}
+                        <span class="tm-range-pill" title="Rango Presupuestario Copas">
+                            <i class="fa-solid fa-circle" style="color: {{ color_rango_copa }}; font-size: 0.55rem;"></i> Rango Copas: {{ rangos.copa }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <h1 class="tm-club-name">{{ nombre_largo }}</h1>
+                    <p class="tm-club-subtitle">
+                        <i class="fa-solid fa-chart-line me-1"></i> Informe de Desarrollo Técnico y Potencial de Plantilla &middot; Corte: <strong>{{ jornada }}</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div class="tm-valuation-box">
+                <span class="tm-valuation-label"><i class="fa-solid fa-bolt me-1"></i> Potencial Total Plantilla</span>
+                <div class="tm-valuation-value">{{ "%.2f"|format(total) }} <small style="font-size: 0.9rem; font-weight: 700; color: #fde68a;">pts</small></div>
+                <div class="tm-valuation-sub">
+                    Potencial Competitivo Top 16: <strong class="text-white">{{ "%.2f"|format(total_top16) }} pts</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- FRANJA DE KPIs TÉCNICOS -->
+        <div class="tm-kpi-strip">
+            <div class="tm-kpi-item">
+                <div class="tm-kpi-icon"><i class="fa-solid fa-users-viewfinder"></i></div>
+                <div class="tm-kpi-meta">
+                    <span class="tm-kpi-title">Efectivos / Edad Media</span>
+                    <span class="tm-kpi-data">{{ jugadores|length }} Jugadores <small class="text-muted fw-normal">({{ edad_media }} años)</small></span>
+                </div>
+            </div>
+            <div class="tm-kpi-item">
+                <div class="tm-kpi-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                <div class="tm-kpi-meta">
+                    <span class="tm-kpi-title">Potencial Medio</span>
+                    <span class="tm-kpi-data">{{ "%.2f"|format(potencial_medio) }} pts / jugador</span>
+                </div>
+            </div>
+            <div class="tm-kpi-item">
+                <div class="tm-kpi-icon"><i class="fa-solid fa-crown" style="color: #f59e0b;"></i></div>
+                <div class="tm-kpi-meta">
+                    <span class="tm-kpi-title">Estrella / MVP Técnico</span>
+                    <span class="tm-kpi-data">
+                        {% if mvp %}
+                            {{ mvp.name }} <span class="text-warning" style="color: #b45309 !important;">({{ "%.2f"|format(mvp.potencial) }} pts)</span>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="tm-kpi-item">
+                <div class="tm-kpi-icon"><i class="fa-solid fa-seedling" style="color: #10b981;"></i></div>
+                <div class="tm-kpi-meta">
+                    <span class="tm-kpi-title">Mejor Sub-23 ({{ num_sub23 }} en club)</span>
+                    <span class="tm-kpi-data">
+                        {% if mvp_joven %}
+                            {{ mvp_joven.name }} <small class="text-muted fw-normal">({{ mvp_joven.age }}a &middot; {{ "%.2f"|format(mvp_joven.potencial) }} pts)</small>
+                        {% else %}
+                            Sin efectivos Sub-23
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBNAVEGACIÓN Y SELECTOR DE CORTE / JORNADA -->
+        <div class="tm-subnav">
+            <div class="tm-nav-links">
+                <a href="/equipo/{{ equipo }}" class="tm-action-btn primary-btn">
+                    <i class="fa-solid fa-people-group"></i> Plantilla del Club
+                </a>
+                <a href="/potencial_equipoV2/{{ equipo }}?jornada={{ jornada }}" class="tm-action-btn">
+                    <i class="fa-solid fa-medal"></i> Vista Top 16 (V2)
+                </a>
+                <a href="/calculadora/{{ equipo }}" class="tm-action-btn">
+                    <i class="fa-solid fa-coins"></i> Salarios
+                </a>
+                <a href="/presupuesto/{{ equipo }}" class="tm-action-btn">
+                    <i class="fa-solid fa-chart-pie"></i> Presupuesto
+                </a>
+            </div>
+            <div class="tm-nav-links">
+                {% if jornadas_disponibles %}
+                <form method="GET" action="/potencial_equipo/{{ equipo }}" class="d-inline-flex align-items-center gap-2 m-0">
+                    <label for="selectJornadaEquipo" class="small fw-bold text-secondary text-uppercase mb-0">
+                        <i class="fa-regular fa-calendar-check me-1"></i>Corte:
+                    </label>
+                    <select id="selectJornadaEquipo" name="jornada" class="tm-jornada-select" onchange="this.form.submit()">
+                        {% for j_item in jornadas_disponibles %}
+                        <option value="{{ j_item }}" {% if j_item == jornada %}selected{% endif %}>{{ j_item }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+                {% endif %}
+                <a href="/potenciales?jornada={{ jornada }}" class="tm-action-btn">
+                    <i class="fa-solid fa-ranking-star"></i> Ranking {{ site_name }}
+                </a>
+                <a href="/buscador" class="tm-action-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscador
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- DISTRIBUCIÓN DE POTENCIAL POR LÍNEAS DEL CAMPO -->
+    <div class="tm-lines-grid">
+        <div class="tm-line-card">
+            <div class="tm-line-top">
+                <span class="tm-line-label"><span class="position-chip pos-gk">GK</span> Portería</span>
+                <span class="tm-line-score">{{ "%.2f"|format(lineas_pot.GK.potencial) }} pts</span>
+            </div>
+            <div class="tm-line-bar">
+                <div class="tm-line-fill" style="width: {{ lineas_pot.GK.pct }}%; background-color: #f59e0b;"></div>
+            </div>
+            <div class="tm-line-meta">
+                <span>{{ lineas_pot.GK.count }} efectivos (Media: {{ "%.2f"|format(lineas_pot.GK.media) }})</span>
+                <span>{{ "%.1f"|format(lineas_pot.GK.pct) }}% del club</span>
+            </div>
+        </div>
+
+        <div class="tm-line-card">
+            <div class="tm-line-top">
+                <span class="tm-line-label"><span class="position-chip pos-df">DF</span> Defensa</span>
+                <span class="tm-line-score">{{ "%.2f"|format(lineas_pot.DF.potencial) }} pts</span>
+            </div>
+            <div class="tm-line-bar">
+                <div class="tm-line-fill" style="width: {{ lineas_pot.DF.pct }}%; background-color: #3b82f6;"></div>
+            </div>
+            <div class="tm-line-meta">
+                <span>{{ lineas_pot.DF.count }} efectivos (Media: {{ "%.2f"|format(lineas_pot.DF.media) }})</span>
+                <span>{{ "%.1f"|format(lineas_pot.DF.pct) }}% del club</span>
+            </div>
+        </div>
+
+        <div class="tm-line-card">
+            <div class="tm-line-top">
+                <span class="tm-line-label"><span class="position-chip pos-mf">MF</span> Medular (DM/MF/AM)</span>
+                <span class="tm-line-score">{{ "%.2f"|format(lineas_pot.MID.potencial) }} pts</span>
+            </div>
+            <div class="tm-line-bar">
+                <div class="tm-line-fill" style="width: {{ lineas_pot.MID.pct }}%; background-color: #16a34a;"></div>
+            </div>
+            <div class="tm-line-meta">
+                <span>{{ lineas_pot.MID.count }} efectivos (Media: {{ "%.2f"|format(lineas_pot.MID.media) }})</span>
+                <span>{{ "%.1f"|format(lineas_pot.MID.pct) }}% del club</span>
+            </div>
+        </div>
+
+        <div class="tm-line-card">
+            <div class="tm-line-top">
+                <span class="tm-line-label"><span class="position-chip pos-fw">FW</span> Ataque</span>
+                <span class="tm-line-score">{{ "%.2f"|format(lineas_pot.FW.potencial) }} pts</span>
+            </div>
+            <div class="tm-line-bar">
+                <div class="tm-line-fill" style="width: {{ lineas_pot.FW.pct }}%; background-color: #ef4444;"></div>
+            </div>
+            <div class="tm-line-meta">
+                <span>{{ lineas_pot.FW.count }} efectivos (Media: {{ "%.2f"|format(lineas_pot.FW.media) }})</span>
+                <span>{{ "%.1f"|format(lineas_pot.FW.pct) }}% del club</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRA DE FILTROS INTERACTIVOS Y BÚSQUEDA -->
+    <div class="tm-filter-bar">
+        <div class="tm-filter-pills" id="potFilterPills">
+            <button type="button" class="tm-filter-pill active" data-filter="ALL">
+                <i class="fa-solid fa-border-all"></i> Toda la Plantilla ({{ jugadores|length }})
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="TOP16">
+                <i class="fa-solid fa-star text-warning"></i> Bloque Top 16 ({{ num_top16 }})
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="POS:GK">
+                <span class="badge bg-warning text-dark">GK</span> Porteros ({{ lineas_pot.GK.count }})
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="POS:DF">
+                <span class="badge bg-primary">DF</span> Defensas ({{ lineas_pot.DF.count }})
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="POS:MID">
+                <span class="badge bg-success">MF</span> Medios ({{ lineas_pot.MID.count }})
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="POS:FW">
+                <span class="badge bg-danger">FW</span> Delanteros ({{ lineas_pot.FW.count }})
+            </button>
+            <button type="button" class="tm-filter-pill" data-filter="U23">
+                <i class="fa-solid fa-seedling text-success"></i> Sub-23 ({{ num_sub23 }})
+            </button>
+        </div>
+        <div class="tm-search-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="potSearchInput" class="tm-search-input" placeholder="Buscar jugador por nombre o demarcación...">
+        </div>
+    </div>
+
+    <!-- TABLA DE EVALUACIÓN TÉCNICA Y POTENCIAL -->
+    <div class="tm-pot-box">
+        <div class="tm-pot-header">
+            <h2 class="tm-pot-title">
+                <i class="fa-solid fa-layer-group"></i> Ranking Interno de Potencial y Desglose de Habilidades
+            </h2>
+            <span class="badge bg-light text-dark fw-bold" id="visiblePotCount">
+                {{ jugadores|length }} jugadores mostrados
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="tm-table" id="potTable">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 52px;">#</th>
+                        <th>Jugador</th>
+                        <th class="text-center">Pos.</th>
+                        <th class="text-center">Nac.</th>
+                        <th class="text-center">Edad</th>
+                        <th class="text-center" title="Portería (Shot Stopping)">ST</th>
+                        <th class="text-center" title="Defensa (Tackling)">TK</th>
+                        <th class="text-center" title="Pase / Creación (Passing)">PS</th>
+                        <th class="text-center" title="Remate / Ataque (Shooting)">SH</th>
+                        <th class="text-center" title="Aportación al potencial: Habilidad Principal (100%) + Secundaria (75%) + Terciaria (30%)">
+                            Desglose (100% / 75% / 30%)
+                        </th>
+                        <th class="text-end" title="Peso sobre el potencial total del equipo">% Club</th>
+                        <th class="text-end pe-4">Potencial</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for j in jugadores %}
+                    <tr class="pot-row"
+                        data-name="{{ j.name|lower }}"
+                        data-pos="{{ j.pos }}"
+                        data-pos-larga="{{ j.pos_larga|lower }}"
+                        data-age="{{ j.age }}"
+                        data-top16="{{ '1' if j.en_top16 else '0' }}"
+                        data-pot="{{ j.potencial }}">
+                        <td class="text-center">
+                            {% if loop.index == 1 %}
+                                <span class="rank-medal rank-1">1</span>
+                            {% elif loop.index == 2 %}
+                                <span class="rank-medal rank-2">2</span>
+                            {% elif loop.index == 3 %}
+                                <span class="rank-medal rank-3">3</span>
+                            {% else %}
+                                <span class="text-muted fw-bold">{{ loop.index }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="tm-player-cell">
+                                <div class="tm-avatar">
+                                    {% if j.foto %}
+                                        <img src="{{ j.foto }}" alt="{{ j.name }}" onerror="this.src='/static/escudos/{{ equipo }}.png'">
+                                    {% else %}
+                                        <img src="/static/escudos/{{ equipo }}.png" alt="{{ j.name }}" style="padding: 6px; object-fit: contain;">
+                                    {% endif %}
+                                </div>
+                                <div class="tm-player-info">
+                                    <a href="/jugador/{{ equipo }}/{{ j.name.replace(' ', '_') }}" class="tm-player-link">
+                                        {{ j.name }}
+                                    </a>
+                                    <div class="tm-player-sub">
+                                        <span>{{ j.pos_larga }}</span>
+                                        {% if j.en_top16 %}
+                                            <span class="top16-tag" title="Forma parte de los 16 mejores efectivos (1 GK + 15 Campo)">Top 16</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="position-chip pos-{{ j.pos|lower }}">{{ j.pos }}</span>
+                        </td>
+                        <td class="text-center">
+                            {% if j.nat.flag %}
+                                <img class="nat-flag" src="{{ j.nat.flag }}" alt="{{ j.nat.text }}" title="{{ j.nat.text }}">
+                            {% else %}
+                                <span class="badge bg-light text-dark border">{{ j.nat.text }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center fw-semibold {% if j.age <= 23 %}text-success{% else %}text-secondary{% endif %}">
+                            {{ j.age }}
+                        </td>
+                        <td class="text-center">
+                            <span class="stat-cell {% if j.st == j.media %}stat-primary{% elif j.st == j.secundario and j.st > 1 %}stat-secondary{% endif %}">{{ j.st }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="stat-cell {% if j.tk == j.media and j.pos != 'GK' %}stat-primary{% elif j.tk == j.secundario and j.tk > 1 %}stat-secondary{% endif %}">{{ j.tk }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="stat-cell {% if j.ps == j.media and j.pos != 'GK' %}stat-primary{% elif j.ps == j.secundario and j.ps > 1 %}stat-secondary{% endif %}">{{ j.ps }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="stat-cell {% if j.sh == j.media and j.pos != 'GK' %}stat-primary{% elif j.sh == j.secundario and j.sh > 1 %}stat-secondary{% endif %}">{{ j.sh }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="pot-breakdown" title="Principal: {{ '%.2f'|format(j.pot_top1) }} + Secundaria: {{ '%.2f'|format(j.pot_top2) }} + Terciaria: {{ '%.2f'|format(j.pot_top3) }}">
+                                <strong class="text-dark">{{ "%.2f"|format(j.pot_top1) }}</strong>
+                                <span>+</span>
+                                <span class="text-primary fw-semibold">{{ "%.2f"|format(j.pot_top2) }}</span>
+                                <span>+</span>
+                                <span>{{ "%.2f"|format(j.pot_top3) }}</span>
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="tm-pct-wrap">
+                                <div class="tm-pct-bar">
+                                    <div class="tm-pct-fill" style="width: {{ [j.pct_pot * 4, 100]|min }}%;"></div>
+                                </div>
+                                <span class="small fw-bold text-secondary" style="min-width: 42px;">{{ "%.1f"|format(j.pct_pot) }}%</span>
+                            </div>
+                        </td>
+                        <td class="text-end pe-4">
+                            <span class="tm-pot-pill">{{ "%.2f"|format(j.potencial) }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="5" class="ps-4 text-uppercase small text-secondary">
+                            <i class="fa-solid fa-Layer-group me-1"></i> Total Selección (<span id="footerPotCount">{{ jugadores|length }}</span> jugadores &middot; Edad Media: <span id="footerAvgAge">{{ edad_media }}</span>)
+                        </td>
+                        <td colspan="5" class="text-end small text-secondary">
+                            Potencial Medio: <strong class="text-dark" id="footerAvgPot">{{ "%.2f"|format(potencial_medio) }} pts</strong>
+                        </td>
+                        <td class="text-end fw-bold text-secondary" id="footerPotPct">100.0%</td>
+                        <td class="text-end pe-4">
+                            <span class="tm-pot-pill" id="footerTotalPot" style="font-size: 0.95rem;">{{ "%.2f"|format(total) }}</span>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const filterBtns = document.querySelectorAll('#potFilterPills .tm-filter-pill');
+    const searchInput = document.getElementById('potSearchInput');
+    const rows = document.querySelectorAll('#potTable tbody .pot-row');
+    const visibleBadge = document.getElementById('visiblePotCount');
+    const footerCount = document.getElementById('footerPotCount');
+    const footerAvgAge = document.getElementById('footerAvgAge');
+    const footerAvgPot = document.getElementById('footerAvgPot');
+    const footerPotPct = document.getElementById('footerPotPct');
+    const footerTotalPot = document.getElementById('footerTotalPot');
+    const totalClubPot = {{ total if total else 0 }};
+
+    let currentFilter = 'ALL';
+
+    function applyPotFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        let count = 0;
+        let sumPot = 0;
+        let sumAge = 0;
+
+        rows.forEach(row => {
+            const name = row.getAttribute('data-name') || '';
+            const pos = row.getAttribute('data-pos') || '';
+            const posLarga = row.getAttribute('data-pos-larga') || '';
+            const age = parseInt(row.getAttribute('data-age') || '0', 10);
+            const top16 = row.getAttribute('data-top16') === '1';
+            const pot = parseFloat(row.getAttribute('data-pot') || '0');
+
+            let matchesPill = true;
+            if (currentFilter === 'TOP16') {
+                matchesPill = top16;
+            } else if (currentFilter === 'POS:GK') {
+                matchesPill = (pos === 'GK');
+            } else if (currentFilter === 'POS:DF') {
+                matchesPill = (pos === 'DF');
+            } else if (currentFilter === 'POS:MID') {
+                matchesPill = (pos === 'DM' || pos === 'MF' || pos === 'AM');
+            } else if (currentFilter === 'POS:FW') {
+                matchesPill = (pos === 'FW');
+            } else if (currentFilter === 'U23') {
+                matchesPill = (age <= 23);
+            }
+
+            const matchesSearch = !query || name.includes(query) || pos.toLowerCase().includes(query) || posLarga.includes(query);
+
+            if (matchesPill && matchesSearch) {
+                row.style.display = '';
+                count++;
+                sumPot += pot;
+                sumAge += age;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        visibleBadge.textContent = count + (count === 1 ? ' jugador mostrado' : ' jugadores mostrados');
+        footerCount.textContent = count;
+        footerAvgAge.textContent = count > 0 ? (sumAge / count).toFixed(1) : '0.0';
+        footerAvgPot.textContent = (count > 0 ? (sumPot / count) : 0).toFixed(2) + ' pts';
+        footerTotalPot.textContent = sumPot.toFixed(2);
+        const pct = totalClubPot > 0 ? (sumPot / totalClubPot) * 100 : 0;
+        footerPotPct.textContent = pct.toFixed(1) + '%';
+    }
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function () {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.getAttribute('data-filter');
+            applyPotFilters();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', applyPotFilters);
+    }
+});
+</script>
+{% endblock %}
+
+    <footer class="footer">
+        <div class="container">
+            <p>{{ site_footer }}</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <br><br>
+</body>
+</html>

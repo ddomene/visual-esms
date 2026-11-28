@@ -1,0 +1,602 @@
+{% if session.get('is_admin') %}
+<!-- ===================================================================
+     MODAL UNIVERSAL: IMPORTAR PARTIDOS DE JORNADA (ZIP)
+     Permite subir paquetes ZIP (ej: Segunda_J20.zip, Primera_J19.zip)
+     y descomprimirlos automáticamente en competiciones/{Competicion}/{Ronda}
+     =================================================================== -->
+<style>
+.zip-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 10500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    animation: zipFadeIn 0.2s ease-out;
+}
+
+@keyframes zipFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.zip-modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 580px;
+    border-radius: 18px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+    animation: zipSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes zipSlideUp {
+    from { transform: translateY(20px) scale(0.97); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.zip-modal-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #ffffff;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #10b981;
+}
+
+.zip-modal-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #ffffff;
+}
+
+.zip-modal-close-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #cbd5e1;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+}
+
+.zip-modal-close-btn:hover {
+    background: #e11d48;
+    color: #ffffff;
+}
+
+.zip-modal-body {
+    padding: 24px;
+    overflow-y: auto;
+    color: #1e293b;
+    font-size: 0.9rem;
+}
+
+.zip-dropzone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 26px 16px;
+    text-align: center;
+    background-color: #f8fafc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 20px;
+}
+
+.zip-dropzone:hover, .zip-dropzone.dragover {
+    border-color: #10b981;
+    background-color: #ecfdf5;
+}
+
+.zip-drop-icon {
+    font-size: 2.4rem;
+    color: #10b981;
+    margin-bottom: 8px;
+}
+
+.zip-file-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #dcfce7;
+    color: #166534;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border: 1px solid #86efac;
+    margin-top: 10px;
+}
+
+.zip-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.zip-input-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.5px;
+}
+
+.zip-select, .zip-text-input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    background-color: #f8fafc;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+.zip-select:focus, .zip-text-input:focus {
+    outline: none;
+    border-color: #10b981;
+    background-color: #ffffff;
+}
+
+.zip-path-preview {
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    color: #475569;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.zip-path-preview code {
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-weight: 700;
+    color: #0f172a;
+    background: #e2e8f0;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.zip-modal-footer {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.zip-btn-cancel {
+    background: #e2e8f0;
+    color: #475569;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.zip-btn-cancel:hover {
+    background: #cbd5e1;
+    color: #0f172a;
+}
+
+.zip-btn-submit {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    transition: all 0.2s;
+}
+
+.zip-btn-submit:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
+}
+
+.zip-btn-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.zip-feedback-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    display: none;
+}
+
+.zip-feedback-box.success {
+    background-color: #ecfdf5;
+    border: 1px solid #86efac;
+    color: #065f46;
+}
+
+.zip-feedback-box.error {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.zip-extracted-list {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 120px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.zip-extracted-badge {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-family: monospace;
+    font-weight: 700;
+}
+</style>
+
+<div id="modalImportarZipJornada" class="zip-modal-backdrop" style="display: none;" onclick="if(event.target===this) cerrarModalImportarZip();">
+    <div class="zip-modal-card" role="dialog" aria-modal="true" aria-labelledby="zipModalTitle">
+        <!-- CABECERA -->
+        <div class="zip-modal-header">
+            <h3 class="zip-modal-title" id="zipModalTitle">
+                <i class="fa-solid fa-file-zipper" style="color: #34d399;"></i>
+                <span>Importar Partidos de Jornada (ZIP)</span>
+            </h3>
+            <button type="button" class="zip-modal-close-btn" onclick="cerrarModalImportarZip()" title="Cerrar ventana">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- CUERPO -->
+        <div class="zip-modal-body">
+            <p style="margin-top: 0; margin-bottom: 14px; color: #64748b; font-size: 0.86rem; line-height: 1.5;">
+                Sube el paquete ZIP generado en local (ej: <code>Segunda_J20.zip</code>) para descomprimir automáticamente todas las actas de partidos y el resumen en el servidor sin depender de conexión con Foroactivo.
+            </p>
+
+            <!-- ZONA DE ARRASTRE -->
+            <div id="zipDropzone" class="zip-dropzone" onclick="document.getElementById('zipFileInput').click();">
+                <input type="file" id="zipFileInput" accept=".zip" style="display: none;">
+                <div class="zip-drop-icon">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <div style="font-weight: 700; color: #1e293b; font-size: 0.95rem;">
+                    Arrastra aquí el archivo ZIP o haz clic para examinar
+                </div>
+                <div style="color: #94a3b8; font-size: 0.8rem; margin-top: 4px;">
+                    Formato compatible: <code>Segunda_J20.zip</code>, <code>Primera_J19.zip</code>, etc.
+                </div>
+                <div id="zipFileSelectedInfo" style="display: none;"></div>
+            </div>
+
+            <!-- SELECTORES DE COMPETICIÓN Y RONDA -->
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px;">
+                <div class="zip-input-group">
+                    <label class="zip-input-label" for="zipSelectComp">Competición</label>
+                    <select id="zipSelectComp" class="zip-select" onchange="actualizarPreviewCarpetaZip()">
+                        <option value="Segunda" selected>Segunda División</option>
+                        <option value="Primera">Primera División</option>
+                        <option value="Rey">Copa del Rey</option>
+                        <option value="Federacion">Copa Federación</option>
+                        <option value="Regional">Copa Regional</option>
+                        <option value="Supercopa">Supercopa {{ site_name }}</option>
+                    </select>
+                </div>
+
+                <div class="zip-input-group">
+                    <label class="zip-input-label" for="zipInputRonda">Jornada / Ronda</label>
+                    <input type="text" id="zipInputRonda" class="zip-text-input" placeholder="ej: J20, Octavos..." value="J20" oninput="actualizarPreviewCarpetaZip()">
+                </div>
+            </div>
+
+            <!-- PREVISUALIZACIÓN DE RUTA DE DESTINO -->
+            <div class="zip-path-preview">
+                <i class="fa-solid fa-folder-tree" style="color: #10b981;"></i>
+                <span>Destino en servidor: <code id="zipPathPreviewText">competiciones/Segunda/J20</code></span>
+            </div>
+
+            <!-- FEEDBACK DINÁMICO -->
+            <div id="zipFeedbackBox" class="zip-feedback-box">
+                <div id="zipFeedbackMsg" style="font-weight: 700;"></div>
+                <div id="zipExtractedList" class="zip-extracted-list"></div>
+                <div id="zipSuccessActions" style="display: none; margin-top: 12px;">
+                    <button type="button" class="btn btn-sm btn-success fw-bold me-2" onclick="window.location.reload();">
+                        <i class="fa-solid fa-rotate-right me-1"></i> Recargar Vista Ahora
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="cerrarModalImportarZip();">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="zip-modal-footer">
+            <button type="button" class="zip-btn-cancel" onclick="cerrarModalImportarZip()">Cancelar</button>
+            <button type="button" id="zipBtnSubmit" class="zip-btn-submit" onclick="ejecutarSubidaZip()">
+                <i class="fa-solid fa-file-arrow-up"></i>
+                <span>Descomprimir e Importar ZIP</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===================================================================
+// CONTROLADOR DEL MODAL UNIVERSAL DE IMPORTACIÓN DE ZIP
+// ===================================================================
+let zipArchivoSeleccionado = null;
+
+function abrirModalImportarZip(competicionDefault = '', rondaDefault = '') {
+    const modal = document.getElementById('modalImportarZipJornada');
+    if (!modal) return;
+
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    // Reset feedback
+    const fb = document.getElementById('zipFeedbackBox');
+    if (fb) fb.style.display = 'none';
+
+    if (competicionDefault) {
+        const sel = document.getElementById('zipSelectComp');
+        if (sel) {
+            // Emparejar sin importar mayúsculas
+            const compLower = competicionDefault.toLowerCase();
+            for (let i = 0; i < sel.options.length; i++) {
+                if (sel.options[i].value.toLowerCase() === compLower || sel.options[i].text.toLowerCase().includes(compLower)) {
+                    sel.selectedIndex = i;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (rondaDefault) {
+        const inp = document.getElementById('zipInputRonda');
+        if (inp) inp.value = rondaDefault;
+    }
+
+    actualizarPreviewCarpetaZip();
+}
+
+function cerrarModalImportarZip() {
+    const modal = document.getElementById('modalImportarZipJornada');
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+}
+
+function actualizarPreviewCarpetaZip() {
+    const selComp = document.getElementById('zipSelectComp');
+    const inpRonda = document.getElementById('zipInputRonda');
+    const preview = document.getElementById('zipPathPreviewText');
+    if (!selComp || !inpRonda || !preview) return;
+
+    const comp = selComp.value || 'Segunda';
+    let ronda = inpRonda.value.trim() || 'J20';
+    ronda = ronda.replace(/\\/g, '/').replace(/^\/+/, '');
+    preview.textContent = `competiciones/${comp}/${ronda}`;
+}
+
+// Configuración de Drag & Drop y Selección de Archivo
+(function inicializarEventosZip() {
+    const dropzone = document.getElementById('zipDropzone');
+    const fileInput = document.getElementById('zipFileInput');
+    if (!dropzone || !fileInput) return;
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.add('dragover');
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.remove('dragover');
+        }, false);
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files && files.length > 0) {
+            procesarArchivoZipSeleccionado(files[0]);
+        }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (fileInput.files && fileInput.files.length > 0) {
+            procesarArchivoZipSeleccionado(fileInput.files[0]);
+        }
+    });
+})();
+
+function procesarArchivoZipSeleccionado(file) {
+    if (!file || !file.name.toLowerCase().endsWith('.zip')) {
+        alert('Por favor selecciona un archivo comprimido .ZIP (ej: Segunda_J20.zip).');
+        return;
+    }
+
+    zipArchivoSeleccionado = file;
+
+    // Mostrar chip de archivo seleccionado
+    const infoDiv = document.getElementById('zipFileSelectedInfo');
+    if (infoDiv) {
+        infoDiv.style.display = 'block';
+        const sizeKb = (file.size / 1024).toFixed(1);
+        infoDiv.innerHTML = `
+            <div class="zip-file-chip">
+                <i class="fa-solid fa-file-zipper"></i>
+                <span>${file.name} (${sizeKb} KB)</span>
+                <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+            </div>
+        `;
+    }
+
+    // Deducción automática de competición y jornada desde el nombre (ej: Segunda_J20.zip)
+    let baseName = file.name.replace(/\.zip$/i, '').trim();
+    // Limpiar sufijos tipo (1)
+    baseName = baseName.replace(/\s*\(\d+\)$/, '').trim();
+
+    const compMap = {
+        'primera': 'Primera',
+        'segunda': 'Segunda',
+        'rey': 'Rey',
+        'copa': 'Rey',
+        'coparey': 'Rey',
+        'federacion': 'Federacion',
+        'regional': 'Regional',
+        'supercopa': 'Supercopa',
+        'liga': 'Liga'
+    };
+
+    if (baseName.includes('_')) {
+        const parts = baseName.split('_');
+        const prefix = parts[0].toLowerCase();
+        if (compMap[prefix]) {
+            const selComp = document.getElementById('zipSelectComp');
+            if (selComp) selComp.value = compMap[prefix];
+
+            const rondaResto = parts.slice(1).join('_');
+            const inpRonda = document.getElementById('zipInputRonda');
+            if (inpRonda) {
+                if (rondaResto.toLowerCase().startsWith('playoff_')) {
+                    inpRonda.value = 'Playoff/' + rondaResto.substring(8);
+                } else {
+                    inpRonda.value = rondaResto;
+                }
+            }
+            actualizarPreviewCarpetaZip();
+        }
+    }
+}
+
+async function ejecutarSubidaZip() {
+    if (!zipArchivoSeleccionado) {
+        alert('Por favor selecciona o arrastra primero un archivo ZIP.');
+        return;
+    }
+
+    const selComp = document.getElementById('zipSelectComp');
+    const inpRonda = document.getElementById('zipInputRonda');
+    const compVal = selComp ? selComp.value : 'Segunda';
+    const rondaVal = inpRonda ? inpRonda.value.trim() : 'J20';
+
+    const btnSubmit = document.getElementById('zipBtnSubmit');
+    const fb = document.getElementById('zipFeedbackBox');
+    const fbMsg = document.getElementById('zipFeedbackMsg');
+    const fbList = document.getElementById('zipExtractedList');
+    const fbActions = document.getElementById('zipSuccessActions');
+
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Descomprimiendo en servidor...';
+    fb.style.display = 'none';
+    fb.className = 'zip-feedback-box';
+    fbList.innerHTML = '';
+    fbActions.style.display = 'none';
+
+    const formData = new FormData();
+    formData.append('archivo_zip', zipArchivoSeleccionado);
+    formData.append('competicion', compVal);
+    formData.append('ronda', rondaVal);
+    formData.append('carpeta_destino', `competiciones/${compVal}/${rondaVal}`);
+
+    try {
+        const response = await fetch('/api/resultados/importar_zip', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+            fb.style.display = 'block';
+            fb.className = 'zip-feedback-box success';
+            fbMsg.innerHTML = `
+                <div style="font-size: 0.95rem; margin-bottom: 4px;">
+                    <i class="fa-solid fa-circle-check text-success me-1"></i>
+                    <strong>¡Importación completada!</strong> ${data.mensaje}
+                </div>
+                <div style="font-size: 0.8rem; color: #047857;">
+                    Destino: <code>${data.carpeta}</code> (${data.total_archivos} partidos registrados)
+                </div>
+            `;
+
+            if (data.archivos && data.archivos.length > 0) {
+                fbList.innerHTML = data.archivos.map(nombre => 
+                    `<span class="zip-extracted-badge"><i class="fa-regular fa-file-lines text-success me-1"></i>${nombre}</span>`
+                ).join('');
+            }
+
+            fbActions.style.display = 'block';
+            btnSubmit.innerHTML = '<i class="fa-solid fa-check"></i> Importado con Éxito';
+        } else {
+            fb.style.display = 'block';
+            fb.className = 'zip-feedback-box error';
+            fbMsg.innerHTML = `<i class="fa-solid fa-circle-exmark text-danger me-1"></i> ${data.error || 'Ocurrió un error al importar el ZIP.'}`;
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = '<i class="fa-solid fa-file-arrow-up"></i> Reintentar Importación';
+        }
+    } catch (err) {
+        fb.style.display = 'block';
+        fb.className = 'zip-feedback-box error';
+        fbMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-danger me-1"></i> Error de conexión: ${err.message}`;
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<i class="fa-solid fa-file-arrow-up"></i> Reintentar Importación';
+    }
+}
+</script>
+
+
+{% endif %}

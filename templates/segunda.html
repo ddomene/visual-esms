@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segunda División — Sitio Oficial de la Competición | {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/segunda.css') }}">
+
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #10b981;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #fbbf24;
+            --seg-main: #059669;
+            --seg-bright: #10b981;
+            --seg-dark: #047857;
+            --seg-light: #ecfdf5;
+            --seg-border: #a7f3d0;
+            --asc-directo: #059669;
+            --playoff-semi: #2563eb;
+            --playoff-cuartos: #0284c7;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* =========================================================
+           NAVBAR Y TICKER SUPERIOR (INTACTOS)
+           ========================================================= */
+        .navbar *, .teams-ticker-zone * { box-sizing: border-box; }
+        .navbar h1 { margin: 0; }
+
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+            border-bottom: 4px solid var(--seg-main);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--seg-main);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .logo-text span { color: var(--seg-main); }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link-btn {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link-btn:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link-btn.active {
+            color: white;
+            background-color: var(--seg-main);
+            border-color: var(--seg-main);
+        }
+
+        /* TICKER / MARQUESINA DE EQUIPOS */
+        .teams-ticker-zone {
+            background-color: var(--primary);
+            padding: 4px 0 16px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: var(--seg-main);
+            color: white;
+        }
+
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            width: 100%;
+        }
+
+        .marquee-content {
+            display: inline-flex;
+            gap: 8px;
+            animation: marquee 45s linear infinite;
+        }
+
+        .marquee:hover .marquee-content {
+            animation-play-state: paused;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .ticker-team-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .mini-shield {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px;
+        }
+
+        .mini-shield img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR (INTACTO) -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+            <div class="nav-links">
+                <!-- BUSCADOR GLOBAL SPOTLIGHT (Ctrl + K) -->
+                <button type="button" class="btn-spotlight-trigger" title="Buscar en todo el sitio (Ctrl+K)">
+                    <i class="fa-solid fa-magnifying-glass" style="color: #e11d48;"></i>
+                    <span class="spotlight-btn-label">Buscar...</span>
+                    <span class="spotlight-kbd-badge">Ctrl K</span>
+                </button>
+                <a href="/competiciones"  class="nav-link-btn"><i class="fas fa-sitemap"></i> Todas las Competiciones</a>
+                <a href="/primera" class="nav-link-btn">1ª División</a>
+                <a href="/segunda" class="nav-link-btn active">2ª División</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- TICKER DE EQUIPOS (INTACTO) -->
+    <section class="teams-ticker-zone">
+        <div class="container">
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# Cálculo dinámico de KPIs de 2ª División #}
+    {%- set ns = namespace(partidos_jugados=0, goles_totales=0, ultima_j=1) -%}
+    {%- for j in jornadas -%}
+        {%- for p in j.partidos -%}
+            {%- if p.goles_local is not none -%}
+                {%- set ns.partidos_jugados = ns.partidos_jugados + 1 -%}
+                {%- set ns.goles_totales = ns.goles_totales + (p.goles_local|int) + (p.goles_visitante|int) -%}
+                {%- if j.numero > ns.ultima_j -%}{%- set ns.ultima_j = j.numero -%}{%- endif -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endfor -%}
+    {%- set media_goles = (ns.goles_totales / ns.partidos_jugados)|round(2) if ns.partidos_jugados > 0 else '0.00' -%}
+    {%- set lider = tabla[0] if tabla and tabla|length > 0 else none -%}
+    {%- set vuelta_activa = 2 if ns.ultima_j > 15 else 1 -%}
+
+    <main class="container seg-workspace" data-ultima-jornada="{{ ns.ultima_j }}">
+        <!-- HERO BANNER OFICIAL -->
+        <header class="seg-hero">
+            <div class="seg-hero-grid">
+                <div>
+                    <div class="seg-hero-badges">
+                        <span class="seg-hero-pill"><i class="fa-solid fa-bullseye"></i> Categoría de Plata {{ site_name }}</span>
+                        <span class="seg-hero-pill seg-hero-pill--muted"><i class="fa-solid fa-calendar-check"></i> Jornada Actual: J{{ ns.ultima_j }} / 30</span>
+                        <span class="seg-hero-pill seg-hero-pill--muted"><i class="fa-solid fa-arrow-up"></i> 2 Ascensos Directos + Playoff (3º al 8º)</span>
+                    </div>
+
+                    {%- if session.get('is_admin') -%}
+                    <div class="seg-admin-bar">
+                        <button type="button" class="seg-admin-btn seg-admin-btn--zip" data-open-zip data-zip-comp="Segunda" data-zip-round="J{{ ns.ultima_j }}" title="Importar paquete ZIP con actas de partidos (ej: Segunda_J20.zip)">
+                            <i class="fa-solid fa-file-arrow-up"></i> Importar ZIP de Jornada
+                        </button>
+                        <a href="/cargar_resultados/segunda" class="seg-admin-btn seg-admin-btn--sync" title="Abrir panel oficial de resultados de 2ª División">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Cargar Resultados Foro
+                        </a>
+                    </div>
+                    {%- endif -%}
+
+                    <h1 class="seg-hero-title">Segunda División</h1>
+                    <p class="seg-hero-subtitle">
+                        16 clubes luchan a lo largo de 30 jornadas por el ascenso a la élite. El 1º y 2º clasificado ascienden directamente a Primera División, mientras que del 3º al 8º disputan el Playoff de Ascenso a partido único.
+                    </p>
+
+                    <div class="seg-kpi-grid">
+                        <div class="seg-kpi-card">
+                            <div class="seg-kpi-val">{{ lider.nombre if lider else 'Por Definir' }}</div>
+                            <div class="seg-kpi-label">Líder Actual ({{ lider.pts if lider else 0 }} PTS)</div>
+                        </div>
+                        <div class="seg-kpi-card">
+                            <div class="seg-kpi-val seg-mono">J{{ ns.ultima_j }} / 30</div>
+                            <div class="seg-kpi-label">{{ ns.partidos_jugados }} Partidos Jugados</div>
+                        </div>
+                        <div class="seg-kpi-card">
+                            <div class="seg-kpi-val seg-mono">{{ ns.goles_totales }}</div>
+                            <div class="seg-kpi-label">Goles Anotados</div>
+                        </div>
+                        <div class="seg-kpi-card">
+                            <div class="seg-kpi-val seg-mono">{{ media_goles }}</div>
+                            <div class="seg-kpi-label">Media Goles / Partido</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="seg-trophy-showcase">
+                    <img src="/static/trofeos/liga.png" alt="Trofeo Segunda División" data-fallback="trophy">
+                    <span class="seg-trophy-caption">Trofeo Oficial 2ª Div</span>
+                </div>
+            </div>
+
+            <div class="seg-roadmap">
+                <div class="seg-roadmap-step {% if ns.ultima_j > 15 %}is-done{% else %}is-active{% endif %}">
+                    <div class="seg-step-icon"><i class="fa-solid {% if ns.ultima_j > 15 %}fa-check{% else %}fa-flag{% endif %}"></i></div>
+                    <div class="seg-step-meta">
+                        <span class="seg-step-title">1. Primera Vuelta</span>
+                        <span class="seg-step-sub">Jornadas 1 a 15</span>
+                    </div>
+                </div>
+                <div class="seg-roadmap-step {% if ns.ultima_j == 30 %}is-done{% elif ns.ultima_j > 15 %}is-active{% endif %}">
+                    <div class="seg-step-icon"><i class="fa-solid {% if ns.ultima_j == 30 %}fa-check{% else %}fa-fire{% endif %}"></i></div>
+                    <div class="seg-step-meta">
+                        <span class="seg-step-title">2. Segunda Vuelta</span>
+                        <span class="seg-step-sub">Jornadas 16 a 30</span>
+                    </div>
+                </div>
+                <div class="seg-roadmap-step {% if ns.ultima_j == 30 %}is-active{% endif %}">
+                    <div class="seg-step-icon"><i class="fa-solid fa-sitemap"></i></div>
+                    <div class="seg-step-meta">
+                        <span class="seg-step-title">3. Playoff Ascenso</span>
+                        <span class="seg-step-sub">Cuartos, Semis y Final (3º al 8º)</span>
+                    </div>
+                </div>
+                <div class="seg-roadmap-step">
+                    <div class="seg-step-icon"><i class="fa-solid fa-arrow-up-right-dots"></i></div>
+                    <div class="seg-step-meta">
+                        <span class="seg-step-title">4. Ascenso a 1ª Div</span>
+                        <span class="seg-step-sub">Top 2 + Campeón Playoff</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- PESTAÑAS PRINCIPALES -->
+        <div class="seg-tabs-bar" role="tablist" aria-label="Secciones de Segunda División">
+            <button type="button" id="tab-btn-clasificacion" class="seg-tab-btn active" role="tab" aria-selected="true" aria-controls="seccion-clasificacion" data-tab="clasificacion">
+                <i class="fa-solid fa-list-ol"></i>
+                <span>Clasificación Oficial</span>
+                <span class="seg-tab-pill">16</span>
+            </button>
+            <button type="button" id="tab-btn-playoff" class="seg-tab-btn" role="tab" aria-selected="false" aria-controls="seccion-playoff" data-tab="playoff">
+                <i class="fa-solid fa-sitemap"></i>
+                <span>Playoff de Ascenso</span>
+                <span class="seg-tab-pill">3º–8º</span>
+            </button>
+            <button type="button" id="tab-btn-jornadas" class="seg-tab-btn" role="tab" aria-selected="false" aria-controls="seccion-jornadas" data-tab="jornadas">
+                <i class="fa-solid fa-calendar-week"></i>
+                <span>Jornadas de Liga</span>
+                <span class="seg-tab-pill">J1–J30</span>
+            </button>
+        </div>
+
+        <div class="seg-main-layout">
+            <div class="seg-left-col">
+
+                <!-- 1. SECCIÓN: CLASIFICACIÓN OFICIAL PRO -->
+                <section id="seccion-clasificacion" class="phase-content-panel" role="tabpanel" aria-labelledby="tab-btn-clasificacion">
+                    {%- if tabla and tabla|length >= 16 -%}
+                    {%- set eq_lider = tabla[0] -%}
+                    {%- set eq_segundo = tabla[1] -%}
+                    {%- set eq_tercero = tabla[2] -%}
+                    {%- set eq_ataque = (tabla|sort(attribute='gf', reverse=true)|first) -%}
+                    {%- set eq_corte_po = tabla[7] -%}
+                    {%- set eq_fuera_po = tabla[8] -%}
+                    <div class="seg-spotlight-grid">
+                        <a href="/equipo/{{ eq_lider.id }}" class="seg-spotlight-card seg-spotlight-card--emerald" title="Ver ficha de {{ eq_lider.nombre }}">
+                            <div class="seg-spotlight-crest">
+                                <img src="{{ eq_lider.escudo }}" alt="{{ eq_lider.nombre }}" loading="lazy" data-fallback="shield">
+                            </div>
+                            <div class="seg-spotlight-info">
+                                <span class="seg-spotlight-tag"><i class="fa-solid fa-arrow-up"></i> 1º Ascenso Directo</span>
+                                <span class="seg-spotlight-team">{{ eq_lider.nombre }}</span>
+                                <div class="seg-spotlight-meta">
+                                    <span class="seg-spotlight-val">{{ eq_lider.pts }} PTS</span>
+                                    <span class="seg-spotlight-sub">Rendimiento: {{ eq_lider.rendimiento if eq_lider.rendimiento is defined else 0 }}%</span>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="/equipo/{{ eq_segundo.id }}" class="seg-spotlight-card seg-spotlight-card--teal" title="Ver ficha de {{ eq_segundo.nombre }}">
+                            <div class="seg-spotlight-crest">
+                                <img src="{{ eq_segundo.escudo }}" alt="{{ eq_segundo.nombre }}" loading="lazy" data-fallback="shield">
+                            </div>
+                            <div class="seg-spotlight-info">
+                                <span class="seg-spotlight-tag"><i class="fa-solid fa-rocket"></i> 2º Ascenso Directo</span>
+                                <span class="seg-spotlight-team">{{ eq_segundo.nombre }} ({{ eq_segundo.pts }}p)</span>
+                                <div class="seg-spotlight-meta">
+                                    <span class="seg-spotlight-val">+{{ eq_segundo.pts - eq_tercero.pts }} pts</span>
+                                    <span class="seg-spotlight-sub">sobre 3º {{ eq_tercero.nombre }}</span>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="/equipo/{{ eq_ataque.id }}" class="seg-spotlight-card seg-spotlight-card--blue" title="Ver ficha de {{ eq_ataque.nombre }}">
+                            <div class="seg-spotlight-crest">
+                                <img src="{{ eq_ataque.escudo }}" alt="{{ eq_ataque.nombre }}" loading="lazy" data-fallback="shield">
+                            </div>
+                            <div class="seg-spotlight-info">
+                                <span class="seg-spotlight-tag"><i class="fa-solid fa-futbol"></i> Mejor Ataque de Plata</span>
+                                <span class="seg-spotlight-team">{{ eq_ataque.nombre }}</span>
+                                <div class="seg-spotlight-meta">
+                                    <span class="seg-spotlight-val">{{ eq_ataque.gf }} Goles</span>
+                                    <span class="seg-spotlight-sub">{{ (eq_ataque.gf / (eq_ataque.pj if eq_ataque.pj > 0 else 1))|round(2) }} goles/PJ</span>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="/equipo/{{ eq_corte_po.id }}" class="seg-spotlight-card seg-spotlight-card--cyan" title="Ver ficha de {{ eq_corte_po.nombre }}">
+                            <div class="seg-spotlight-crest">
+                                <img src="{{ eq_corte_po.escudo }}" alt="{{ eq_corte_po.nombre }}" loading="lazy" data-fallback="shield">
+                            </div>
+                            <div class="seg-spotlight-info">
+                                <span class="seg-spotlight-tag"><i class="fa-solid fa-sitemap"></i> Corte Playoff (8º vs 9º)</span>
+                                <span class="seg-spotlight-team">8º {{ eq_corte_po.nombre }} ({{ eq_corte_po.pts }}p)</span>
+                                <div class="seg-spotlight-meta">
+                                    <span class="seg-spotlight-val">+{{ eq_corte_po.pts - eq_fuera_po.pts }} pts</span>
+                                    <span class="seg-spotlight-sub">sobre 9º {{ eq_fuera_po.nombre }}</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {%- endif -%}
+
+                    <!-- CARTELERA DE LA PRÓXIMA JORNADA -->
+                    {%- if ticker_proxima and ticker_proxima.partidos -%}
+                    <section class="seg-ticker-card" id="ticker-proxima-jornada">
+                        <div class="seg-ticker-header">
+                            <div class="seg-ticker-title-group">
+                                <span class="seg-ticker-badge"><i class="fa-solid fa-calendar-day"></i> Próxima Fecha</span>
+                                <h2 class="seg-ticker-title">Cartelera Oficial — {{ ticker_proxima.jornada_titulo }}</h2>
+                                <span class="seg-ticker-count">{{ ticker_proxima.total_partidos }} Partidos</span>
+                            </div>
+                            <div class="seg-ticker-controls">
+                                <button type="button" class="seg-ticker-action" data-goto-tab="jornadas" title="Abrir calendario completo de jornadas">
+                                    <i class="fa-solid fa-calendar-week"></i> Ver Calendario
+                                </button>
+                                <a href="/simulador" class="seg-ticker-action" title="Simular la previa de la jornada">
+                                    <i class="fa-solid fa-bolt"></i> Simulador
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="seg-ticker-grid" id="leagueTickerTrack">
+                            {%- for p in ticker_proxima.partidos -%}
+                            <article class="seg-capsule" title="{{ p.local_nombre }} vs {{ p.visitante_nombre }} ({{ p.estadio }})">
+                                <div class="seg-capsule-top">
+                                    <span class="seg-capsule-stadium seg-truncate" title="{{ p.estadio }}">
+                                        <i class="fa-solid fa-location-dot"></i> {{ p.estadio }}
+                                    </span>
+                                    <div class="seg-capsule-top-meta">
+                                        {%- if p.ya_jugado -%}
+                                        <span class="seg-capsule-score">{{ p.marcador }}</span>
+                                        <span class="seg-capsule-status seg-capsule-status--done">Final</span>
+                                        {%- else -%}
+                                        <span class="seg-capsule-vs">VS</span>
+                                        <span class="seg-capsule-status seg-capsule-status--scheduled">Agendado</span>
+                                        {%- endif -%}
+                                    </div>
+                                </div>
+
+                                <div class="seg-capsule-matchup">
+                                    <div class="seg-capsule-team">
+                                        <div class="seg-capsule-club">
+                                            <img src="{{ p.local_escudo }}" alt="{{ p.local_nombre }}" class="seg-capsule-crest" loading="lazy" data-fallback="shield">
+                                            <a href="/equipo/{{ p.local_id }}" class="seg-capsule-name">{{ p.local_nombre }}</a>
+                                        </div>
+                                        {%- if p.local_pos -%}
+                                        <span class="seg-capsule-pos">{{ p.local_pos }}º ({{ p.local_pts }}p)</span>
+                                        {%- endif -%}
+                                    </div>
+
+                                    <div class="seg-capsule-team">
+                                        <div class="seg-capsule-club">
+                                            <img src="{{ p.visitante_escudo }}" alt="{{ p.visitante_nombre }}" class="seg-capsule-crest" loading="lazy" data-fallback="shield">
+                                            <a href="/equipo/{{ p.visitante_id }}" class="seg-capsule-name">{{ p.visitante_nombre }}</a>
+                                        </div>
+                                        {%- if p.visitante_pos -%}
+                                        <span class="seg-capsule-pos">{{ p.visitante_pos }}º ({{ p.visitante_pts }}p)</span>
+                                        {%- endif -%}
+                                    </div>
+                                </div>
+
+                                <div class="seg-capsule-actions">
+                                    {%- if p.ya_jugado and p.url_reporte -%}
+                                    <a href="{{ p.url_reporte }}" class="seg-cap-btn seg-cap-btn--report">
+                                        <i class="fa-solid fa-newspaper"></i> Crónica
+                                    </a>
+                                    {%- else -%}
+                                    <a href="{{ p.url_simulador }}" class="seg-cap-btn seg-cap-btn--sim" title="Simular previa del partido">
+                                        <i class="fa-solid fa-bolt"></i> Simular
+                                    </a>
+                                    <a href="{{ p.url_h2h }}" class="seg-cap-btn seg-cap-btn--h2h" title="Cara a cara">
+                                        <i class="fa-solid fa-code-compare"></i> H2H
+                                    </a>
+                                    {%- endif -%}
+                                </div>
+                            </article>
+                            {%- endfor -%}
+                        </div>
+                    </section>
+                    {%- endif -%}
+
+                    <!-- TABLA OFICIAL -->
+                    <div class="seg-card">
+                        <div class="seg-card-header">
+                            <div>
+                                <div class="seg-card-title-row">
+                                    <h2 class="seg-card-title"><i class="fa-solid fa-table"></i> Tabla Oficial — Segunda División {{ site_name }}</h2>
+                                    <span class="seg-progress-chip">
+                                        Jornada {{ ns.ultima_j }} / 30 ({{ ((ns.ultima_j / 30) * 100)|round(0)|int }}%)
+                                    </span>
+                                </div>
+                                <p class="seg-card-sub">
+                                    Pulsa sobre las píldoras de <strong>Últimos 5</strong> para abrir la crónica oficial o alterna entre clasificación general, en casa y visitante.
+                                </p>
+                            </div>
+
+                            <div class="seg-standings-tools">
+                                <div class="seg-search-box">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="search" id="seg-table-search" class="seg-search-input" placeholder="Buscar club..." aria-label="Filtrar club en la clasificación">
+                                    <button type="button" id="seg-table-search-clear" class="seg-search-clear is-hidden" aria-label="Limpiar búsqueda">&times;</button>
+                                </div>
+
+                                <div class="seg-mode-pills" id="standings-filter-bar" role="tablist" aria-label="Modo de clasificación">
+                                    <button type="button" class="seg-mode-btn active" role="tab" aria-selected="true" data-mode="total">
+                                        <i class="fa-solid fa-globe"></i> General
+                                    </button>
+                                    <button type="button" class="seg-mode-btn" role="tab" aria-selected="false" data-mode="casa">
+                                        <i class="fa-solid fa-house-chimney"></i> En Casa
+                                    </button>
+                                    <button type="button" class="seg-mode-btn" role="tab" aria-selected="false" data-mode="fuera">
+                                        <i class="fa-solid fa-plane-departure"></i> Visitante
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="seg-legend">
+                            <div class="seg-legend-groups">
+                                <div class="seg-legend-item">
+                                    <span class="seg-legend-dot seg-legend-dot--asc"></span>
+                                    <span>1º y 2º: Ascenso Directo a 1ª Div</span>
+                                </div>
+                                <div class="seg-legend-item">
+                                    <span class="seg-legend-dot seg-legend-dot--semi"></span>
+                                    <span>3º y 4º: Semifinales del Playoff</span>
+                                </div>
+                                <div class="seg-legend-item">
+                                    <span class="seg-legend-dot seg-legend-dot--cua"></span>
+                                    <span>5º al 8º: Cuartos del Playoff</span>
+                                </div>
+                            </div>
+                            <span id="seg-standings-mode-note" class="seg-mode-banner is-hidden"></span>
+                            <span class="seg-legend-tiebreak">
+                                <i class="fa-solid fa-circle-info"></i> Desempate: PTS → DIF → GF
+                            </span>
+                        </div>
+
+                        <div class="seg-table-scroll">
+                            <table class="seg-table" id="tabla-clasificacion-pro">
+                                <thead>
+                                    <tr>
+                                        <th class="th-pos">Pos</th>
+                                        <th class="th-team">Club</th>
+                                        <th title="Partidos Jugados">PJ</th>
+                                        <th title="Partidos Ganados">PG</th>
+                                        <th title="Partidos Empatados">PE</th>
+                                        <th title="Partidos Perdidos">PP</th>
+                                        <th title="Goles a Favor">GF</th>
+                                        <th title="Goles en Contra">GC</th>
+                                        <th title="Diferencia de Goles">DIF</th>
+                                        <th title="Porcentaje de Puntos Ganados">% Rend</th>
+                                        <th title="Puntos Totales">PTS</th>
+                                        <th title="Últimos 5 Partidos Disputados (izquierda a derecha)">Últimos 5 (Forma)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {%- for fila in tabla -%}
+                                    {%- set pos_num = fila.puesto|int -%}
+                                    {%- set casa = fila.casa if fila.casa is defined else {'pj':0,'pg':0,'pe':0,'pp':0,'gf':0,'gc':0,'dif':0,'pts':0} -%}
+                                    {%- set fuera = fila.fuera if fila.fuera is defined else {'pj':0,'pg':0,'pe':0,'pp':0,'gf':0,'gc':0,'dif':0,'pts':0} -%}
+                                    <tr class="standings-row {% if pos_num in [1, 2] %}zone-asc-directo{% elif pos_num in [3, 4] %}zone-po-semi{% elif pos_num in [5, 6, 7, 8] %}zone-po-cuartos{% endif %}"
+                                        data-orig-pos="{{ pos_num }}"
+                                        data-team-name="{{ fila.nombre }}"
+                                        data-total-pj="{{ fila.pj }}" data-total-pg="{{ fila.pg }}" data-total-pe="{{ fila.pe }}" data-total-pp="{{ fila.pp }}" data-total-gf="{{ fila.gf }}" data-total-gc="{{ fila.gc }}" data-total-dif="{{ fila.dif }}" data-total-pts="{{ fila.pts }}"
+                                        data-casa-pj="{{ casa.pj }}" data-casa-pg="{{ casa.pg }}" data-casa-pe="{{ casa.pe }}" data-casa-pp="{{ casa.pp }}" data-casa-gf="{{ casa.gf }}" data-casa-gc="{{ casa.gc }}" data-casa-dif="{{ casa.dif }}" data-casa-pts="{{ casa.pts }}"
+                                        data-fuera-pj="{{ fuera.pj }}" data-fuera-pg="{{ fuera.pg }}" data-fuera-pe="{{ fuera.pe }}" data-fuera-pp="{{ fuera.pp }}" data-fuera-gf="{{ fuera.gf }}" data-fuera-gc="{{ fuera.gc }}" data-fuera-dif="{{ fuera.dif }}" data-fuera-pts="{{ fuera.pts }}">
+                                        <td class="td-pos"><span class="pos-badge js-pos">{{ fila.puesto }}</span></td>
+                                        <td class="td-team">
+                                            <div class="team-cell-inner">
+                                                <a href="/equipo/{{ fila.id }}" class="team-link-pro">
+                                                    <span class="team-shield-box">
+                                                        <img src="{{ fila.escudo }}" alt="{{ fila.nombre }}" loading="lazy" data-fallback="shield">
+                                                    </span>
+                                                    <span>{{ fila.nombre }}</span>
+                                                </a>
+                                                <span class="js-zone-tag">
+                                                    {%- if pos_num in [1, 2] -%}
+                                                    <span class="zone-tag-pill tag-asc"><i class="fa-solid fa-arrow-up"></i> Ascenso Directo</span>
+                                                    {%- elif pos_num in [3, 4] -%}
+                                                    <span class="zone-tag-pill tag-semi">Playoff Semis</span>
+                                                    {%- elif pos_num in [5, 6, 7, 8] -%}
+                                                    <span class="zone-tag-pill tag-cua">Playoff Cuartos</span>
+                                                    {%- endif -%}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="js-pj">{{ fila.pj }}</td>
+                                        <td class="js-pg">{{ fila.pg }}</td>
+                                        <td class="js-pe">{{ fila.pe }}</td>
+                                        <td class="js-pp">{{ fila.pp }}</td>
+                                        <td class="js-gf">{{ fila.gf }}</td>
+                                        <td class="js-gc">{{ fila.gc }}</td>
+                                        <td>
+                                            <span class="dif-pill js-dif {% if fila.dif > 0 %}dif-pos{% elif fila.dif < 0 %}dif-neg{% else %}dif-zero{% endif %}">
+                                                {%- if fila.dif > 0 -%}+{{ fila.dif }}{%- else -%}{{ fila.dif }}{%- endif -%}
+                                            </span>
+                                        </td>
+                                        <td class="rend-cell js-rend">{{ fila.rendimiento if fila.rendimiento is defined else 0 }}%</td>
+                                        <td>
+                                            <div class="pts-cell-wrap">
+                                                <span class="pts-pill js-pts">{{ fila.pts }}</span>
+                                                <progress class="seg-pts-progress js-pts-bar" value="{{ fila.pct_lider if fila.pct_lider is defined else 100 }}" max="100" title="{{ fila.pct_lider if fila.pct_lider is defined else 100 }}% respecto al líder" aria-label="{{ fila.pct_lider if fila.pct_lider is defined else 100 }}% respecto al líder"></progress>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-pills-wrap">
+                                                {%- if fila.racha is defined and fila.racha -%}
+                                                    {%- for item_r in fila.racha -%}
+                                                    <a href="{{ item_r.url }}" class="form-pill {% if item_r.res == 'V' %}form-v{% elif item_r.res == 'E' %}form-e{% else %}form-d{% endif %} {% if loop.last %}is-last{% endif %}" title="{{ item_r.detalle }} (Pulsa para ver crónica)">{{ item_r.res }}</a>
+                                                    {%- endfor -%}
+                                                {%- else -%}
+                                                    <span class="form-pill form-none">-</span>
+                                                {%- endif -%}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {%- if pos_num == 2 -%}
+                                    <tr class="zone-cutoff-row cutoff-asc js-cutoff-row">
+                                        <td colspan="12"><i class="fa-solid fa-arrow-up"></i> Corte Ascenso Directo a Primera División (Top 2) — Zona Playoff Semifinales (3º y 4º)</td>
+                                    </tr>
+                                    {%- elif pos_num == 4 -%}
+                                    <tr class="zone-cutoff-row cutoff-semi js-cutoff-row">
+                                        <td colspan="12"><i class="fa-solid fa-bolt"></i> Corte Semifinales Directas — Zona Cuartos de Final del Playoff (5º al 8º)</td>
+                                    </tr>
+                                    {%- elif pos_num == 8 -%}
+                                    <tr class="zone-cutoff-row cutoff-cuartos js-cutoff-row">
+                                        <td colspan="12"><i class="fa-solid fa-sitemap"></i> Límite Playoff de Ascenso (Top 8) — Zona Media de Segunda División (9º al 16º)</td>
+                                    </tr>
+                                    {%- endif -%}
+                                    {%- endfor -%}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="seg-table-empty" class="seg-empty-box is-hidden">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <h4>No hay clubes que coincidan con tu búsqueda</h4>
+                            <p>Prueba otro nombre o limpia el filtro para recuperar los 16 equipos de Segunda División.</p>
+                            <button type="button" id="seg-table-empty-reset" class="seg-empty-reset-btn">Limpiar búsqueda</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. SECCIÓN: PLAYOFF DE ASCENSO A PRIMERA -->
+                <section id="seccion-playoff" class="phase-content-panel is-hidden" role="tabpanel" aria-labelledby="tab-btn-playoff" hidden>
+                    <div class="seg-playoff-arena">
+                        <div class="seg-po-header">
+                            <div>
+                                <h2 class="seg-po-title"><i class="fa-solid fa-sitemap"></i> Cuadro Oficial del Playoff de Ascenso (Proyección en Vivo)</h2>
+                                <p class="seg-po-sub">
+                                    Cuartos (5º vs 8º y 6º vs 7º) → Semifinales (4º y 3º esperan rivales) → Gran Final por la 3ª plaza de ascenso.
+                                </p>
+                            </div>
+                            <span class="seg-po-seed seed-green"><i class="fa-solid fa-bolt"></i> Eliminatorias a Partido Único</span>
+                        </div>
+
+                        <div class="seg-po-tree">
+                            <!-- COLUMNA 1: CUARTOS DE FINAL -->
+                            <div class="seg-po-col">
+                                <div class="seg-po-col-head seg-po-col-head--cuartos">1. Cuartos de Final</div>
+                                <div class="seg-po-slots">
+                                    <div class="seg-po-slot seg-po-slot--arm">
+                                        <div class="seg-po-card seg-po-card--cuartos">
+                                            <div class="seg-po-card-meta">
+                                                <span>Eliminatoria C1</span>
+                                                <span class="seg-po-meta-note--cyan">Pasa a Semifinal 1</span>
+                                            </div>
+                                            {%- if eq_5 -%}
+                                            <a href="/equipo/{{ eq_5.id }}" class="seg-po-team" title="Ver ficha de {{ eq_5.nombre }}">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-cyan">5º</span>
+                                                    <img src="{{ eq_5.escudo }}" alt="{{ eq_5.nombre }}" loading="lazy" data-fallback="shield">
+                                                    <span class="seg-truncate">{{ eq_5.nombre }}</span>
+                                                </div>
+                                                <span class="seg-po-pts">{{ eq_5.pts }} pts</span>
+                                            </a>
+                                            {%- else -%}
+                                            <div class="seg-po-team seg-po-team--tbd">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-cyan">5º</span>
+                                                    <i class="fa-solid fa-shield-halved"></i>
+                                                    <span class="seg-truncate">5º Clasificado</span>
+                                                </div>
+                                                <span class="seg-po-pts">-</span>
+                                            </div>
+                                            {%- endif -%}
+
+                                            {%- if eq_8 -%}
+                                            <a href="/equipo/{{ eq_8.id }}" class="seg-po-team" title="Ver ficha de {{ eq_8.nombre }}">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-cyan">8º</span>
+                                                    <img src="{{ eq_8.escudo }}" alt="{{ eq_8.nombre }}" loading="lazy" data-fallback="shield">
+                                                    <span class="seg-truncate">{{ eq_8.nombre }}</span>
+                                                </div>
+                                                <span class="seg-po-pts">{{ eq_8.pts }} pts</span>
+                                            </a>
+                                            {%- else -%}
+                                            <div class="seg-po-team seg-po-team--tbd">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-cyan">8º</span>
+                                                    <i class="fa-solid fa-shield-halved"></i>
+                                                    <span class="seg-truncate">8º Clasificado</span>
+                                                </div>
+                                                <span class="seg-po-pts">-</span>
+                                            </div>
+                                            {%- endif -%}
+                                        </div>
+                                    </div>
+
+                                    <div class="seg-po-slot seg-po-slot--arm">
+                                        <div class="seg-po-card seg-po-card--cuartos">
+                                            <div class="seg-po-card-meta">
+                                                <span>Eliminatoria C2</span>
+                                                <span class="seg-po-meta-note--cyan">Pasa a Semifinal 2</span>
+                                            </div>
+                                            {%- if eq_6 -%}
+                                            <a href="/equipo/{{ eq_6.id }}" class="seg-po-team" title="Ver ficha de {{ eq_6.nombre }}">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-cyan">6º</span>
+                                                    <img src="{{ eq_6.escudo }}" alt="{{ eq_6.nombre }}" loading="lazy" data-fallback="shield">
+                                                    <span class="seg-truncate">{{ eq_6.nombre }}</span>
+                                                </div>
+                                                <span class="seg-po-pts">{{ eq_6.pts }} pts</span>
+                                            </a>
+                                            {%- else -%}
+                                            <div class="seg-po-team seg-po-team--tbd">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-cyan">6º</span>
+                                                    <i class="fa-solid fa-shield-halved"></i>
+                                                    <span class="seg-truncate">6º Clasificado</span>
+                                                </div>
+                                                <span class="seg-po-pts">-</span>
+                                            </div>
+                                            {%- endif -%}
+
+                                            {%- if eq_7 -%}
+                                            <a href="/equipo/{{ eq_7.id }}" class="seg-po-team" title="Ver ficha de {{ eq_7.nombre }}">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-cyan">7º</span>
+                                                    <img src="{{ eq_7.escudo }}" alt="{{ eq_7.nombre }}" loading="lazy" data-fallback="shield">
+                                                    <span class="seg-truncate">{{ eq_7.nombre }}</span>
+                                                </div>
+                                                <span class="seg-po-pts">{{ eq_7.pts }} pts</span>
+                                            </a>
+                                            {%- else -%}
+                                            <div class="seg-po-team seg-po-team--tbd">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-cyan">7º</span>
+                                                    <i class="fa-solid fa-shield-halved"></i>
+                                                    <span class="seg-truncate">7º Clasificado</span>
+                                                </div>
+                                                <span class="seg-po-pts">-</span>
+                                            </div>
+                                            {%- endif -%}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- COLUMNA 2: SEMIFINALES -->
+                            <div class="seg-po-col">
+                                <div class="seg-po-col-head seg-po-col-head--semis">2. Semifinales</div>
+                                <div class="seg-po-slots seg-po-slots--semis">
+                                    <div class="seg-po-slot">
+                                        <div class="seg-po-card seg-po-card--semis">
+                                            <div class="seg-po-card-meta">
+                                                <span>Semifinal 1</span>
+                                                <span class="seg-po-meta-note--blue">Cabeza de Serie 4º</span>
+                                            </div>
+                                            {%- if eq_4 -%}
+                                            <a href="/equipo/{{ eq_4.id }}" class="seg-po-team" title="Ver ficha de {{ eq_4.nombre }}">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-blue">4º</span>
+                                                    <img src="{{ eq_4.escudo }}" alt="{{ eq_4.nombre }}" loading="lazy" data-fallback="shield">
+                                                    <span class="seg-truncate">{{ eq_4.nombre }}</span>
+                                                </div>
+                                                <span class="seg-po-pts">{{ eq_4.pts }} pts</span>
+                                            </a>
+                                            {%- else -%}
+                                            <div class="seg-po-team seg-po-team--tbd">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-blue">4º</span>
+                                                    <i class="fa-solid fa-shield-halved"></i>
+                                                    <span class="seg-truncate">4º Clasificado</span>
+                                                </div>
+                                                <span class="seg-po-pts">-</span>
+                                            </div>
+                                            {%- endif -%}
+                                            <div class="seg-po-team seg-po-team--tbd">
+                                                <div class="seg-po-team-info">
+                                                    <i class="fa-solid fa-circle-question"></i>
+                                                    <span class="seg-truncate">Ganador 5º vs 8º</span>
+                                                </div>
+                                                <span class="seg-po-pts">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="seg-po-slot">
+                                        <div class="seg-po-card seg-po-card--semis">
+                                            <div class="seg-po-card-meta">
+                                                <span>Semifinal 2</span>
+                                                <span class="seg-po-meta-note--blue">Cabeza de Serie 3º</span>
+                                            </div>
+                                            {%- if eq_3 -%}
+                                            <a href="/equipo/{{ eq_3.id }}" class="seg-po-team" title="Ver ficha de {{ eq_3.nombre }}">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-blue">3º</span>
+                                                    <img src="{{ eq_3.escudo }}" alt="{{ eq_3.nombre }}" loading="lazy" data-fallback="shield">
+                                                    <span class="seg-truncate">{{ eq_3.nombre }}</span>
+                                                </div>
+                                                <span class="seg-po-pts">{{ eq_3.pts }} pts</span>
+                                            </a>
+                                            {%- else -%}
+                                            <div class="seg-po-team seg-po-team--tbd">
+                                                <div class="seg-po-team-info">
+                                                    <span class="seg-po-seed seed-blue">3º</span>
+                                                    <i class="fa-solid fa-shield-halved"></i>
+                                                    <span class="seg-truncate">3º Clasificado</span>
+                                                </div>
+                                                <span class="seg-po-pts">-</span>
+                                            </div>
+                                            {%- endif -%}
+                                            <div class="seg-po-team seg-po-team--tbd">
+                                                <div class="seg-po-team-info">
+                                                    <i class="fa-solid fa-circle-question"></i>
+                                                    <span class="seg-truncate">Ganador 6º vs 7º</span>
+                                                </div>
+                                                <span class="seg-po-pts">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- COLUMNA 3: GRAN FINAL DE ASCENSO -->
+                            <div class="seg-po-col">
+                                <div class="seg-po-col-head seg-po-col-head--final"><i class="fa-solid fa-crown"></i> 3. Gran Final de Ascenso</div>
+                                <div class="seg-po-slots">
+                                    <div class="seg-po-slot seg-po-slot--final">
+                                        <div class="seg-po-card seg-po-card--final">
+                                            <div class="seg-po-card-meta">
+                                                <span class="seg-po-meta-note--green"><i class="fa-solid fa-trophy"></i> Final por el Ascenso</span>
+                                                <span class="seg-po-seed seed-green">3ª Plaza a 1ª</span>
+                                            </div>
+                                            <div class="seg-po-team seg-po-team--tbd">
+                                                <div class="seg-po-team-info">
+                                                    <i class="fa-solid fa-shield-halved"></i>
+                                                    <span class="seg-truncate">Vencedor Semifinal 1</span>
+                                                </div>
+                                                <span class="seg-po-pts">-</span>
+                                            </div>
+                                            <div class="seg-po-team seg-po-team--tbd">
+                                                <div class="seg-po-team-info">
+                                                    <i class="fa-solid fa-shield-halved"></i>
+                                                    <span class="seg-truncate">Vencedor Semifinal 2</span>
+                                                </div>
+                                                <span class="seg-po-pts">-</span>
+                                            </div>
+                                            <div class="seg-po-reward">
+                                                <i class="fa-solid fa-arrow-up"></i> El Ganador Asciende a Primera División
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. SECCIÓN: JORNADAS DE LIGA (J1 A J30) -->
+                <section id="seccion-jornadas" class="phase-content-panel is-hidden" role="tabpanel" aria-labelledby="tab-btn-jornadas" hidden>
+                    <div class="seg-card">
+                        <div class="seg-card-header">
+                            <div>
+                                <h2 class="seg-card-title"><i class="fa-solid fa-calendar-days"></i> Calendario y Resultados (J1 a J30)</h2>
+                                <p class="seg-card-sub">
+                                    Mostrando por defecto la última jornada disputada (Jornada {{ ns.ultima_j }}).
+                                </p>
+                            </div>
+
+                            <div class="seg-jornadas-tools">
+                                {%- if session.get('is_admin') -%}
+                                <button type="button" class="seg-admin-btn--light-green" data-open-zip data-zip-comp="Segunda" title="Subir e importar paquete ZIP (ej: Segunda_J20.zip)">
+                                    <i class="fa-solid fa-file-arrow-up"></i> Importar ZIP
+                                </button>
+                                {%- endif -%}
+
+                                <div class="seg-vuelta-tabs">
+                                    <button type="button" class="vuelta-btn {% if vuelta_activa == 1 %}active{% endif %}" id="btn-vuelta-1" aria-pressed="{{ 'true' if vuelta_activa == 1 else 'false' }}">1ª Vuelta (J1–J15)</button>
+                                    <button type="button" class="vuelta-btn {% if vuelta_activa == 2 %}active{% endif %}" id="btn-vuelta-2" aria-pressed="{{ 'true' if vuelta_activa == 2 else 'false' }}">2ª Vuelta (J16–J30)</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="seg-round-controls-bar">
+                            <div class="seg-round-stepper">
+                                <button type="button" id="seg-prev-round" class="seg-step-btn" title="Jornada anterior">
+                                    <i class="fa-solid fa-chevron-left"></i> Anterior
+                                </button>
+                                <span id="seg-stepper-label" class="seg-progress-chip">Jornada {{ ns.ultima_j }} / 30</span>
+                                <button type="button" id="seg-next-round" class="seg-step-btn" title="Jornada siguiente">
+                                    Siguiente <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                                <button type="button" id="seg-latest-round" class="seg-step-btn seg-step-btn--latest" title="Ir a la última jornada disputada">
+                                    <i class="fa-solid fa-rotate-right"></i> Última (J{{ ns.ultima_j }})
+                                </button>
+                            </div>
+
+                            <select id="seg-jornada-club-filter" class="seg-club-select" aria-label="Filtrar jornadas por club">
+                                <option value="all">Todos los clubes (8 partidos)</option>
+                                {%- for club in tabla|sort(attribute='nombre') -%}
+                                <option value="{{ club.id }}">{{ club.nombre }}</option>
+                                {%- endfor -%}
+                            </select>
+                        </div>
+
+                        <!-- SELECTOR DE JORNADAS 1 A 15 -->
+                        <div class="jornadas-nav-bar {% if vuelta_activa != 1 %}is-hidden{% endif %}" id="bar-vuelta-1">
+                            {%- for j in jornadas if j.numero <= 15 -%}
+                            {%- set j_played = j.partidos and (j.partidos[0].goles_local is not none) -%}
+                            <button type="button" class="j-btn {% if j_played %}is-played{% elif j.partidos %}is-scheduled{% endif %} {% if j.numero == ns.ultima_j %}active{% endif %}" data-jornada="{{ j.numero }}" data-target="jornada-content-{{ j.numero }}">J{{ j.numero }}</button>
+                            {%- endfor -%}
+                        </div>
+
+                        <!-- SELECTOR DE JORNADAS 16 A 30 -->
+                        <div class="jornadas-nav-bar {% if vuelta_activa != 2 %}is-hidden{% endif %}" id="bar-vuelta-2">
+                            {%- for j in jornadas if j.numero > 15 -%}
+                            {%- set j_played = j.partidos and (j.partidos[0].goles_local is not none) -%}
+                            <button type="button" class="j-btn {% if j_played %}is-played{% elif j.partidos %}is-scheduled{% endif %} {% if j.numero == ns.ultima_j %}active{% endif %}" data-jornada="{{ j.numero }}" data-target="jornada-content-{{ j.numero }}">J{{ j.numero }}</button>
+                            {%- endfor -%}
+                        </div>
+
+                        <!-- CONTENIDO DE PARTIDOS POR JORNADA -->
+                        <div class="jornadas-container">
+                            {%- for j in jornadas -%}
+                            <div id="jornada-content-{{ j.numero }}" class="j-content-panel {% if j.numero != ns.ultima_j %}is-hidden{% endif %}" {% if j.numero != ns.ultima_j %}hidden{% endif %}>
+                                {%- if j.partidos -%}
+                                    <div class="round-card">
+                                        {%- set esta_j_jugada = j.partidos and (j.partidos[0].goles_local is not none) -%}
+                                        <div class="round-header">
+                                            <span class="round-header-title"><i class="fa-solid fa-futbol"></i> Jornada {{ j.numero }} — Segunda División</span>
+                                            <div class="round-actions">
+                                                {%- if esta_j_jugada -%}
+                                                <a href="/premios?comp=segunda&j=J{{ j.numero }}" class="round-action-btn round-action-btn--once" title="Once Ideal de esta Jornada">
+                                                    <i class="fa-solid fa-users-rectangle"></i> Once Ideal
+                                                </a>
+                                                <a href="/carrusel/segunda/J{{ j.numero }}" class="round-action-btn round-action-btn--carrusel" title="Vivir jornada en directo con carrusel sonoro y clasificación virtual">
+                                                    <i class="fa-solid fa-tower-broadcast"></i> Carrusel en Vivo
+                                                </a>
+                                                <a href="/api/resultados/exportar_zip?competicion=Segunda&ronda=J{{ j.numero }}" class="round-action-btn round-action-btn--zip" title="Bajar Segunda_J{{ j.numero }}.zip con todos los partidos">
+                                                    <i class="fa-solid fa-file-zipper"></i> Bajar ZIP
+                                                </a>
+                                                {%- else -%}
+                                                <span class="seg-badge-scheduled">
+                                                    <i class="fa-solid fa-calendar-days"></i> Calendario Programado
+                                                </span>
+                                                {%- endif -%}
+                                                <span class="round-count-badge js-round-count">{{ j.partidos|length }} Partidos</span>
+                                            </div>
+                                        </div>
+                                        {%- for partido in j.partidos -%}
+                                        {%- set loc_w = partido.goles_local is not none and (partido.goles_local|int > partido.goles_visitante|int) -%}
+                                        {%- set vis_w = partido.goles_local is not none and (partido.goles_visitante|int > partido.goles_local|int) -%}
+                                        <div class="match-row" data-home-id="{{ partido.local.codigo or '' }}" data-away-id="{{ partido.visitante.codigo or '' }}">
+                                            {%- if partido.local.codigo -%}
+                                            <a href="/equipo/{{ partido.local.codigo }}" class="match-team {% if loc_w %}is-winner{% endif %}" title="Ver ficha de {{ partido.local.nombre }}">
+                                                <img src="/static/escudos/{{ partido.local.escudo }}" alt="{{ partido.local.nombre }}" loading="lazy" data-fallback="shield">
+                                                <span class="seg-truncate">{{ partido.local.nombre }}</span>
+                                            </a>
+                                            {%- else -%}
+                                            <div class="match-team {% if loc_w %}is-winner{% endif %}">
+                                                <img src="/static/escudos/{{ partido.local.escudo }}" alt="{{ partido.local.nombre }}" loading="lazy" data-fallback="shield">
+                                                <span class="seg-truncate">{{ partido.local.nombre }}</span>
+                                            </div>
+                                            {%- endif -%}
+
+                                            <div>
+                                                {%- if partido.goles_local is not none -%}
+                                                <a href="/reporte/Segunda/J{{ j.numero }}/{{ partido.slug }}" class="match-score" title="Ver acta y crónica del partido">{{ partido.goles_local }} - {{ partido.goles_visitante }}</a>
+                                                {%- else -%}
+                                                <span class="match-score match-score--vs">VS</span>
+                                                {%- endif -%}
+                                            </div>
+
+                                            {%- if partido.visitante.codigo -%}
+                                            <a href="/equipo/{{ partido.visitante.codigo }}" class="match-team away {% if vis_w %}is-winner{% endif %}" title="Ver ficha de {{ partido.visitante.nombre }}">
+                                                <img src="/static/escudos/{{ partido.visitante.escudo }}" alt="{{ partido.visitante.nombre }}" loading="lazy" data-fallback="shield">
+                                                <span class="seg-truncate">{{ partido.visitante.nombre }}</span>
+                                            </a>
+                                            {%- else -%}
+                                            <div class="match-team away {% if vis_w %}is-winner{% endif %}">
+                                                <img src="/static/escudos/{{ partido.visitante.escudo }}" alt="{{ partido.visitante.nombre }}" loading="lazy" data-fallback="shield">
+                                                <span class="seg-truncate">{{ partido.visitante.nombre }}</span>
+                                            </div>
+                                            {%- endif -%}
+
+                                            <div class="match-action-cell">
+                                                {%- if partido.goles_local is not none -%}
+                                                <a href="/reporte/Segunda/J{{ j.numero }}/{{ partido.slug }}" class="btn-cronica">
+                                                    <i class="fa-solid fa-file-lines"></i> Crónica
+                                                </a>
+                                                {%- else -%}
+                                                <span class="match-pending-chip">Pendiente</span>
+                                                {%- endif -%}
+                                            </div>
+                                        </div>
+                                        {%- endfor -%}
+                                    </div>
+                                {%- else -%}
+                                    <div class="seg-empty-box">
+                                        <i class="fa-solid fa-calendar-times"></i>
+                                        <h4>Jornada {{ j.numero }} Pendiente</h4>
+                                        <p>Los partidos de esta fecha se cargarán automáticamente al registrarse la jornada.</p>
+                                    </div>
+                                {%- endif -%}
+                            </div>
+                            {%- endfor -%}
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- SIDEBAR: LÍDERES ESTADÍSTICOS EN VIVO -->
+            <aside class="seg-sidebar" aria-label="Líderes estadísticos de Segunda División">
+                <div class="seg-sidebar-card">
+                    <h2 class="seg-widget-title"><i class="fa-solid fa-chart-line"></i> Líderes 2ª División</h2>
+                    <p class="seg-widget-sub">
+                        Futbolistas más destacados de la categoría de plata en goles, asistencias y premios MVP.
+                    </p>
+
+                    <div class="mini-stat-tabs" role="tablist" aria-label="Categorías de líderes">
+                        <button type="button" id="stat-tab-goles" class="mini-stat-tab active" role="tab" aria-selected="true" aria-controls="panel-seg-goles" data-stat-panel="panel-seg-goles">Goles</button>
+                        <button type="button" id="stat-tab-asis" class="mini-stat-tab" role="tab" aria-selected="false" aria-controls="panel-seg-asis" data-stat-panel="panel-seg-asis">Asist.</button>
+                        <button type="button" id="stat-tab-mvp" class="mini-stat-tab" role="tab" aria-selected="false" aria-controls="panel-seg-mvp" data-stat-panel="panel-seg-mvp">MVP</button>
+                    </div>
+
+                    {%- set top_goles = ranking.goleadores(5) if ranking is defined and ranking else [] -%}
+                    {%- set top_asis = ranking.asistentes(5) if ranking is defined and ranking else [] -%}
+                    {%- set top_mvp = ranking.mvp(5) if ranking is defined and ranking else [] -%}
+
+                    <div id="panel-seg-goles" class="leader-list stat-mini-panel" role="tabpanel" aria-labelledby="stat-tab-goles">
+                        {%- if top_goles -%}
+                            {%- for item in top_goles -%}
+                            <div class="leader-row {% if loop.first %}rank-1{% endif %}">
+                                <div class="leader-left">
+                                    <span class="leader-pos">{{ loop.index }}</span>
+                                    <img src="/static/escudos/{{ item.equipo.escudo if item.equipo else '' }}" alt="{{ item.equipo.nombre if item.equipo else '' }}" loading="lazy" data-fallback="shield">
+                                    <div class="leader-name-wrap">
+                                        <span class="leader-name">{{ item.nombre|replace('_', ' ') }}</span>
+                                        {%- if item.equipo and item.equipo.codigo -%}
+                                        <a href="/equipo/{{ item.equipo.codigo }}" class="leader-team-link">{{ item.equipo.nombre }} • {{ item.partidos }} PJ</a>
+                                        {%- else -%}
+                                        <span class="leader-team-link">{{ item.equipo.nombre if item.equipo else '' }} • {{ item.partidos }} PJ</span>
+                                        {%- endif -%}
+                                    </div>
+                                </div>
+                                <span class="leader-val" title="Goles anotados">{{ item.goles }} <i class="fa-solid fa-futbol"></i></span>
+                            </div>
+                            {%- endfor -%}
+                        {%- else -%}
+                            <div class="seg-empty-box"><p>Sin goles registrados aún.</p></div>
+                        {%- endif -%}
+                    </div>
+
+                    <div id="panel-seg-asis" class="leader-list stat-mini-panel is-hidden" role="tabpanel" aria-labelledby="stat-tab-asis" hidden>
+                        {%- if top_asis -%}
+                            {%- for item in top_asis -%}
+                            <div class="leader-row {% if loop.first %}rank-1{% endif %}">
+                                <div class="leader-left">
+                                    <span class="leader-pos">{{ loop.index }}</span>
+                                    <img src="/static/escudos/{{ item.equipo.escudo if item.equipo else '' }}" alt="{{ item.equipo.nombre if item.equipo else '' }}" loading="lazy" data-fallback="shield">
+                                    <div class="leader-name-wrap">
+                                        <span class="leader-name">{{ item.nombre|replace('_', ' ') }}</span>
+                                        {%- if item.equipo and item.equipo.codigo -%}
+                                        <a href="/equipo/{{ item.equipo.codigo }}" class="leader-team-link">{{ item.equipo.nombre }} • {{ item.partidos }} PJ</a>
+                                        {%- else -%}
+                                        <span class="leader-team-link">{{ item.equipo.nombre if item.equipo else '' }} • {{ item.partidos }} PJ</span>
+                                        {%- endif -%}
+                                    </div>
+                                </div>
+                                <span class="leader-val" title="Asistencias">{{ item.asistencias }} <i class="fa-solid fa-shoe-prints"></i></span>
+                            </div>
+                            {%- endfor -%}
+                        {%- else -%}
+                            <div class="seg-empty-box"><p>Sin asistencias registradas aún.</p></div>
+                        {%- endif -%}
+                    </div>
+
+                    <div id="panel-seg-mvp" class="leader-list stat-mini-panel is-hidden" role="tabpanel" aria-labelledby="stat-tab-mvp" hidden>
+                        {%- if top_mvp -%}
+                            {%- for item in top_mvp -%}
+                            <div class="leader-row {% if loop.first %}rank-1{% endif %}">
+                                <div class="leader-left">
+                                    <span class="leader-pos">{{ loop.index }}</span>
+                                    <img src="/static/escudos/{{ item.equipo.escudo if item.equipo else '' }}" alt="{{ item.equipo.nombre if item.equipo else '' }}" loading="lazy" data-fallback="shield">
+                                    <div class="leader-name-wrap">
+                                        <span class="leader-name">{{ item.nombre|replace('_', ' ') }}</span>
+                                        {%- if item.equipo and item.equipo.codigo -%}
+                                        <a href="/equipo/{{ item.equipo.codigo }}" class="leader-team-link">{{ item.equipo.nombre }} • {{ item.partidos }} PJ</a>
+                                        {%- else -%}
+                                        <span class="leader-team-link">{{ item.equipo.nombre if item.equipo else '' }} • {{ item.partidos }} PJ</span>
+                                        {%- endif -%}
+                                    </div>
+                                </div>
+                                <span class="leader-val" title="Premios MVP">{{ item.mvp }} <i class="fa-solid fa-star"></i></span>
+                            </div>
+                            {%- endfor -%}
+                        {%- else -%}
+                            <div class="seg-empty-box"><p>Sin MVPs registrados aún.</p></div>
+                        {%- endif -%}
+                    </div>
+
+                    <a href="/estadisticas/segunda" class="btn-stats-main">
+                        Ver Ranking Completo <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='segunda.js') }}" defer></script>
+    {% if session.get('is_admin') %}
+    {% include '_modal_zip_jornada.html' %}
+    {% endif %}
+    {% include '_footer.html' %}
+</body>
+</html>

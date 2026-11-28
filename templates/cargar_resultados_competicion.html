@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cargar Resultados: {{ info_comp.nombre }} - {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #e11d48;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --tm-navy-dark: #1a2f4c;
+            --tm-blue-action: #1f74b3;
+            --tm-table-header: #f8fafc;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            font-size: 0.92rem;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* NAVBAR IDENTICO AL HUB */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+            border-bottom: 4px solid var(--accent);
+        }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; }
+        .logo-area { display: flex; align-items: center; gap: 12px; text-decoration: none; color: white; }
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px; height: 40px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; font-weight: 800;
+        }
+        .logo-text { font-size: 1.15rem; font-weight: 800; text-transform: uppercase; }
+        .logo-text span { color: var(--accent); }
+
+        /* SECTOR DE EQUIPOS EN FONDO OSCURO */
+        .teams-ticker-zone {
+            background-color: var(--primary);
+            padding: 4px 0 16px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .ticker-row { display: flex; align-items: center; gap: 16px; padding: 6px 0; }
+        .ticker-row + .ticker-row { border-top: 1px dashed rgba(255, 255, 255, 0.1); margin-top: 4px; }
+        .ticker-label {
+            font-size: 0.68rem; font-weight: 900; text-transform: uppercase;
+            color: white; background-color: var(--accent); padding: 3px 8px;
+            border-radius: 4px; min-width: 54px; text-align: center; letter-spacing: 0.5px;
+        }
+        .ticker-row.segunda-row .ticker-label { background-color: rgba(255, 255, 255, 0.15); color: #cbd5e1; }
+        .marquee { overflow: hidden; white-space: nowrap; width: 100%; padding: 6px 0; display: flex; }
+        .marquee-content { display: inline-flex; align-items: center; animation: scrollTicker 45s linear infinite; }
+        .ticker-team-card { display: inline-block; margin: 0 5px; text-decoration: none; transition: transform 0.2s ease; }
+        .ticker-team-card:hover { transform: scale(1.15); z-index: 10; }
+        .mini-shield {
+            width: 36px; height: 36px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); padding: 5px;
+        }
+        .mini-shield.div-1 { border: 2px solid #fbbf24; }
+        .mini-shield.div-2 { border: 2px solid #94a3b8; }
+        .mini-shield img { width: 22px; height: 22px; object-fit: contain; }
+        @keyframes scrollTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* HEADER BOX */
+        .tm-header-box {
+            background: linear-gradient(135deg, var(--tm-navy-dark) 0%, #0f172a 100%);
+            color: #ffffff;
+            border-bottom: 4px solid var(--accent);
+            padding: 24px;
+            margin-top: 25px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+        .tm-header-title { font-size: 1.7rem; font-weight: 800; margin: 0; }
+        
+        .breadcrumb-portal {
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+        .breadcrumb-portal a {
+            color: #93c5fd;
+            text-decoration: none;
+        }
+        .breadcrumb-portal a:hover {
+            text-decoration: underline;
+        }
+
+        /* CARD CONFIGURACIÓN */
+        .config-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .config-section-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .status-badge.ok { background-color: #dcfce7; color: #166534; }
+        .status-badge.pending { background-color: #fef3c7; color: #92400e; }
+        .status-badge.none { background-color: #f1f5f9; color: #64748b; }
+
+        /* TABLA DE HILOS */
+        .table-threads {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            margin-bottom: 25px;
+        }
+        .table-threads thead th {
+            background-color: var(--tm-table-header);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #475569;
+            padding: 12px 16px;
+            border-bottom: 2px solid var(--border);
+        }
+        .table-threads tbody td {
+            padding: 14px 16px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+        }
+        .table-threads tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .thread-title-link {
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .thread-title-link:hover {
+            color: var(--accent);
+        }
+
+        /* RESULTADOS DE DESCARGA */
+        .results-box {
+            background: #ffffff;
+            border: 1px solid #10b981;
+            border-left: 5px solid #10b981;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.08);
+            display: none;
+        }
+
+        .match-badge-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        /* BOTÓN PRINCIPAL */
+        .btn-action-main {
+            background-color: var(--accent);
+            color: white;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 12px 24px;
+            border-radius: 6px;
+            border: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-action-main:hover {
+            background-color: #be123c;
+            transform: translateY(-1px);
+            color: white;
+        }
+
+        /* MODAL */
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+        }
+
+        /* FOOTER */
+        .footer {
+            background-color: var(--primary);
+            color: var(--text-muted);
+            padding: 30px 0;
+            text-align: center;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon">{{ site_name }}</div>
+                <div class="logo-text">{{ site_name }} <span>Manager Hub</span></div>
+            </a>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <a href="/admin" style="color: #34d399; text-decoration: none; font-size: 0.88rem; font-weight: 700;">
+                    <i class="fa-solid fa-user-shield me-1"></i> Panel Admin
+                </a>
+                <a href="/cargar_resultados" style="color: #cbd5e1; text-decoration: none; font-size: 0.88rem; font-weight: 700;">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Hub de Resultados
+                </a>
+                <a href="/cargar_datos" style="color: #cbd5e1; text-decoration: none; font-size: 0.88rem; font-weight: 700;">
+                    <i class="fa-solid fa-cloud-arrow-down me-1"></i> Cargar Plantillas
+                </a>
+                <a href="/logout" style="color: #fda4af; text-decoration: none; font-size: 0.88rem; font-weight: 700;">
+                    <i class="fa-solid fa-right-from-bracket me-1"></i> Salir
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- TICKER EQUIPOS -->
+    <section class="teams-ticker-zone">
+        <div class="container">
+            <div class="ticker-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="container">
+        
+        <!-- HEADER BOX -->
+        <div class="tm-header-box d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="breadcrumb-portal">
+                    <a href="/">Inicio</a> &gt; <a href="/cargar_resultados">Cargar Resultados</a> &gt; <span class="text-white-50">{{ info_comp.nombre }}</span>
+                </div>
+                <h1 class="tm-header-title d-flex align-items-center gap-2">
+                    <i class="fa-solid {{ info_comp.icono }}"></i> Cargar Resultados: {{ info_comp.nombre }}
+                </h1>
+                <div class="text-white-50 mt-1" style="font-size: 0.9rem;">
+                    {{ info_comp.descripcion }}
+                </div>
+            </div>
+            <div>
+                <a href="{{ info_comp.subforo_url }}" target="_blank" class="btn btn-outline-light btn-sm fw-bold">
+                    <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Abrir Subforo en Foroactivo
+                </a>
+            </div>
+        </div>
+
+        {% if en_cache %}
+        <!-- AVISO DE CONEXIÓN CON FOROACTIVO (MODO RESILIENTE / CACHÉ) -->
+        <div class="alert alert-warning d-flex align-items-center gap-3 p-3 mb-4 shadow-sm" role="alert" style="border-left: 5px solid #f59e0b; background-color: #fffbeb; color: #92400e; border-radius: 8px;">
+            <i class="fa-solid fa-triangle-exclamation fa-2x text-warning"></i>
+            <div>
+                <div class="fw-bold" style="font-size: 0.95rem;">Modo Resiliente: Visualizando hilos en catálogo / caché local</div>
+                <div style="font-size: 0.85rem;" class="mt-1">
+                    No se pudo sincronizar en directo con Foroactivo (<code>{{ error_conexion }}</code>), posiblemente por restricciones de red del servidor o rate-limit.
+                    Puedes intentar descargar el hilo normalmente o usar la opción <strong>"Carga Manual (Pegar Post)"</strong> para registrar las actas sin depender del foro.
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- RESULTADOS FEEDBACK BOX (VISIBLE TRAS DESCARGA) -->
+        <div id="results-box" class="results-box">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h5 class="fw-bold text-success mb-1" id="results-title">
+                        <i class="fa-solid fa-circle-check me-2"></i>¡Resultados y Crónicas Guardados con Éxito!
+                    </h5>
+                    <p class="text-muted mb-0" id="results-subtitle" style="font-size: 0.9rem;"></p>
+                </div>
+                <div>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('results-box').style.display='none';">
+                        <i class="fa-solid fa-xmark"></i> Cerrar
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-3" id="matches-grid">
+                <!-- Partidos insertados dinámicamente -->
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="text-muted" style="font-size: 0.85rem;" id="results-folder-info"></span>
+                <a href="#" id="btn-ver-competicion" class="btn btn-sm btn-success fw-bold">
+                    <i class="fa-solid fa-eye me-1"></i> Ver en Competición
+                </a>
+            </div>
+        </div>
+
+        <!-- CARD DE ACCIÓN PRINCIPAL -->
+        <div class="config-card">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div class="config-section-title mb-0">
+                    <i class="fa-solid fa-bolt text-danger"></i> Sincronización Rápida de Jornada / Ronda
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <button type="button" class="btn btn-outline-success fw-bold d-inline-flex align-items-center gap-2" onclick="abrirModalImportarZip('{{ info_comp.nombre }}')" style="padding: 9px 16px; border-radius: 6px; font-size: 0.88rem; background-color: #f0fdf4; border: 1px solid #86efac; color: #166534;">
+                        <i class="fa-solid fa-file-arrow-up text-success"></i>
+                        Importar ZIP de Jornada
+                    </button>
+
+                    <button type="button" id="btn-abrir-manual" class="btn btn-outline-secondary fw-bold d-inline-flex align-items-center gap-2" style="padding: 9px 16px; border-radius: 6px; font-size: 0.88rem; background-color: #f8fafc; border: 1px solid #cbd5e1;">
+                        <i class="fa-solid fa-paste text-primary"></i>
+                        Carga Manual (Pegar Post)
+                    </button>
+
+                    {% if info_comp.slug in ['primera', 'segunda', 'federacion'] %}
+                    <button type="button" id="btn-descargar-todas" class="btn btn-dark fw-bold d-inline-flex align-items-center gap-2" style="padding: 9px 18px; border-radius: 6px; font-size: 0.88rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid #334155;">
+                        <i class="fa-solid fa-arrows-rotate text-warning"></i>
+                        {% if info_comp.slug == 'federacion' %}
+                            Cargar las 8 Primeras Jornadas (J1–J8)
+                        {% else %}
+                            Cargar Todas las Jornadas Publicadas
+                        {% endif %}
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label fw-bold text-secondary" style="font-size: 0.82rem; text-transform: uppercase;">
+                        Seleccionar Hilo de Resultados
+                    </label>
+                    <select id="select-hilo" class="form-select fw-semibold" style="border-color: #cbd5e1;">
+                        {% for h in hilos %}
+                            {% if not h.es_anuncio %}
+                            <option value="{{ h.url }}" 
+                                    data-titulo="{{ h.titulo }}"
+                                    data-ronda="{{ h.nombre_ronda }}" 
+                                    data-carpeta="{{ h.carpeta_sugerida }}"
+                                    data-carpeta-existe="{{ '1' if h.carpeta_existe else '0' }}"
+                                    data-resumen-existe="{{ '1' if h.resumen_existe else '0' }}"
+                                    data-partidos-existentes="{{ h.partidos_existentes }}">
+                                {{ h.titulo }} {% if h.partidos_existentes > 0 %}({{ h.partidos_existentes }} partidos ya descargados){% endif %}
+                            </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-bold text-secondary" style="font-size: 0.82rem; text-transform: uppercase;">
+                        Carpeta Destino
+                    </label>
+                    <input type="text" id="input-carpeta" class="form-control fw-bold font-monospace" style="background-color: #f8fafc;" value="">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-bold text-secondary" style="font-size: 0.82rem; text-transform: uppercase;">
+                        Archivo Resumen
+                    </label>
+                    <input type="text" id="input-resumen" class="form-control fw-bold font-monospace" style="background-color: #f8fafc;" value="">
+                </div>
+
+                <div class="col-md-2 d-flex flex-column gap-2">
+                    <button type="button" id="btn-descargar-main" class="btn btn-action-main w-100 justify-content-center">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Descargar
+                    </button>
+                    <button type="button" id="btn-crear-zip-actual" class="btn btn-outline-success w-100 justify-content-center fw-bold d-inline-flex align-items-center gap-1" style="font-size: 0.8rem; padding: 6px 10px; border-radius: 6px;" title="Generar y descargar archivo ZIP con los partidos de esta jornada">
+                        <i class="fa-solid fa-file-zipper"></i> Bajar ZIP
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div id="selection-status-badge">
+                    <!-- Dinámico -->
+                </div>
+                <div class="text-muted" style="font-size: 0.82rem;">
+                    <i class="fa-solid fa-circle-info me-1"></i> El sistema descargará cada partido individual (ej: <code>osa_vll.txt</code>) y actualizará el resumen oficial (ej: <code>J16.txt</code>).
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLA DE HILOS DISPONIBLES EN EL SUBFORO -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-list-check text-primary"></i> Hilos Publicados en el Subforo
+            </h5>
+            <div class="form-check form-switch m-0" style="font-size: 0.88rem;">
+                <input class="form-check-input" type="checkbox" id="switch-mostrar-anuncios">
+                <label class="form-check-label text-secondary fw-semibold" for="switch-mostrar-anuncios">Mostrar temas fijados / anuncios</label>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-threads">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">Título del Hilo</th>
+                        <th style="width: 15%;">Ronda</th>
+                        <th style="width: 20%;">Carpeta Destino</th>
+                        <th style="width: 15%;">Estado en Disco</th>
+                        <th style="width: 15%; text-align: right;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in hilos %}
+                    <tr class="thread-row {% if h.es_anuncio %}row-anuncio d-none{% endif %}" data-url="{{ h.url }}" data-carpeta="{{ h.carpeta_sugerida }}" data-ronda="{{ h.nombre_ronda }}">
+                        <td>
+                            <a href="{{ h.url }}" target="_blank" class="thread-title-link">
+                                {% if h.es_anuncio %}
+                                    <i class="fa-solid fa-bullhorn text-warning"></i>
+                                {% else %}
+                                    <i class="fa-regular fa-comments text-primary"></i>
+                                {% endif %}
+                                {{ h.titulo }}
+                                <i class="fa-solid fa-arrow-up-right-from-square text-muted" style="font-size: 0.72rem;"></i>
+                            </a>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border fw-bold">
+                                {{ h.nombre_ronda }}
+                            </span>
+                        </td>
+                        <td>
+                            <code class="text-primary fw-bold">{{ h.carpeta_sugerida }}</code>
+                        </td>
+                        <td>
+                            {% if h.partidos_existentes > 0 %}
+                                <span class="status-badge ok">
+                                    <i class="fa-solid fa-check me-1"></i>{{ h.partidos_existentes }} partidos
+                                </span>
+                            {% elif h.carpeta_existe %}
+                                <span class="status-badge pending">
+                                    <i class="fa-solid fa-folder me-1"></i>Carpeta lista
+                                </span>
+                            {% else %}
+                                <span class="status-badge none">
+                                    <i class="fa-solid fa-minus me-1"></i>Sin descargar
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="d-inline-flex align-items-center gap-1 justify-content-end">
+                                <button class="btn btn-sm btn-outline-primary fw-bold btn-cargar-fila"
+                                        data-url="{{ h.url }}"
+                                        data-carpeta="{{ h.carpeta_sugerida }}"
+                                        data-ronda="{{ h.nombre_ronda }}">
+                                    <i class="fa-solid fa-cloud-arrow-down me-1"></i> Cargar
+                                </button>
+                                {% if h.partidos_existentes > 0 %}
+                                <a href="/api/resultados/exportar_zip?carpeta={{ h.carpeta_sugerida }}"
+                                   class="btn btn-sm btn-outline-success fw-bold"
+                                   title="Descargar ZIP con los {{ h.partidos_existentes }} partidos de {{ h.nombre_ronda }}">
+                                    <i class="fa-solid fa-file-zipper"></i> ZIP
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- MODAL DE CARGA MANUAL (PEGAR POST) -->
+    <div class="modal fade" id="modalCargaManual" tabindex="-1" aria-labelledby="modalCargaManualLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-bottom pb-3" style="background: linear-gradient(135deg, var(--tm-navy-dark) 0%, #0f172a 100%); color: white;">
+                    <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="modalCargaManualLabel">
+                        <i class="fa-solid fa-paste text-warning"></i> Carga Manual de Resultados (Pegar Post del Foro)
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-secondary mb-3" style="font-size: 0.88rem;">
+                        <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                        Si la conexión directa con Foroactivo falla o tu servidor tiene restricciones de red, copia el contenido del post oficial del foro y pégalo aquí. El analizador extraerá automáticamente cada partido individual (ej: <code>ath_rma.txt</code>), las incidencias, y regenerará el resumen oficial.
+                    </p>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary" style="font-size: 0.82rem; text-transform: uppercase;">
+                                Carpeta Destino
+                            </label>
+                            <input type="text" id="input-manual-carpeta" class="form-control fw-bold font-monospace" style="background-color: #f8fafc;" value="">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary" style="font-size: 0.82rem; text-transform: uppercase;">
+                                Archivo Resumen
+                            </label>
+                            <input type="text" id="input-manual-resumen" class="form-control fw-bold font-monospace" style="background-color: #f8fafc;" value="">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary d-flex justify-content-between align-items-center" style="font-size: 0.82rem; text-transform: uppercase;">
+                            <span>Contenido del Post Oficial</span>
+                            <span class="text-muted fw-normal" style="font-size: 0.75rem;">(HTML o Texto Plano)</span>
+                        </label>
+                        <textarea id="textarea-manual-post" class="form-control font-monospace" rows="12" style="font-size: 0.82rem;" placeholder="Pega aquí el contenido copiado del hilo de Foroactivo (por ejemplo el resumen con los marcadores y/o los spoilers con las actas de cada partido)..."></textarea>
+                    </div>
+
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" id="check-manual-sobreescribir" checked>
+                        <label class="form-check-label text-secondary fw-semibold" for="check-manual-sobreescribir" style="font-size: 0.85rem;">
+                            Sobreescribir resumen existente si ya había partidos de esta jornada
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer border-top bg-light">
+                    <button type="button" class="btn btn-outline-secondary fw-bold" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-action-main" id="btn-ejecutar-manual">
+                        <i class="fa-solid fa-cloud-arrow-down me-1"></i> Procesar y Guardar Resultados
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE PROGRESO -->
+    <div class="modal fade" id="modalProgreso" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4 text-center">
+                <div class="mb-3">
+                    <div class="spinner-border text-danger" style="width: 3.5rem; height: 3.5rem;" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+                <h5 class="fw-bold mb-2" id="modal-titulo">Descargando Resultados</h5>
+                <p class="text-muted mb-2" id="modal-mensaje" style="font-size: 0.9rem;">
+                    Conectando con Foroactivo, leyendo hilos y extrayendo actas ESMS...
+                </p>
+                <div id="modal-progress-wrap" style="display: none; margin-top: 12px;">
+                    <div class="progress" style="height: 10px; border-radius: 999px; background-color: #e2e8f0;">
+                        <div id="modal-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-danger" role="progressbar" style="width: 0%;"></div>
+                    </div>
+                    <div id="modal-subdetalle" class="text-secondary fw-bold mt-2" style="font-size: 0.8rem;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p>{{ site_footer }}</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const selectHilo = document.getElementById('select-hilo');
+        const inputCarpeta = document.getElementById('input-carpeta');
+        const inputResumen = document.getElementById('input-resumen');
+        const badgeStatus = document.getElementById('selection-status-badge');
+        const btnDescargarMain = document.getElementById('btn-descargar-main');
+        const btnDescargarTodas = document.getElementById('btn-descargar-todas');
+        const modalProgreso = new bootstrap.Modal(document.getElementById('modalProgreso'));
+        const resultsBox = document.getElementById('results-box');
+
+        // Mapeo para enlace de competición directa
+        const compSlug = "{{ info_comp.slug }}";
+        const compLinks = {
+            "primera": "/primera",
+            "segunda": "/segunda",
+            "rey": "/coparey",
+            "federacion": "/federacion",
+            "regional": "/regional"
+        };
+
+        function actualizarSeleccion() {
+            if (!selectHilo.selectedOptions || selectHilo.selectedOptions.length === 0) return;
+            const opt = selectHilo.selectedOptions[0];
+            const carpeta = opt.getAttribute('data-carpeta');
+            const ronda = opt.getAttribute('data-ronda');
+            const partidosExistentes = parseInt(opt.getAttribute('data-partidos-existentes') || '0');
+            const resumenExiste = opt.getAttribute('data-resumen-existe') === '1';
+
+            inputCarpeta.value = carpeta;
+            inputResumen.value = ronda + '.txt';
+
+            let statusHtml = '';
+            if (partidosExistentes > 0) {
+                statusHtml = `<span class="status-badge ok"><i class="fa-solid fa-check me-1"></i> Estado en disco: ${partidosExistentes} reportes guardados ${resumenExiste ? '+ ' + ronda + '.txt OK' : ''}</span>`;
+            } else if (opt.getAttribute('data-carpeta-existe') === '1') {
+                statusHtml = `<span class="status-badge pending"><i class="fa-solid fa-folder me-1"></i> Carpeta lista en disco (0 partidos guardados)</span>`;
+            } else {
+                statusHtml = `<span class="status-badge none"><i class="fa-solid fa-circle-info me-1"></i> La carpeta se creará automáticamente al descargar</span>`;
+            }
+            badgeStatus.innerHTML = statusHtml;
+        }
+
+        selectHilo.addEventListener('change', actualizarSeleccion);
+        // Inicializar
+        if (selectHilo.options.length > 0) {
+            actualizarSeleccion();
+        }
+
+        // Toggle anuncios
+        const switchAnuncios = document.getElementById('switch-mostrar-anuncios');
+        switchAnuncios.addEventListener('change', function() {
+            document.querySelectorAll('.row-anuncio').forEach(r => {
+                if (this.checked) {
+                    r.classList.remove('d-none');
+                } else {
+                    r.classList.add('d-none');
+                }
+            });
+        });
+
+        // Click en fila de tabla
+        document.querySelectorAll('.btn-cargar-fila').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const url = this.getAttribute('data-url');
+                const carpeta = this.getAttribute('data-carpeta');
+                const ronda = this.getAttribute('data-ronda');
+
+                // Seleccionar en el select
+                for (let i = 0; i < selectHilo.options.length; i++) {
+                    if (selectHilo.options[i].value === url) {
+                        selectHilo.selectedIndex = i;
+                        break;
+                    }
+                }
+                actualizarSeleccion();
+                ejecutarDescarga(url, carpeta, ronda + '.txt');
+            });
+        });
+
+        btnDescargarMain.addEventListener('click', function() {
+            const url = selectHilo.value;
+            const carpeta = inputCarpeta.value.trim();
+            const resumen = inputResumen.value.trim();
+            if (!url || !carpeta || !resumen) {
+                alert('Por favor, selecciona un hilo y verifica la carpeta y nombre de resumen.');
+                return;
+            }
+            ejecutarDescarga(url, carpeta, resumen);
+        });
+
+        // Sincronización masiva de todas las jornadas (o J1–J8 en Federación)
+        if (btnDescargarTodas) {
+            btnDescargarTodas.addEventListener('click', async function() {
+                const opciones = Array.from(selectHilo.options);
+                const hilosObjetivo = [];
+
+                opciones.forEach(opt => {
+                    const ronda = (opt.getAttribute('data-ronda') || '').trim();
+                    const m = ronda.match(/^J(\d+)$/i);
+                    if (!m) return;
+                    const numJornada = parseInt(m[1], 10);
+                    if (compSlug === 'federacion' && (numJornada < 1 || numJornada > 8)) {
+                        return;
+                    }
+                    hilosObjetivo.push({
+                        url: opt.value,
+                        titulo: opt.getAttribute('data-titulo') || opt.textContent.trim(),
+                        ronda: `J${numJornada}`,
+                        numJornada: numJornada,
+                        carpeta: opt.getAttribute('data-carpeta'),
+                        resumen: `J${numJornada}.txt`
+                    });
+                });
+
+                if (hilosObjetivo.length === 0) {
+                    alert('No se encontraron hilos de jornadas regulares disponibles en este subforo.');
+                    return;
+                }
+
+                // Ordenar cronológicamente de J1 en adelante
+                hilosObjetivo.sort((a, b) => a.numJornada - b.numJornada);
+
+                const jornadasUnicas = [...new Set(hilosObjetivo.map(h => h.ronda))];
+                const descConfirm = compSlug === 'federacion'
+                    ? `¿Deseas cargar y actualizar automáticamente las ${jornadasUnicas.length} primeras jornadas (${jornadasUnicas[0]} a ${jornadasUnicas[jornadasUnicas.length - 1]}, ${hilosObjetivo.length} hilos en total) de Copa Federación?`
+                    : `¿Deseas cargar y actualizar automáticamente todas las jornadas publicadas (${jornadasUnicas[0]} a ${jornadasUnicas[jornadasUnicas.length - 1]}, ${hilosObjetivo.length} jornadas en total) de ${compSlug.toUpperCase()}?`;
+
+                if (!confirm(descConfirm)) {
+                    return;
+                }
+
+                const progressWrap = document.getElementById('modal-progress-wrap');
+                const progressBar = document.getElementById('modal-progress-bar');
+                const subDetalle = document.getElementById('modal-subdetalle');
+
+                document.getElementById('modal-titulo').innerText = compSlug === 'federacion'
+                    ? 'Actualizando Jornadas J1–J8 (Copa Federación)'
+                    : `Actualizando Todas las Jornadas (${compSlug.toUpperCase()})`;
+                progressWrap.style.display = 'block';
+                progressBar.style.width = '0%';
+                subDetalle.innerText = `Preparando descarga de ${hilosObjetivo.length} hilos...`;
+                modalProgreso.show();
+
+                const rondasLimpiadas = new Set();
+                let totalPartidosDescargados = 0;
+                let hilosExitosos = 0;
+                const errores = [];
+                const partidosConIndebida = [];
+                const resumenPorJornada = [];
+
+                for (let i = 0; i < hilosObjetivo.length; i++) {
+                    const item = hilosObjetivo[i];
+                    const pct = Math.round((i / hilosObjetivo.length) * 100);
+                    progressBar.style.width = `${pct}%`;
+                    document.getElementById('modal-mensaje').innerText = `Sincronizando ${item.ronda}: "${item.titulo}" (${i + 1} de ${hilosObjetivo.length})...`;
+                    subDetalle.innerText = `${totalPartidosDescargados} actas procesadas hasta ahora`;
+
+                    // En el primer hilo de cada jornada limpiamos el resumen antiguo para regenerarlo limpio;
+                    // si una misma jornada tiene 2 hilos (ej. Copa Federación), el 2º hilo se combina con el 1º.
+                    const esPrimerHiloDeRonda = !rondasLimpiadas.has(item.ronda);
+                    rondasLimpiadas.add(item.ronda);
+
+                    try {
+                        const response = await fetch('/api/cargar_resultados/descargar', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                url_hilo: item.url,
+                                carpeta_destino: item.carpeta,
+                                nombre_resumen: item.resumen,
+                                sobreescribir_resumen: esPrimerHiloDeRonda
+                            })
+                        });
+                        const data = await response.json();
+                        if (data && data.success) {
+                            hilosExitosos++;
+                            totalPartidosDescargados += (data.total_partidos || 0);
+                            resumenPorJornada.push({
+                                ronda: item.ronda,
+                                titulo: item.titulo,
+                                carpeta: item.carpeta,
+                                partidos: data.resumen_total_partidos || data.total_partidos || 0
+                            });
+
+                            (data.partidos || []).forEach(p => {
+                                if (p.indebida) {
+                                    partidosConIndebida.push({
+                                        ...p,
+                                        ronda: item.ronda
+                                    });
+                                }
+                            });
+
+                            // Actualizar estado visual en el select y en la fila de la tabla
+                            const opt = selectHilo.querySelector(`option[value="${item.url}"]`);
+                            if (opt) {
+                                opt.setAttribute('data-partidos-existentes', data.resumen_total_partidos || data.total_partidos);
+                                opt.setAttribute('data-resumen-existe', '1');
+                            }
+                            const row = document.querySelector(`.thread-row[data-url="${item.url}"]`);
+                            if (row) {
+                                const statusTd = row.querySelectorAll('td')[3];
+                                if (statusTd) {
+                                    statusTd.innerHTML = `<span class="status-badge ok"><i class="fa-solid fa-check me-1"></i>${data.resumen_total_partidos || data.total_partidos} partidos</span>`;
+                                }
+                            }
+                        } else {
+                            errores.push(`${item.ronda} (${item.titulo}): ${(data && data.error) || 'Error desconocido'}`);
+                        }
+                    } catch (err) {
+                        errores.push(`${item.ronda} (${item.titulo}): ${err.message}`);
+                    }
+
+                    // Pausa de 600ms para evitar rate-limiting de Foroactivo
+                    await new Promise(r => setTimeout(r, 600));
+                }
+
+                progressBar.style.width = '100%';
+                setTimeout(() => {
+                    modalProgreso.hide();
+                    progressWrap.style.display = 'none';
+                    actualizarSeleccion();
+                    mostrarExitoLote(jornadasUnicas, hilosExitosos, hilosObjetivo.length, totalPartidosDescargados, partidosConIndebida, errores);
+                }, 300);
+            });
+        }
+
+        async function ejecutarDescarga(url, carpeta, resumen) {
+            const progressWrap = document.getElementById('modal-progress-wrap');
+            if (progressWrap) progressWrap.style.display = 'none';
+            document.getElementById('modal-titulo').innerText = 'Descargando Resultados';
+            document.getElementById('modal-mensaje').innerText = `Leyendo hilo oficial y guardando en ${carpeta}...`;
+            modalProgreso.show();
+
+            try {
+                const response = await fetch('/api/cargar_resultados/descargar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        url_hilo: url,
+                        carpeta_destino: carpeta,
+                        nombre_resumen: resumen,
+                        sobreescribir_resumen: (compSlug === 'primera' || compSlug === 'segunda')
+                    })
+                });
+
+                const data = await response.json();
+                modalProgreso.hide();
+
+                if (data.success) {
+                    mostrarExito(data, carpeta, resumen);
+                } else {
+                    alert('Error al descargar resultados: ' + (data.error || 'Ocurrió un error inesperado'));
+                }
+            } catch (err) {
+                modalProgreso.hide();
+                alert('Error de conexión al servidor: ' + err.message);
+            }
+        }
+
+        function mostrarExitoLote(jornadasUnicas, hilosExitosos, totalHilos, totalPartidos, partidosConIndebida, errores) {
+            resultsBox.style.display = 'block';
+            const rangoStr = jornadasUnicas.length > 0 ? `${jornadasUnicas[0]} a ${jornadasUnicas[jornadasUnicas.length - 1]}` : '';
+            document.getElementById('results-title').innerHTML = `<i class="fa-solid fa-circle-check me-2"></i>¡Sincronización Masiva Completada (${rangoStr})!`;
+            document.getElementById('results-subtitle').innerHTML = `Se han actualizado <b>${jornadasUnicas.length} jornadas (${hilosExitosos}/${totalHilos} hilos)</b> y procesado <b>${totalPartidos} actas de partido</b> con detección automática de sanciones T / alineación indebida (${partidosConIndebida.length} detectadas).` + (errores.length > 0 ? `<br><span class="text-danger fw-bold">Avisos (${errores.length}): ${errores.join(' | ')}</span>` : '');
+            document.getElementById('results-folder-info').innerHTML = `<i class="fa-regular fa-folder-open me-1"></i> Competición actualizada: <code>{{ info_comp.base_dir }}</code>`;
+
+            const linkComp = compLinks[compSlug] || '/inicio';
+            const btnComp = document.getElementById('btn-ver-competicion');
+            btnComp.href = linkComp;
+            btnComp.innerHTML = `<i class="fa-solid fa-trophy me-1"></i> Ver Clasificación y Resultados en ${compSlug.toUpperCase()}`;
+
+            const grid = document.getElementById('matches-grid');
+            grid.innerHTML = '';
+
+            if (partidosConIndebida.length > 0) {
+                const headerCol = document.createElement('div');
+                headerCol.className = 'col-12 mb-1';
+                headerCol.innerHTML = `<div class="fw-bold text-danger" style="font-size: 0.84rem;"><i class="fa-solid fa-gavel me-1"></i> Partidos con sanción por T / Alineación Indebida aplicada durante la actualización:</div>`;
+                grid.appendChild(headerCol);
+
+                partidosConIndebida.forEach(p => {
+                    const col = document.createElement('div');
+                    col.className = 'col-md-6';
+                    col.innerHTML = `
+                        <div class="match-badge-card">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-dark text-white font-monospace">${p.ronda}</span>
+                                <img src="/static/escudos/${p.local_codigo}.png" style="width: 20px; height: 20px; object-fit: contain;" onerror="this.src='https://placehold.co/20x20?text=🛡️'">
+                                <span class="fw-bold" style="font-size: 0.85rem;">${p.local_nombre}</span>
+                                <span class="text-muted fw-bold" style="font-size: 0.8rem;">vs</span>
+                                <img src="/static/escudos/${p.visitante_codigo}.png" style="width: 20px; height: 20px; object-fit: contain;" onerror="this.src='https://placehold.co/20x20?text=🛡️'">
+                                <span class="fw-bold" style="font-size: 0.85rem;">${p.visitante_nombre}</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-danger text-white" style="font-size: 0.72rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>Indebida (${p.indebida === 'local' ? '0-3' : '3-0'})</span>
+                                <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.75rem;">${p.archivo}</span>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(col);
+                });
+            }
+
+            resultsBox.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function mostrarExito(data, carpeta, resumen) {
+            resultsBox.style.display = 'block';
+            document.getElementById('results-title').innerHTML = `<i class="fa-solid fa-circle-check me-2"></i>¡Sincronización completada con éxito!`;
+            document.getElementById('results-subtitle').innerHTML = `Se han descargado <b>${data.total_partidos} actas de partido</b> individuales y se ha actualizado el archivo resumen <b>${data.archivo_resumen}</b> (${data.resumen_total_partidos} partidos en total).`;
+            document.getElementById('results-folder-info').innerHTML = `<i class="fa-regular fa-folder-open me-1"></i> Destino: <code>${data.carpeta}</code>`;
+
+            const linkComp = compLinks[compSlug] || '/inicio';
+            const btnComp = document.getElementById('btn-ver-competicion');
+            btnComp.href = linkComp;
+            btnComp.innerHTML = `<i class="fa-solid fa-trophy me-1"></i> Ver en ${compSlug.toUpperCase()}`;
+
+            const grid = document.getElementById('matches-grid');
+            grid.innerHTML = '';
+
+            data.partidos.forEach(p => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6';
+                col.innerHTML = `
+                    <div class="match-badge-card">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="/static/escudos/${p.local_codigo}.png" style="width: 20px; height: 20px; object-fit: contain;" onerror="this.src='https://placehold.co/20x20?text=🛡️'">
+                            <span class="fw-bold" style="font-size: 0.85rem;">${p.local_nombre}</span>
+                            <span class="text-muted fw-bold" style="font-size: 0.8rem;">vs</span>
+                            <img src="/static/escudos/${p.visitante_codigo}.png" style="width: 20px; height: 20px; object-fit: contain;" onerror="this.src='https://placehold.co/20x20?text=🛡️'">
+                            <span class="fw-bold" style="font-size: 0.85rem;">${p.visitante_nombre}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            ${p.indebida ? `<span class="badge bg-danger text-white" style="font-size: 0.72rem;" title="Sanción por alineación indebida (${p.indebida === 'local' ? p.local_nombre : p.visitante_nombre})"><i class="fa-solid fa-triangle-exclamation me-1"></i>Indebida (${p.indebida === 'local' ? '0-3' : '3-0'})</span>` : ''}
+                            <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.75rem;">${p.archivo}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(col);
+            });
+
+            // Desplazar suavemente a resultados
+            resultsBox.scrollIntoView({ behavior: 'smooth' });
+
+            // Actualizar el estado visual del selector
+            const opt = selectHilo.querySelector(`option[value="${selectHilo.value}"]`);
+            if (opt) {
+                opt.setAttribute('data-partidos-existentes', data.total_partidos);
+                opt.setAttribute('data-resumen-existe', '1');
+                actualizarSeleccion();
+            }
+        }
+
+        // CARGA MANUAL (PEGAR POST DIRECTO)
+        const btnAbrirManual = document.getElementById('btn-abrir-manual');
+        const modalCargaManualEl = document.getElementById('modalCargaManual');
+        const modalCargaManual = new bootstrap.Modal(modalCargaManualEl);
+        const inputManualCarpeta = document.getElementById('input-manual-carpeta');
+        const inputManualResumen = document.getElementById('input-manual-resumen');
+        const textareaManualPost = document.getElementById('textarea-manual-post');
+        const checkManualSobreescribir = document.getElementById('check-manual-sobreescribir');
+        const btnEjecutarManual = document.getElementById('btn-ejecutar-manual');
+
+        if (btnAbrirManual) {
+            btnAbrirManual.addEventListener('click', function() {
+                inputManualCarpeta.value = inputCarpeta.value.trim() || 'competiciones/{{ info_comp.base_dir.split("/")[1] if "/" in info_comp.base_dir else info_comp.base_dir }}/J1';
+                inputManualResumen.value = inputResumen.value.trim() || 'J1.txt';
+                modalCargaManual.show();
+            });
+        }
+
+        if (btnEjecutarManual) {
+            btnEjecutarManual.addEventListener('click', async function() {
+                const texto = textareaManualPost.value.trim();
+                const carpeta = inputManualCarpeta.value.trim();
+                const resumen = inputManualResumen.value.trim();
+                const sobreescribir = checkManualSobreescribir.checked;
+
+                if (!texto) {
+                    alert('Por favor, pega el contenido del post o las actas en el área de texto.');
+                    return;
+                }
+                if (!carpeta || !resumen) {
+                    alert('Por favor, indica la carpeta destino y el nombre del archivo resumen.');
+                    return;
+                }
+
+                modalCargaManual.hide();
+                document.getElementById('modal-titulo').innerText = 'Procesando Resultados Manuales';
+                document.getElementById('modal-mensaje').innerText = `Analizando actas y guardando en ${carpeta}...`;
+                modalProgreso.show();
+
+                try {
+                    const response = await fetch('/api/cargar_resultados/manual', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            texto_hilo: texto,
+                            carpeta_destino: carpeta,
+                            nombre_resumen: resumen,
+                            sobreescribir_resumen: sobreescribir
+                        })
+                    });
+
+                    const data = await response.json();
+                    modalProgreso.hide();
+
+                    if (data && data.success) {
+                        mostrarExito(data, carpeta, resumen);
+                        textareaManualPost.value = '';
+                    } else {
+                        alert('Error al procesar resultados: ' + ((data && data.error) || 'Error desconocido'));
+                    }
+                } catch (err) {
+                    modalProgreso.hide();
+                    alert('Error al comunicar con el servidor: ' + err.message);
+                }
+            });
+        }
+
+        // Descargar ZIP de la jornada actualmente seleccionada
+        const btnCrearZipActual = document.getElementById('btn-crear-zip-actual');
+        if (btnCrearZipActual) {
+            btnCrearZipActual.addEventListener('click', () => {
+                const carpeta = inputCarpeta.value.trim();
+                if (!carpeta) {
+                    alert('Por favor selecciona un hilo o carpeta primero.');
+                    return;
+                }
+                window.location.href = `/api/resultados/exportar_zip?carpeta=${encodeURIComponent(carpeta)}`;
+            });
+        }
+    </script>
+
+    {% include '_modal_zip_jornada.html' %}
+</body>
+</html>
+

@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salón de la Fama, Libro de Récords &amp; Vitrina de Trofeos | {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <!-- Fuentes y Tipografía -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Cinzel:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/css/records.css?v=3">
+</head>
+<body>
+    {% include '_header_nav.html' %}
+
+    {% set raw_tab = (tab_activa|default('records'))|replace('tab-', '')|lower|trim %}
+    {% set active_tab_key = raw_tab if raw_tab in ['records', 'leyendas', 'vitrina', 'palmares', 'campeones'] else 'records' %}
+
+    <main class="records-shell">
+        <!-- HERO EDITORIAL DEL MUSEO Visual ESMS -->
+        <section class="records-hero" aria-label="Resumen del Archivo Histórico">
+            <div class="records-hero-top">
+                <div class="records-hero-copy">
+                    <div class="hero-tag">
+                        <i class="fa-solid fa-star"></i> Archivo Oficial • Memoria Histórica {{ site_name }}
+                    </div>
+                    <h1 class="hero-title">Salón de la Fama, Libro de Récords &amp; Vitrina Histórica</h1>
+                    <p class="hero-subtitle">
+                        La historia viva de {{ site_name }}:
+                        <strong>{{ data.kpis.total_partidos_oficiales }} partidos oficiales</strong> analizados al detalle,
+                        las mayores goleadas registradas, hazañas individuales, rankings de leyendas y las vitrinas de trofeos de los
+                        <strong>{{ data.clubes_vitrina|length }} clubes</strong> del ecosistema.
+                    </p>
+                </div>
+
+                <div class="records-hero-aside">
+                    <div class="hero-archive-badges">
+                        {% if data.palmares_oficial and data.palmares_oficial.temporadas_registradas_str %}
+                        <span class="hero-pill">
+                            <i class="fa-solid fa-layer-group"></i> {{ data.palmares_oficial.temporadas_registradas_str }}
+                        </span>
+                        {% endif %}
+                        <span class="hero-pill">
+                            <i class="fa-solid fa-crown"></i> Líder: {{ data.kpis.club_mas_laureado }}
+                        </span>
+                    </div>
+                    <button type="button" id="btnReloadRecords" class="btn-rec-reload" title="Recalcular récords desde disco">
+                        <i class="fa-solid fa-arrows-rotate"></i> Actualizar archivo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI STRIP -->
+        <section class="kpi-grid" aria-label="Indicadores globales">
+            <div class="kpi-card kpi-card--gold">
+                <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.16); color: #fbbf24;">
+                    <i class="fa-solid fa-whistle"></i>
+                </div>
+                <div class="kpi-body">
+                    <div class="kpi-label">Partidos Oficiales</div>
+                    <div class="kpi-val">{{ data.kpis.total_partidos_oficiales }}</div>
+                    <div class="kpi-sub">
+                        {% if data.palmares_oficial and data.palmares_oficial.temporadas_registradas_str %}
+                            Archivo {{ data.palmares_oficial.temporadas_registradas_str }}
+                        {% else %}
+                            Liga, Copa y Supercopa
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-card--sky">
+                <div class="kpi-icon" style="background: rgba(56, 189, 248, 0.16); color: #38bdf8;">
+                    <i class="fa-solid fa-futbol"></i>
+                </div>
+                <div class="kpi-body">
+                    <div class="kpi-label">Goles Registrados</div>
+                    <div class="kpi-val">{{ data.kpis.total_goles_historicos }}</div>
+                    <div class="kpi-sub">Promedio de {{ data.kpis.promedio_goles_partido }} goles/partido</div>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-card--emerald">
+                <div class="kpi-icon" style="background: rgba(52, 211, 153, 0.16); color: #34d399;">
+                    <i class="fa-solid fa-hands-clapping"></i>
+                </div>
+                <div class="kpi-body">
+                    <div class="kpi-label">Paradas Registradas</div>
+                    <div class="kpi-val">{{ data.kpis.total_paradas_historicas }}</div>
+                    <div class="kpi-sub">
+                        Récord: {{ data.records_partidos.max_paradas[0].paradas if data.records_partidos.max_paradas else 0 }} en un solo partido
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-card--purple">
+                <div class="kpi-icon" style="background: rgba(192, 132, 252, 0.16); color: #c084fc;">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div class="kpi-body">
+                    <div class="kpi-label">Títulos Entregados</div>
+                    <div class="kpi-val">{{ data.kpis.total_titulos_entregados }}</div>
+                    <div class="kpi-sub">{{ data.kpis.total_clubes_con_titulo }} clubes laureados • {{ data.kpis.club_mas_laureado }}</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB NAVIGATION -->
+        <div class="tab-bar" role="tablist" aria-label="Secciones del Salón de la Fama">
+            <button type="button" role="tab" id="tab-btn-records" aria-controls="tab-records"
+                    aria-selected="{{ 'true' if active_tab_key == 'records' else 'false' }}"
+                    tabindex="{{ '0' if active_tab_key == 'records' else '-1' }}"
+                    class="tab-btn {{ 'active' if active_tab_key == 'records' else '' }}"
+                    data-tab="records">
+                <i class="fa-solid fa-book-bookmark"></i>
+                <span>1. Libro de Récords</span>
+                <span class="tab-count-chip">5</span>
+            </button>
+            <button type="button" role="tab" id="tab-btn-leyendas" aria-controls="tab-leyendas"
+                    aria-selected="{{ 'true' if active_tab_key == 'leyendas' else 'false' }}"
+                    tabindex="{{ '0' if active_tab_key == 'leyendas' else '-1' }}"
+                    class="tab-btn {{ 'active' if active_tab_key == 'leyendas' else '' }}"
+                    data-tab="leyendas">
+                <i class="fa-solid fa-medal"></i>
+                <span>2. Salón de Leyendas</span>
+                <span class="tab-count-chip">5</span>
+            </button>
+            <button type="button" role="tab" id="tab-btn-vitrina" aria-controls="tab-vitrina"
+                    aria-selected="{{ 'true' if active_tab_key == 'vitrina' else 'false' }}"
+                    tabindex="{{ '0' if active_tab_key == 'vitrina' else '-1' }}"
+                    class="tab-btn {{ 'active' if active_tab_key == 'vitrina' else '' }}"
+                    data-tab="vitrina">
+                <i class="fa-solid fa-trophy"></i>
+                <span>3. Vitrina por Club</span>
+                <span class="tab-count-chip">{{ data.clubes_vitrina|length }}</span>
+            </button>
+            <button type="button" role="tab" id="tab-btn-palmares" aria-controls="tab-palmares"
+                    aria-selected="{{ 'true' if active_tab_key == 'palmares' else 'false' }}"
+                    tabindex="{{ '0' if active_tab_key == 'palmares' else '-1' }}"
+                    class="tab-btn {{ 'active' if active_tab_key == 'palmares' else '' }}"
+                    data-tab="palmares">
+                <i class="fa-solid fa-crown"></i>
+                <span>4. Palmarés y Medallero</span>
+                <span class="tab-count-chip">{{ data.kpis.total_titulos_entregados }}</span>
+            </button>
+            <button type="button" role="tab" id="tab-btn-campeones" aria-controls="tab-campeones"
+                    aria-selected="{{ 'true' if active_tab_key == 'campeones' else 'false' }}"
+                    tabindex="{{ '0' if active_tab_key == 'campeones' else '-1' }}"
+                    class="tab-btn {{ 'active' if active_tab_key == 'campeones' else '' }}"
+                    data-tab="campeones">
+                <i class="fa-solid fa-scale-balanced"></i>
+                <span>5. Comparador de Campeones</span>
+                <span class="tab-count-chip">{{ data.campeones_historicos|length }}</span>
+            </button>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TAB 1: LIBRO OFICIAL DE RÉCORDS (5 CATEGORÍAS COMPLETAS)       -->
+        <!-- ============================================================== -->
+        <section id="tab-records" role="tabpanel" aria-labelledby="tab-btn-records"
+                 class="tab-pane {{ 'active' if active_tab_key == 'records' else '' }}"
+                 {% if active_tab_key != 'records' %}hidden{% endif %}>
+            <div class="records-deck-grid">
+                <!-- 1. MAYOR GOLEADA -->
+                {% if data.records_partidos.goleadas %}
+                <article class="record-card">
+                    <div class="record-card-head">
+                        <span class="record-badge badge-gold">
+                            <i class="fa-solid fa-explosion"></i> Mayor Goleada Histórica
+                        </span>
+                        <span class="card-tag-muted">Top {{ data.records_partidos.goleadas|length }}</span>
+                    </div>
+                    {% set mg = data.records_partidos.goleadas[0] %}
+                    <div class="record-value-big val-gold">+{{ mg.diferencia }} Goles</div>
+                    <div class="record-match-title">
+                        <a href="/equipo/{{ mg.local_id }}" class="rec-entity-link" style="display:inline-flex;align-items:center;gap:6px;">
+                            <img src="{{ mg.local_escudo }}" class="record-crest-sm" alt="{{ mg.local }}" onerror="this.src='/static/escudos/default.png'">
+                            <span>{{ mg.local }}</span>
+                        </a>
+                        <span class="record-score-pill">{{ mg.marcador }}</span>
+                        <a href="/equipo/{{ mg.visitante_id }}" class="rec-entity-link" style="display:inline-flex;align-items:center;gap:6px;">
+                            <span>{{ mg.visitante }}</span>
+                            <img src="{{ mg.visitante_escudo }}" class="record-crest-sm" alt="{{ mg.visitante }}" onerror="this.src='/static/escudos/default.png'">
+                        </a>
+                    </div>
+                    <div class="record-meta">
+                        <span><i class="fa-solid fa-calendar-check"></i> {{ mg.competicion }} • {{ mg.ronda }}</span>
+                    </div>
+
+                    <div class="record-sublist" id="sublist-goleadas">
+                        <div class="record-sublist-title">Otras Goleadas de Época</div>
+                        {% for g in data.records_partidos.goleadas[1:] %}
+                        <div class="record-subitem {{ 'is-extra-row' if loop.index > 3 else '' }}" {% if loop.index > 3 %}hidden{% endif %}>
+                            <div class="record-subitem-left">
+                                <span class="rank-badge rank-{{ loop.index + 1 }}">#{{ loop.index + 1 }}</span>
+                                <span>
+                                    <a href="/equipo/{{ g.local_id }}" class="rec-entity-link">{{ g.local }}</a>
+                                    <strong>{{ g.marcador }}</strong>
+                                    <a href="/equipo/{{ g.visitante_id }}" class="rec-entity-link">{{ g.visitante }}</a>
+                                </span>
+                            </div>
+                            <span class="record-subitem-val val-gold">+{{ g.diferencia }} ({{ g.competicion }})</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if data.records_partidos.goleadas|length > 4 %}
+                    <button type="button" class="btn-expand-record" data-target="sublist-goleadas" data-total-count="{{ data.records_partidos.goleadas|length }}" aria-expanded="false">
+                        <i class="fa-solid fa-chevron-down"></i> Ver Top {{ data.records_partidos.goleadas|length }} completo
+                    </button>
+                    {% endif %}
+                </article>
+                {% endif %}
+
+                <!-- 2. PARTIDO CON MÁS GOLES -->
+                {% if data.records_partidos.partidos_mas_goles %}
+                <article class="record-card">
+                    <div class="record-card-head">
+                        <span class="record-badge badge-blue">
+                            <i class="fa-solid fa-futbol"></i> Partido Más Goleador
+                        </span>
+                        <span class="card-tag-muted">Top {{ data.records_partidos.partidos_mas_goles|length }}</span>
+                    </div>
+                    {% set mpg = data.records_partidos.partidos_mas_goles[0] %}
+                    <div class="record-value-big val-blue">{{ mpg.total_goles }} Goles</div>
+                    <div class="record-match-title">
+                        <a href="/equipo/{{ mpg.local_id }}" class="rec-entity-link" style="display:inline-flex;align-items:center;gap:6px;">
+                            <img src="{{ mpg.local_escudo }}" class="record-crest-sm" alt="{{ mpg.local }}" onerror="this.src='/static/escudos/default.png'">
+                            <span>{{ mpg.local }}</span>
+                        </a>
+                        <span class="record-score-pill">{{ mpg.marcador }}</span>
+                        <a href="/equipo/{{ mpg.visitante_id }}" class="rec-entity-link" style="display:inline-flex;align-items:center;gap:6px;">
+                            <span>{{ mpg.visitante }}</span>
+                            <img src="{{ mpg.visitante_escudo }}" class="record-crest-sm" alt="{{ mpg.visitante }}" onerror="this.src='/static/escudos/default.png'">
+                        </a>
+                    </div>
+                    <div class="record-meta">
+                        <span><i class="fa-solid fa-calendar-check"></i> {{ mpg.competicion }} • {{ mpg.ronda }}</span>
+                    </div>
+
+                    <div class="record-sublist" id="sublist-goles-partido">
+                        <div class="record-sublist-title">Otros Festivales Goleadores</div>
+                        {% for m in data.records_partidos.partidos_mas_goles[1:] %}
+                        <div class="record-subitem {{ 'is-extra-row' if loop.index > 3 else '' }}" {% if loop.index > 3 %}hidden{% endif %}>
+                            <div class="record-subitem-left">
+                                <span class="rank-badge rank-{{ loop.index + 1 }}">#{{ loop.index + 1 }}</span>
+                                <span>
+                                    <a href="/equipo/{{ m.local_id }}" class="rec-entity-link">{{ m.local }}</a>
+                                    <strong>{{ m.marcador }}</strong>
+                                    <a href="/equipo/{{ m.visitante_id }}" class="rec-entity-link">{{ m.visitante }}</a>
+                                </span>
+                            </div>
+                            <span class="record-subitem-val val-blue">{{ m.total_goles }} goles</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if data.records_partidos.partidos_mas_goles|length > 4 %}
+                    <button type="button" class="btn-expand-record" data-target="sublist-goles-partido" data-total-count="{{ data.records_partidos.partidos_mas_goles|length }}" aria-expanded="false">
+                        <i class="fa-solid fa-chevron-down"></i> Ver Top {{ data.records_partidos.partidos_mas_goles|length }} completo
+                    </button>
+                    {% endif %}
+                </article>
+                {% endif %}
+
+                <!-- 3. RÉCORD DE PARADAS INDIVIDUAL -->
+                {% if data.records_partidos.max_paradas %}
+                <article class="record-card">
+                    <div class="record-card-head">
+                        <span class="record-badge badge-green">
+                            <i class="fa-solid fa-shield-halved"></i> La Gran Muralla (Paradas)
+                        </span>
+                        <span class="card-tag-muted">Top {{ data.records_partidos.max_paradas|length }}</span>
+                    </div>
+                    {% set mp = data.records_partidos.max_paradas[0] %}
+                    <div class="record-value-big val-green">{{ mp.paradas }} Paradas</div>
+                    <div class="record-match-title">
+                        <img src="{{ mp.escudo }}" class="record-crest-sm" alt="{{ mp.equipo }}" onerror="this.src='/static/escudos/default.png'">
+                        <span>{{ mp.jugador }} ({{ mp.equipo }})</span>
+                    </div>
+                    <div class="record-meta">
+                        <span><i class="fa-solid fa-hand"></i> {{ mp.partido }} • {{ mp.competicion }} ({{ mp.ronda }})</span>
+                    </div>
+
+                    <div class="record-sublist" id="sublist-paradas">
+                        <div class="record-sublist-title">Otras Exhibiciones bajo Palos</div>
+                        {% for p_sub in data.records_partidos.max_paradas[1:] %}
+                        <div class="record-subitem {{ 'is-extra-row' if loop.index > 3 else '' }}" {% if loop.index > 3 %}hidden{% endif %}>
+                            <div class="record-subitem-left">
+                                <span class="rank-badge rank-{{ loop.index + 1 }}">#{{ loop.index + 1 }}</span>
+                                <span>{{ p_sub.jugador }} ({{ p_sub.equipo }}) • <small style="color:#94a3b8;">{{ p_sub.ronda }}</small></span>
+                            </div>
+                            <span class="record-subitem-val val-green">{{ p_sub.paradas }} paradas</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if data.records_partidos.max_paradas|length > 4 %}
+                    <button type="button" class="btn-expand-record" data-target="sublist-paradas" data-total-count="{{ data.records_partidos.max_paradas|length }}" aria-expanded="false">
+                        <i class="fa-solid fa-chevron-down"></i> Ver Top {{ data.records_partidos.max_paradas|length }} completo
+                    </button>
+                    {% endif %}
+                </article>
+                {% endif %}
+
+                <!-- 4. RÉCORD GOLES EN UN PARTIDO -->
+                {% if data.records_partidos.max_goles_partido %}
+                <article class="record-card">
+                    <div class="record-card-head">
+                        <span class="record-badge badge-purple">
+                            <i class="fa-solid fa-bullseye"></i> Mayor Hazaña Goleadora
+                        </span>
+                        <span class="card-tag-muted">Top {{ data.records_partidos.max_goles_partido|length }}</span>
+                    </div>
+                    {% set mg_ind = data.records_partidos.max_goles_partido[0] %}
+                    <div class="record-value-big val-purple">{{ mg_ind.goles }} Goles</div>
+                    <div class="record-match-title">
+                        <img src="{{ mg_ind.escudo }}" class="record-crest-sm" alt="{{ mg_ind.equipo }}" onerror="this.src='/static/escudos/default.png'">
+                        <span>{{ mg_ind.jugador }} • {{ mg_ind.tipo_hito }}</span>
+                    </div>
+                    <div class="record-meta">
+                        <span><i class="fa-solid fa-futbol"></i> {{ mg_ind.partido }} • {{ mg_ind.competicion }} ({{ mg_ind.ronda }})</span>
+                    </div>
+
+                    <div class="record-sublist" id="sublist-goles-ind">
+                        <div class="record-sublist-title">Otras Exhibiciones Individuales</div>
+                        {% for gh in data.records_partidos.max_goles_partido[1:] %}
+                        <div class="record-subitem {{ 'is-extra-row' if loop.index > 3 else '' }}" {% if loop.index > 3 %}hidden{% endif %}>
+                            <div class="record-subitem-left">
+                                <span class="rank-badge rank-{{ loop.index + 1 }}">#{{ loop.index + 1 }}</span>
+                                <span>{{ gh.jugador }} ({{ gh.equipo }})</span>
+                            </div>
+                            <span class="record-subitem-val val-purple">{{ gh.goles }} goles • {{ gh.tipo_hito }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if data.records_partidos.max_goles_partido|length > 4 %}
+                    <button type="button" class="btn-expand-record" data-target="sublist-goles-ind" data-total-count="{{ data.records_partidos.max_goles_partido|length }}" aria-expanded="false">
+                        <i class="fa-solid fa-chevron-down"></i> Ver Top {{ data.records_partidos.max_goles_partido|length }} completo
+                    </button>
+                    {% endif %}
+                </article>
+                {% endif %}
+
+                <!-- 5. NUEVO: RÉCORD DE ASISTENCIAS EN UN PARTIDO -->
+                {% if data.records_partidos.max_asist_partido %}
+                <article class="record-card record-card--wide">
+                    <div class="record-card-head">
+                        <span class="record-badge badge-rose">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Récord: Director de Orquesta (Asistencias en un Partido)
+                        </span>
+                        <span class="card-tag-muted">Top {{ data.records_partidos.max_asist_partido|length }}</span>
+                    </div>
+                    {% set ma = data.records_partidos.max_asist_partido[0] %}
+                    <div class="record-value-big val-rose">{{ ma.asistencias }} Asistencias <small style="font-size:0.95rem;color:#cbd5e1;font-weight:700;">({{ ma.pases_clave }} pases clave)</small></div>
+                    <div class="record-match-title">
+                        <img src="{{ ma.escudo }}" class="record-crest-sm" alt="{{ ma.equipo }}" onerror="this.src='/static/escudos/default.png'">
+                        <span>{{ ma.jugador }} ({{ ma.equipo }})</span>
+                    </div>
+                    <div class="record-meta">
+                        <span><i class="fa-solid fa-diagram-project"></i> {{ ma.partido }} • {{ ma.competicion }} ({{ ma.ronda }})</span>
+                    </div>
+
+                    <div class="record-sublist" id="sublist-asistencias">
+                        <div class="record-sublist-title">Otras Exhibiciones de Visión de Juego</div>
+                        {% for a_sub in data.records_partidos.max_asist_partido[1:] %}
+                        <div class="record-subitem {{ 'is-extra-row' if loop.index > 3 else '' }}" {% if loop.index > 3 %}hidden{% endif %}>
+                            <div class="record-subitem-left">
+                                <span class="rank-badge rank-{{ loop.index + 1 }}">#{{ loop.index + 1 }}</span>
+                                <span>{{ a_sub.jugador }} ({{ a_sub.equipo }}) • <small style="color:#94a3b8;">{{ a_sub.partido }}</small></span>
+                            </div>
+                            <span class="record-subitem-val val-rose">{{ a_sub.asistencias }} asist. ({{ a_sub.pases_clave }} KP)</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if data.records_partidos.max_asist_partido|length > 4 %}
+                    <button type="button" class="btn-expand-record" data-target="sublist-asistencias" data-total-count="{{ data.records_partidos.max_asist_partido|length }}" aria-expanded="false">
+                        <i class="fa-solid fa-chevron-down"></i> Ver Top {{ data.records_partidos.max_asist_partido|length }} completo
+                    </button>
+                    {% endif %}
+                </article>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 2: SALÓN DE LEYENDAS & RANKINGS HISTÓRICOS (5 RANKINGS)    -->
+        <!-- ============================================================== -->
+        <section id="tab-leyendas" role="tabpanel" aria-labelledby="tab-btn-leyendas"
+                 class="tab-pane {{ 'active' if active_tab_key == 'leyendas' else '' }}"
+                 {% if active_tab_key != 'leyendas' %}hidden{% endif %}>
+
+            <div class="legends-toolbar">
+                <div class="legends-toolbar-group">
+                    <div class="rec-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="legendsSearch" class="rec-input" placeholder="Filtrar leyenda o club...">
+                    </div>
+                    <div class="filter-pill-group" role="group" aria-label="Filtrar por posición">
+                        <button type="button" class="filter-pill pos-filter-btn active" data-pos="ALL">Todos</button>
+                        <button type="button" class="filter-pill pos-filter-btn" data-pos="FW">FW</button>
+                        <button type="button" class="filter-pill pos-filter-btn" data-pos="MF">MF</button>
+                        <button type="button" class="filter-pill pos-filter-btn" data-pos="DM">DM</button>
+                        <button type="button" class="filter-pill pos-filter-btn" data-pos="DF">DF</button>
+                        <button type="button" class="filter-pill pos-filter-btn" data-pos="GK">GK</button>
+                    </div>
+                </div>
+
+                <div class="legends-toolbar-group">
+                    <button type="button" id="btnLegendsTopAll" class="btn-tool" aria-pressed="false">
+                        <i class="fa-solid fa-list-ol"></i> Ver Top 15 completo
+                    </button>
+                    <button type="button" id="btnToggleLegendsChart" class="btn-tool" aria-expanded="false" aria-controls="legendsAnalyticsPanel">
+                        <i class="fa-solid fa-chart-bar"></i> Gráficos
+                    </button>
+                    <button type="button" id="btnExportLegendsCsv" class="btn-tool">
+                        <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANEL DE GRÁFICO COLAPSABLE PARA LEYENDAS -->
+            <div id="legendsAnalyticsPanel" class="chart-collapse-panel" hidden>
+                <div class="card-header" style="margin-bottom: 14px;">
+                    <h3 class="card-title"><i class="fa-solid fa-chart-simple" style="color:#fbbf24;"></i> Comparativa Visual Top 10 Histórico</h3>
+                    <div class="filter-pill-group">
+                        <button type="button" class="filter-pill legend-chart-mode-btn active" data-mode="goles">Pichichis</button>
+                        <button type="button" class="filter-pill legend-chart-mode-btn" data-mode="porteros">Zamoras</button>
+                        <button type="button" class="filter-pill legend-chart-mode-btn" data-mode="asistencias">Asistentes</button>
+                        <button type="button" class="filter-pill legend-chart-mode-btn" data-mode="recuperadores">Recuperadores</button>
+                    </div>
+                </div>
+                <div class="chart-canvas-box">
+                    <canvas id="legendsAnalyticsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="legends-grid">
+                <!-- 1. TOP GOLEADORES -->
+                <article class="card legend-ranking-card" data-category-title="Pichichis Historicos">
+                    <div class="card-header">
+                        <h2 class="card-title" style="color: #fbbf24;">
+                            <i class="fa-solid fa-futbol"></i> Pichichis Históricos
+                        </h2>
+                        <span class="card-tag-muted legend-visible-count">10 mostrados</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Jugador</th>
+                                    <th>Pos</th>
+                                    <th>PJ</th>
+                                    <th>Tiros</th>
+                                    <th>Goles</th>
+                                    <th>Asist</th>
+                                </tr>
+                            </thead>
+                            <tbody data-base-limit="10">
+                                {% for j in data.rankings_leyendas.top_goleadores %}
+                                <tr data-player-name="{{ j.nombre_limpio }}" data-player-club="{{ j.equipo }}" data-player-pos="{{ j.pos }}"
+                                    data-partidos="{{ j.partidos }}" data-minutos="{{ j.minutos }}" data-goles="{{ j.goles }}"
+                                    data-asistencias="{{ j.asistencias }}" data-clean-sheets="{{ j.porterias_a_cero }}"
+                                    data-paradas="{{ j.paradas }}" data-entradas="{{ j.entradas }}"
+                                    class="{{ 'is-row-hidden' if loop.index > 10 else '' }}">
+                                    <td><span class="rank-badge rank-{{ loop.index }}">{{ loop.index }}</span></td>
+                                    <td>
+                                        <div class="player-cell">
+                                            <img src="{{ j.escudo }}" class="player-club-crest" alt="{{ j.equipo }}" onerror="this.src='/static/escudos/default.png'">
+                                            <div>
+                                                <a href="/jugador/{{ j.equipo_id }}/{{ j.nombre }}" class="rec-entity-link"><strong>{{ j.nombre_limpio }}</strong></a>
+                                                <div><a href="/equipo/{{ j.equipo_id }}" class="rec-club-inline">{{ j.equipo }}</a></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="pos-chip">{{ j.pos }}</span></td>
+                                    <td>{{ j.partidos }}</td>
+                                    <td>{{ j.tiros }}</td>
+                                    <td><span class="stat-highlight val-gold">{{ j.goles }}</span></td>
+                                    <td>{{ j.asistencias }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="legend-empty-msg" hidden>Sin coincidencias para el filtro aplicado.</div>
+                    </div>
+                </article>
+
+                <!-- 2. TOP ZAMORAS / CLEAN SHEETS -->
+                <article class="card legend-ranking-card" data-category-title="Muro del Zamora">
+                    <div class="card-header">
+                        <h2 class="card-title" style="color: #34d399;">
+                            <i class="fa-solid fa-shield-halved"></i> Muro del Zamora (Porterías a Cero)
+                        </h2>
+                        <span class="card-tag-muted legend-visible-count">10 mostrados</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Portero</th>
+                                    <th>Club</th>
+                                    <th>Imbatido</th>
+                                    <th>Paradas</th>
+                                    <th>PJ</th>
+                                </tr>
+                            </thead>
+                            <tbody data-base-limit="10">
+                                {% for gk in data.rankings_leyendas.top_porteros %}
+                                <tr data-player-name="{{ gk.nombre_limpio }}" data-player-club="{{ gk.equipo }}" data-player-pos="{{ gk.pos }}"
+                                    data-partidos="{{ gk.partidos }}" data-minutos="{{ gk.minutos }}" data-goles="{{ gk.goles }}"
+                                    data-asistencias="{{ gk.asistencias }}" data-clean-sheets="{{ gk.porterias_a_cero }}"
+                                    data-paradas="{{ gk.paradas }}" data-entradas="{{ gk.entradas }}"
+                                    class="{{ 'is-row-hidden' if loop.index > 10 else '' }}">
+                                    <td><span class="rank-badge rank-{{ loop.index }}">{{ loop.index }}</span></td>
+                                    <td>
+                                        <div class="player-cell">
+                                            <img src="{{ gk.escudo }}" class="player-club-crest" alt="{{ gk.equipo }}" onerror="this.src='/static/escudos/default.png'">
+                                            <a href="/jugador/{{ gk.equipo_id }}/{{ gk.nombre }}" class="rec-entity-link"><strong>{{ gk.nombre_limpio }}</strong></a>
+                                        </div>
+                                    </td>
+                                    <td><a href="/equipo/{{ gk.equipo_id }}" class="rec-club-inline">{{ gk.equipo }}</a></td>
+                                    <td><span class="stat-highlight val-green">{{ gk.porterias_a_cero }}</span></td>
+                                    <td>{{ gk.paradas }}</td>
+                                    <td>{{ gk.partidos }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="legend-empty-msg" hidden>Sin coincidencias para el filtro aplicado.</div>
+                    </div>
+                </article>
+
+                <!-- 3. TOP ASISTENTES -->
+                <article class="card legend-ranking-card" data-category-title="Reyes de la Asistencia">
+                    <div class="card-header">
+                        <h2 class="card-title" style="color: #38bdf8;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Reyes de la Asistencia &amp; Creación
+                        </h2>
+                        <span class="card-tag-muted legend-visible-count">8 mostrados</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Jugador</th>
+                                    <th>Pos</th>
+                                    <th>Asist.</th>
+                                    <th>Pases Clave</th>
+                                    <th>PJ</th>
+                                </tr>
+                            </thead>
+                            <tbody data-base-limit="8">
+                                {% for a in data.rankings_leyendas.top_asistentes %}
+                                <tr data-player-name="{{ a.nombre_limpio }}" data-player-club="{{ a.equipo }}" data-player-pos="{{ a.pos }}"
+                                    data-partidos="{{ a.partidos }}" data-minutos="{{ a.minutos }}" data-goles="{{ a.goles }}"
+                                    data-asistencias="{{ a.asistencias }}" data-clean-sheets="{{ a.porterias_a_cero }}"
+                                    data-paradas="{{ a.paradas }}" data-entradas="{{ a.entradas }}"
+                                    class="{{ 'is-row-hidden' if loop.index > 8 else '' }}">
+                                    <td><span class="rank-badge rank-{{ loop.index }}">{{ loop.index }}</span></td>
+                                    <td>
+                                        <div class="player-cell">
+                                            <img src="{{ a.escudo }}" class="player-club-crest" alt="{{ a.equipo }}" onerror="this.src='/static/escudos/default.png'">
+                                            <div>
+                                                <a href="/jugador/{{ a.equipo_id }}/{{ a.nombre }}" class="rec-entity-link"><strong>{{ a.nombre_limpio }}</strong></a>
+                                                <div><a href="/equipo/{{ a.equipo_id }}" class="rec-club-inline">{{ a.equipo }}</a></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="pos-chip">{{ a.pos }}</span></td>
+                                    <td><span class="stat-highlight val-blue">{{ a.asistencias }}</span></td>
+                                    <td>{{ a.pases_clave }}</td>
+                                    <td>{{ a.partidos }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="legend-empty-msg" hidden>Sin coincidencias para el filtro aplicado.</div>
+                    </div>
+                </article>
+
+                <!-- 4. JUGADORES DE HIERRO -->
+                <article class="card legend-ranking-card" data-category-title="Jugadores de Hierro">
+                    <div class="card-header">
+                        <h2 class="card-title" style="color: #c084fc;">
+                            <i class="fa-solid fa-stopwatch"></i> Jugadores de Hierro (Más Minutos)
+                        </h2>
+                        <span class="card-tag-muted legend-visible-count">8 mostrados</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Jugador</th>
+                                    <th>Pos</th>
+                                    <th>Minutos</th>
+                                    <th>PJ</th>
+                                    <th>G+A</th>
+                                </tr>
+                            </thead>
+                            <tbody data-base-limit="8">
+                                {% for m in data.rankings_leyendas.top_minutos %}
+                                <tr data-player-name="{{ m.nombre_limpio }}" data-player-club="{{ m.equipo }}" data-player-pos="{{ m.pos }}"
+                                    data-partidos="{{ m.partidos }}" data-minutos="{{ m.minutos }}" data-goles="{{ m.goles }}"
+                                    data-asistencias="{{ m.asistencias }}" data-clean-sheets="{{ m.porterias_a_cero }}"
+                                    data-paradas="{{ m.paradas }}" data-entradas="{{ m.entradas }}"
+                                    class="{{ 'is-row-hidden' if loop.index > 8 else '' }}">
+                                    <td><span class="rank-badge rank-{{ loop.index }}">{{ loop.index }}</span></td>
+                                    <td>
+                                        <div class="player-cell">
+                                            <img src="{{ m.escudo }}" class="player-club-crest" alt="{{ m.equipo }}" onerror="this.src='/static/escudos/default.png'">
+                                            <div>
+                                                <a href="/jugador/{{ m.equipo_id }}/{{ m.nombre }}" class="rec-entity-link"><strong>{{ m.nombre_limpio }}</strong></a>
+                                                <div><a href="/equipo/{{ m.equipo_id }}" class="rec-club-inline">{{ m.equipo }}</a></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="pos-chip">{{ m.pos }}</span></td>
+                                    <td><span class="stat-highlight val-purple">{{ m.minutos }}'</span></td>
+                                    <td>{{ m.partidos }}</td>
+                                    <td>{{ m.goles + m.asistencias }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="legend-empty-msg" hidden>Sin coincidencias para el filtro aplicado.</div>
+                    </div>
+                </article>
+
+                <!-- 5. NUEVO: MURO DEFENSIVO / RECUPERADORES HISTÓRICOS -->
+                {% if data.rankings_leyendas.top_recuperadores %}
+                <article class="card legend-ranking-card card-span-full" data-category-title="Recuperadores Historicos">
+                    <div class="card-header">
+                        <h2 class="card-title" style="color: #fb7185;">
+                            <i class="fa-solid fa-shield-virus"></i> Muro Defensivo &amp; Recuperadores Históricos (Entradas Ganadas)
+                        </h2>
+                        <span class="card-tag-muted legend-visible-count">8 mostrados</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Jugador</th>
+                                    <th>Club</th>
+                                    <th>Pos</th>
+                                    <th>Entradas</th>
+                                    <th>Minutos</th>
+                                    <th>PJ</th>
+                                    <th>Disciplina (A / R)</th>
+                                </tr>
+                            </thead>
+                            <tbody data-base-limit="8">
+                                {% for rec in data.rankings_leyendas.top_recuperadores %}
+                                <tr data-player-name="{{ rec.nombre_limpio }}" data-player-club="{{ rec.equipo }}" data-player-pos="{{ rec.pos }}"
+                                    data-partidos="{{ rec.partidos }}" data-minutos="{{ rec.minutos }}" data-goles="{{ rec.goles }}"
+                                    data-asistencias="{{ rec.asistencias }}" data-clean-sheets="{{ rec.porterias_a_cero }}"
+                                    data-paradas="{{ rec.paradas }}" data-entradas="{{ rec.entradas }}"
+                                    class="{{ 'is-row-hidden' if loop.index > 8 else '' }}">
+                                    <td><span class="rank-badge rank-{{ loop.index }}">{{ loop.index }}</span></td>
+                                    <td>
+                                        <div class="player-cell">
+                                            <img src="{{ rec.escudo }}" class="player-club-crest" alt="{{ rec.equipo }}" onerror="this.src='/static/escudos/default.png'">
+                                            <a href="/jugador/{{ rec.equipo_id }}/{{ rec.nombre }}" class="rec-entity-link"><strong>{{ rec.nombre_limpio }}</strong></a>
+                                        </div>
+                                    </td>
+                                    <td><a href="/equipo/{{ rec.equipo_id }}" class="rec-club-inline">{{ rec.equipo }}</a></td>
+                                    <td><span class="pos-chip">{{ rec.pos }}</span></td>
+                                    <td><span class="stat-highlight val-rose">{{ rec.entradas }}</span></td>
+                                    <td>{{ rec.minutos }}'</td>
+                                    <td>{{ rec.partidos }}</td>
+                                    <td>
+                                        <span style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;">
+                                            🟨 {{ rec.amarillas }} &nbsp; 🟥 {{ rec.rojas }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="legend-empty-msg" hidden>Sin coincidencias para el filtro aplicado.</div>
+                    </div>
+                </article>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 3: VITRINA DE TROFEOS POR CLUB                             -->
+        <!-- ============================================================== -->
+        {% set ns = namespace(club_inicial=data.clubes_vitrina[0] if data.clubes_vitrina else none) %}
+        {% if club_seleccionado %}
+            {% for c in data.clubes_vitrina %}
+                {% if c.id == club_seleccionado %}
+                    {% set ns.club_inicial = c %}
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <section id="tab-vitrina" role="tabpanel" aria-labelledby="tab-btn-vitrina"
+                 class="tab-pane {{ 'active' if active_tab_key == 'vitrina' else '' }}"
+                 {% if active_tab_key != 'vitrina' %}hidden{% endif %}>
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">
+                            <i class="fa-solid fa-trophy" style="color:#fbbf24;"></i> Vitrina Interactiva de Trofeos Oficiales
+                        </h2>
+                        <p class="card-subtitle">
+                            Selecciona cualquier club para abrir su sala de trofeos, consultar su desglose de títulos o viajar directamente a su ficha de plantilla.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="trophy-cabinet">
+                    <!-- LISTA SELECTORA DE CLUBES -->
+                    <aside class="club-selector-panel" aria-label="Selector de clubes">
+                        <div class="club-selector-controls">
+                            <div class="rec-search-wrap" style="width: 100%;">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="search" id="clubVitrinaSearch" class="rec-input" placeholder="Buscar club...">
+                            </div>
+                            <div class="filter-pill-group" style="width: 100%;">
+                                <button type="button" class="filter-pill vitrina-filter-btn active" data-mode="all" style="flex:1;">Todos ({{ data.clubes_vitrina|length }})</button>
+                                <button type="button" class="filter-pill vitrina-filter-btn" data-mode="titles" style="flex:1;">Con Títulos ({{ data.kpis.total_clubes_con_titulo }})</button>
+                            </div>
+                        </div>
+
+                        <div class="club-selector-list" role="listbox" aria-label="Clubes de la {{ site_name }}">
+                            {% for c in data.clubes_vitrina %}
+                            <div role="option"
+                                 tabindex="0"
+                                 data-club-id="{{ c.id }}"
+                                 data-club-name="{{ c.nombre }}"
+                                 data-club-titles="{{ c.total_titulos }}"
+                                 aria-selected="{{ 'true' if ns.club_inicial and c.id == ns.club_inicial.id else 'false' }}"
+                                 class="club-select-item {{ 'active' if ns.club_inicial and c.id == ns.club_inicial.id else '' }}">
+                                <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                                    <img src="{{ c.escudo }}" style="width: 28px; height: 28px; object-fit: contain; flex-shrink:0;" alt="{{ c.nombre }}" onerror="this.src='/static/escudos/default.png'">
+                                    <div style="min-width:0;">
+                                        <strong style="font-size: 0.88rem; color: #f8fafc; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ c.nombre }}</strong>
+                                        <div style="font-size: 0.72rem; color: #94a3b8;">
+                                            {{ c.division }}ª Div •
+                                            {% if c.total_titulos > 0 %}
+                                                <span style="color: #fbbf24; font-weight: 700;">{{ c.total_titulos }} {{ 'título' if c.total_titulos == 1 else 'títulos' }}</span>
+                                            {% else %}
+                                                Sin trofeos
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% if c.total_titulos > 0 %}
+                                <span class="club-trophy-pill">{{ c.total_titulos }} 🏆</span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </aside>
+
+                    <!-- SALA DE TROFEOS DEL CLUB SELECCIONADO -->
+                    {% if ns.club_inicial %}
+                    <div class="trophy-showcase" id="trophy-showcase-box">
+                        <div class="showcase-header">
+                            <div class="showcase-club-id">
+                                <img src="{{ ns.club_inicial.escudo }}" class="showcase-crest" id="showcase-crest" alt="{{ ns.club_inicial.nombre }}" onerror="this.src='/static/escudos/default.png'">
+                                <div>
+                                    <h3 class="showcase-title" id="showcase-nombre">{{ ns.club_inicial.nombre }}</h3>
+                                    <div class="showcase-badges" id="showcase-trophy-counter">
+                                        {% if ns.club_inicial.total_titulos > 0 %}
+                                        <span class="record-badge badge-gold" style="margin:0;"><i class="fa-solid fa-trophy"></i> {{ ns.club_inicial.total_titulos }} Títulos Oficiales</span>
+                                        {% else %}
+                                        <span class="card-tag-muted">Sin títulos oficiales en palmarés</span>
+                                        {% endif %}
+                                        <span class="card-tag-muted">{{ ns.club_inicial.division }}ª División</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="showcase-actions">
+                                <a href="/equipo/{{ ns.club_inicial.id }}" id="showcase-club-link" class="btn-club-link">
+                                    <i class="fa-solid fa-shirt"></i> Ver club y plantilla →
+                                </a>
+                                <button type="button" id="showcase-duel-btn" class="btn-tool" hidden>
+                                    <i class="fa-solid fa-scale-balanced"></i> Comparar en Duelo
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="showcase-breakdown" id="showcase-breakdown">
+                            <div class="breakdown-mini {{ 'has-val' if ns.club_inicial.total_primera > 0 else '' }}">
+                                <div class="breakdown-mini-val">{{ ns.club_inicial.total_primera }}</div>
+                                <div class="breakdown-mini-lbl">1ª Div</div>
+                            </div>
+                            <div class="breakdown-mini {{ 'has-val' if ns.club_inicial.total_rey > 0 else '' }}">
+                                <div class="breakdown-mini-val">{{ ns.club_inicial.total_rey }}</div>
+                                <div class="breakdown-mini-lbl">Copa Rey</div>
+                            </div>
+                            <div class="breakdown-mini {{ 'has-val' if ns.club_inicial.total_supercopa > 0 else '' }}">
+                                <div class="breakdown-mini-val">{{ ns.club_inicial.total_supercopa }}</div>
+                                <div class="breakdown-mini-lbl">Supercopa</div>
+                            </div>
+                            <div class="breakdown-mini {{ 'has-val' if ns.club_inicial.total_federacion > 0 else '' }}">
+                                <div class="breakdown-mini-val">{{ ns.club_inicial.total_federacion }}</div>
+                                <div class="breakdown-mini-lbl">Federación</div>
+                            </div>
+                            <div class="breakdown-mini {{ 'has-val' if ns.club_inicial.total_segunda > 0 else '' }}">
+                                <div class="breakdown-mini-val">{{ ns.club_inicial.total_segunda }}</div>
+                                <div class="breakdown-mini-lbl">2ª Div</div>
+                            </div>
+                            <div class="breakdown-mini {{ 'has-val' if ns.club_inicial.total_regional > 0 else '' }}">
+                                <div class="breakdown-mini-val">{{ ns.club_inicial.total_regional }}</div>
+                                <div class="breakdown-mini-lbl">Regional</div>
+                            </div>
+                        </div>
+
+                        <div id="showcase-trophies-container">
+                            {% if ns.club_inicial.titulos %}
+                            <div class="trophy-grid">
+                                {% for t in ns.club_inicial.titulos %}
+                                <div class="trophy-slot">
+                                    <img src="{{ t.trofeo_img }}" alt="{{ t.competicion }}" onerror="this.src='/static/escudos/default.png'">
+                                    <div class="trophy-slot-name">{{ t.emoji }} {{ t.competicion }}</div>
+                                    <div class="trophy-slot-season">{{ t.temporada }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="trophy-empty-state">
+                                <i class="fa-solid fa-trophy" style="font-size: 2.8rem; color: #334155; margin-bottom: 12px;"></i>
+                                <h4 style="margin:0; font-size: 1.05rem; color: #e2e8f0;">En busca de su primera estrella</h4>
+                                <p style="font-size: 0.85rem; margin: 6px 0 0;">Este club aún no ha conquistado un trofeo oficial en la {{ site_name }}.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 4: PALMARÉS OFICIAL, MEDALLERO & CRONOLOGÍA                -->
+        <!-- ============================================================== -->
+        <section id="tab-palmares" role="tabpanel" aria-labelledby="tab-btn-palmares"
+                 class="tab-pane {{ 'active' if active_tab_key == 'palmares' else '' }}"
+                 {% if active_tab_key != 'palmares' %}hidden{% endif %}>
+            {% set po = data.palmares_oficial %}
+
+            <!-- VITRINA DE COMPETICIONES Y VIGENTES CAMPEONES -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">
+                            <i class="fa-solid fa-crown" style="color:#fbbf24;"></i> Vigentes Campeones por Competición
+                        </h2>
+                        <p class="card-subtitle">
+                            {{ po.total_titulos }} títulos oficiales entregados entre {{ po.total_clubes_campeones }} clubes • Líder del medallero: {{ po.lider_medallero_str }}
+                        </p>
+                    </div>
+                    <span class="card-tag-muted">Curso actual: {{ po.temporada_actual_nombre }}</span>
+                </div>
+
+                <div class="palmares-competitions-grid">
+                    {% for comp in po.vitrina %}
+                    <div class="comp-vitrina-card" style="--comp-accent: {{ comp.color }};">
+                        <div class="comp-card-top">
+                            <img src="{{ comp.icono_trofeo }}" class="comp-trophy-thumb" alt="{{ comp.nombre }}" onerror="this.src='/static/escudos/default.png'">
+                            <div>
+                                <div class="comp-cat-label">{{ comp.cat }}</div>
+                                <h3 class="comp-name">{{ comp.emoji }} {{ comp.nombre }}</h3>
+                            </div>
+                        </div>
+
+                        <div class="comp-reigning-box">
+                            <div class="comp-reigning-club">
+                                <img src="{{ comp.vigente_escudo }}" alt="{{ comp.vigente_nombre }}" onerror="this.src='/static/escudos/default.png'">
+                                <div>
+                                    {% if comp.vigente_id %}
+                                    <a href="/equipo/{{ comp.vigente_id }}" class="rec-entity-link"><strong>{{ comp.vigente_nombre }}</strong></a>
+                                    {% else %}
+                                    <strong>{{ comp.vigente_nombre }}</strong>
+                                    {% endif %}
+                                    <div style="font-size:0.73rem;color:#94a3b8;">{{ comp.vigente_temporada }}</div>
+                                </div>
+                            </div>
+                            {% if comp.url %}
+                            <a href="{{ comp.url }}" class="btn-tool" style="text-decoration:none;padding:5px 10px;font-size:0.74rem;">Ver torneo →</a>
+                            {% endif %}
+                        </div>
+
+                        <div class="comp-card-foot">
+                            <span>Rey de copas: <strong style="color:#fde68a;">{{ comp.rey_copas }}</strong></span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- MEDALLERO HISTÓRICO + GRÁFICO CHART.JS -->
+            <div class="palmares-analytics-grid">
+                <article class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-chart-bar" style="color:#fbbf24;"></i> Distribución del Medallero</h3>
+                        <span class="card-tag-muted">{{ po.medallero|length }} clubes</span>
+                    </div>
+                    <div class="chart-canvas-box">
+                        <canvas id="palmaresMedalleroChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fa-solid fa-award" style="color:#fbbf24;"></i> Medallero Oficial {{ site_name }}</h3>
+                        <span class="card-tag-muted">Total histórico</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Club</th>
+                                    <th>1ª</th>
+                                    <th>Rey</th>
+                                    <th>Sup</th>
+                                    <th>Fed</th>
+                                    <th>2ª</th>
+                                    <th>Reg</th>
+                                    <th>Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for m in po.medallero %}
+                                <tr>
+                                    <td><span class="rank-badge rank-{{ m.pos }}">{{ m.pos }}</span></td>
+                                    <td>
+                                        <a href="/equipo/{{ m.id }}" class="crono-cell-club" title="{{ m.conquistas|join(' • ') }}">
+                                            <img src="{{ m.escudo }}" alt="{{ m.nombre }}" onerror="this.src='/static/escudos/default.png'">
+                                            <span>{{ m.nombre }}</span>
+                                        </a>
+                                    </td>
+                                    <td>{{ m.primera }}</td>
+                                    <td>{{ m.rey }}</td>
+                                    <td>{{ m.supercopa }}</td>
+                                    <td>{{ m.federacion }}</td>
+                                    <td>{{ m.segunda }}</td>
+                                    <td>{{ m.regional }}</td>
+                                    <td><span class="stat-highlight val-gold">{{ m.total }} 🏆</span></td>
+                                    <td>
+                                        <button type="button" class="btn-tool btn-open-vitrina-club" data-club-id="{{ m.id }}" style="padding:4px 9px;font-size:0.72rem;">
+                                            Vitrina
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+
+            <!-- CRONOLOGÍA POR TEMPORADA -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fa-solid fa-timeline" style="color:#38bdf8;"></i> Cronología de Campeones por Temporada</h3>
+                    <span class="card-tag-muted">{{ po.cronologico|length }} ediciones</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Temporada</th>
+                                <th>Estado</th>
+                                <th>👑 Primera</th>
+                                <th>🥈 Segunda</th>
+                                <th>🏆 Copa Rey</th>
+                                <th>⚡ Supercopa</th>
+                                <th>🛡️ Federación</th>
+                                <th>🌍 Regional</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ed in po.cronologico %}
+                            <tr>
+                                <td>
+                                    <strong>{{ ed.nombre }}</strong>
+                                    <div style="font-size:0.72rem;color:#94a3b8;">{{ ed.etiqueta }}</div>
+                                </td>
+                                <td>
+                                    <span class="season-status-pill {{ 'is-live' if ed.estado == 'En Curso' else 'is-done' }}">
+                                        {{ ed.estado }}
+                                    </span>
+                                </td>
+                                {% for ckey in ['primera', 'segunda', 'rey', 'supercopa', 'federacion', 'regional'] %}
+                                {% set champ = ed.campeones[ckey] if ed.campeones else none %}
+                                <td>
+                                    {% if champ %}
+                                    <a href="/equipo/{{ champ.id }}" class="crono-cell-club">
+                                        <img src="{{ champ.escudo }}" alt="{{ champ.nombre }}" onerror="this.src='/static/escudos/default.png'">
+                                        <span>{{ champ.nombre }}</span>
+                                    </a>
+                                    {% else %}
+                                    <span class="crono-pending">Por definir</span>
+                                    {% endif %}
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 5: COMPARADOR HISTÓRICO DE CAMPEONES                       -->
+        <!-- ============================================================== -->
+        <section id="tab-campeones" role="tabpanel" aria-labelledby="tab-btn-campeones"
+                 class="tab-pane {{ 'active' if active_tab_key == 'campeones' else '' }}"
+                 {% if active_tab_key != 'campeones' %}hidden{% endif %}>
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">
+                            <i class="fa-solid fa-scale-balanced" style="color: #fbbf24;"></i> Comparador Histórico de Campeones de la {{ site_name }}
+                        </h2>
+                        <p class="card-subtitle">
+                            Enfrenta cara a cara a los campeones históricos ponderando rendimiento por partido, potencia ofensiva y solidez defensiva.
+                        </p>
+                    </div>
+
+                    {% if data.campeones_historicos|length >= 2 %}
+                    <div class="comparador-controls">
+                        <select id="sel-champ-a" class="rec-select" aria-label="Seleccionar Campeón A">
+                            {% for c in data.campeones_historicos %}
+                            <option value="{{ c.id }}" {% if loop.index == 1 %}selected{% endif %}>
+                                {{ c.club_nombre }} ({{ c.temporada_nombre }}) — {{ c.titulo }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <span style="font-weight:900;color:#fbbf24;">VS</span>
+                        <select id="sel-champ-b" class="rec-select" aria-label="Seleccionar Campeón B">
+                            {% for c in data.campeones_historicos %}
+                            <option value="{{ c.id }}" {% if loop.index == 2 %}selected{% endif %}>
+                                {{ c.club_nombre }} ({{ c.temporada_nombre }}) — {{ c.titulo }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if data.campeones_historicos|length >= 2 %}
+                <!-- PRESETS RÁPIDOS DE DUELO -->
+                <div class="comparador-presets">
+                    <span class="preset-label">Duelos rápidos:</span>
+                    <button type="button" class="filter-pill duel-preset-btn active" data-preset="liga">Campeones de Liga</button>
+                    <button type="button" class="filter-pill duel-preset-btn" data-preset="segunda">2ª División</button>
+                    <button type="button" class="filter-pill duel-preset-btn" data-preset="rey">Copa del Rey</button>
+                    <button type="button" class="filter-pill duel-preset-btn" data-preset="federacion">Copa Federación</button>
+                    <button type="button" class="filter-pill duel-preset-btn" data-preset="supercopa">Supercampeones</button>
+                    <button type="button" class="filter-pill duel-preset-btn" data-preset="ataque_defensa">Mejor Ataque vs Mejor Defensa</button>
+                    <button type="button" id="btnCopyDuel" class="btn-tool" style="margin-left:auto;">
+                        <i class="fa-solid fa-copy"></i> Copiar comparativa
+                    </button>
+                </div>
+
+                <!-- CARA A CARA DE CAMPEONES -->
+                {% set ch_a = data.campeones_historicos[0] %}
+                {% set ch_b = data.campeones_historicos[1] %}
+                <div class="champions-duel">
+                    <!-- EQUIPO A -->
+                    <article class="champ-card" id="card-champ-a">
+                        <span class="champ-winner-tag"><i class="fa-solid fa-crown"></i> Ventaja en el duelo</span>
+                        <img src="{{ ch_a.escudo }}" class="champ-crest" id="crest-champ-a" alt="{{ ch_a.club_nombre }}" onerror="this.src='/static/escudos/default.png'">
+                        <h3 class="champ-title-serif">
+                            <a href="/equipo/{{ ch_a.club_id }}" id="link-champ-a" class="rec-entity-link"><span id="nom-champ-a">{{ ch_a.club_nombre }}</span></a>
+                        </h3>
+                        <div class="champ-subtitle-badge" style="color:#fbbf24;" id="tit-champ-a">{{ ch_a.titulo }}</div>
+                        <p class="champ-desc" id="desc-champ-a">{{ ch_a.descripcion }}</p>
+
+                        <div class="champ-dossier">
+                            <div class="dossier-chip">
+                                <div class="dossier-chip-lbl">Balance V-E-D</div>
+                                <div class="dossier-chip-val" id="dos-ved-a">{{ ch_a.victorias }}V - {{ ch_a.empates }}E - {{ ch_a.derrotas }}D ({{ ch_a.partidos }} PJ)</div>
+                            </div>
+                            <div class="dossier-chip">
+                                <div class="dossier-chip-lbl">Diferencial</div>
+                                <div class="dossier-chip-val" id="dos-dg-a">+{{ ch_a.dif_goles }}</div>
+                            </div>
+                            <div class="dossier-chip">
+                                <div class="dossier-chip-lbl">Goleador Estrella</div>
+                                <div class="dossier-chip-val" id="dos-goleador-a">{{ ch_a.goleador_estrella }}</div>
+                            </div>
+                            <div class="dossier-chip">
+                                <div class="dossier-chip-lbl">Portero &amp; Técnico</div>
+                                <div class="dossier-chip-val" id="dos-portero-a">{{ ch_a.portero_titular }} • {{ ch_a.entrenador }}</div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <div class="duel-vs" aria-hidden="true">VS</div>
+
+                    <!-- EQUIPO B -->
+                    <article class="champ-card" id="card-champ-b">
+                        <span class="champ-winner-tag"><i class="fa-solid fa-crown"></i> Ventaja en el duelo</span>
+                        <img src="{{ ch_b.escudo }}" class="champ-crest" id="crest-champ-b" alt="{{ ch_b.club_nombre }}" onerror="this.src='/static/escudos/default.png'">
+                        <h3 class="champ-title-serif">
+                            <a href="/equipo/{{ ch_b.club_id }}" id="link-champ-b" class="rec-entity-link"><span id="nom-champ-b">{{ ch_b.club_nombre }}</span></a>
+                        </h3>
+                        <div class="champ-subtitle-badge" style="color:#38bdf8;" id="tit-champ-b">{{ ch_b.titulo }}</div>
+                        <p class="champ-desc" id="desc-champ-b">{{ ch_b.descripcion }}</p>
+
+                        <div class="champ-dossier">
+                            <div class="dossier-chip">
+                                <div class="dossier-chip-lbl">Balance V-E-D</div>
+                                <div class="dossier-chip-val" id="dos-ved-b">{{ ch_b.victorias }}V - {{ ch_b.empates }}E - {{ ch_b.derrotas }}D ({{ ch_b.partidos }} PJ)</div>
+                            </div>
+                            <div class="dossier-chip">
+                                <div class="dossier-chip-lbl">Diferencial</div>
+                                <div class="dossier-chip-val" id="dos-dg-b">+{{ ch_b.dif_goles }}</div>
+                            </div>
+                            <div class="dossier-chip">
+                                <div class="dossier-chip-lbl">Goleador Estrella</div>
+                                <div class="dossier-chip-val" id="dos-goleador-b">{{ ch_b.goleador_estrella }}</div>
+                            </div>
+                            <div class="dossier-chip">
+                                <div class="dossier-chip-lbl">Portero &amp; Técnico</div>
+                                <div class="dossier-chip-val" id="dos-portero-b">{{ ch_b.portero_titular }} • {{ ch_b.entrenador }}</div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- BARRAS COMPARATIVAS + RADAR CHART.JS -->
+                <div class="duel-analytics-grid">
+                    <div class="metrics-panel">
+                        <h4 class="metrics-panel-title">
+                            <i class="fa-solid fa-chart-simple" style="color: #fbbf24;"></i> Balance Estadístico Comparado
+                        </h4>
+
+                        <!-- 1. PUNTOS / VICTORIAS -->
+                        <div class="metric-row">
+                            <div class="metric-labels">
+                                <span id="label-pts-a" class="metric-val-a">{{ ch_a.puntos }} pts</span>
+                                <span class="metric-center-label">Puntos / Victorias en Torneo</span>
+                                <span id="label-pts-b" class="metric-val-b">{{ ch_b.puntos }} pts</span>
+                            </div>
+                            <div class="metric-bar-wrap">
+                                <div class="metric-bar-a" id="bar-pts-a" style="width: 50%;"></div>
+                                <div class="metric-bar-b" id="bar-pts-b" style="width: 50%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- 2. EFECTIVIDAD % -->
+                        <div class="metric-row">
+                            <div class="metric-labels">
+                                <span id="label-efec-a" class="metric-val-a">{{ ch_a.efectividad_pct }}%</span>
+                                <span class="metric-center-label">Efectividad de Puntos (%)</span>
+                                <span id="label-efec-b" class="metric-val-b">{{ ch_b.efectividad_pct }}%</span>
+                            </div>
+                            <div class="metric-bar-wrap">
+                                <div class="metric-bar-a" id="bar-efec-a" style="width: 50%;"></div>
+                                <div class="metric-bar-b" id="bar-efec-b" style="width: 50%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- 3. GOLES A FAVOR -->
+                        <div class="metric-row">
+                            <div class="metric-labels">
+                                <span id="label-gf-a" class="metric-val-a">{{ ch_a.goles_favor }} GF</span>
+                                <span class="metric-center-label">Potencia Ofensiva (GF por partido)</span>
+                                <span id="label-gf-b" class="metric-val-b">{{ ch_b.goles_favor }} GF</span>
+                            </div>
+                            <div class="metric-bar-wrap">
+                                <div class="metric-bar-a" id="bar-gf-a" style="width: 50%;"></div>
+                                <div class="metric-bar-b" id="bar-gf-b" style="width: 50%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- 4. SOLIDEZ DEFENSIVA (MENOS GC/P = MAYOR VENTAJA) -->
+                        <div class="metric-row">
+                            <div class="metric-labels">
+                                <span id="label-gc-a" class="metric-val-a">{{ ch_a.goles_contra }} GC</span>
+                                <span class="metric-center-label">Solidez Defensiva (menor GC/partido)</span>
+                                <span id="label-gc-b" class="metric-val-b">{{ ch_b.goles_contra }} GC</span>
+                            </div>
+                            <div class="metric-bar-wrap">
+                                <div class="metric-bar-a" id="bar-gc-a" style="width: 50%;"></div>
+                                <div class="metric-bar-b" id="bar-gc-b" style="width: 50%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- 5. DIFERENCIAL DE GOLES -->
+                        <div class="metric-row">
+                            <div class="metric-labels">
+                                <span id="label-dg-a" class="metric-val-a">+{{ ch_a.dif_goles }}</span>
+                                <span class="metric-center-label">Margen de Dominio (DG por partido)</span>
+                                <span id="label-dg-b" class="metric-val-b">+{{ ch_b.dif_goles }}</span>
+                            </div>
+                            <div class="metric-bar-wrap">
+                                <div class="metric-bar-a" id="bar-dg-a" style="width: 50%;"></div>
+                                <div class="metric-bar-b" id="bar-dg-b" style="width: 50%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="duel-verdict-banner">
+                            <i class="fa-solid fa-gavel"></i>
+                            <span id="duel-verdict-text">Calculando veredicto comparativo...</span>
+                        </div>
+                    </div>
+
+                    <div class="metrics-panel">
+                        <h4 class="metrics-panel-title">
+                            <i class="fa-solid fa-spider" style="color: #38bdf8;"></i> Perfil Radar de Campeones
+                        </h4>
+                        <div class="chart-canvas-box chart-canvas-box--radar">
+                            <canvas id="duelRadarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="trophy-empty-state">
+                    <i class="fa-solid fa-scale-balanced" style="font-size:2.4rem;color:#475569;margin-bottom:10px;"></i>
+                    <p>Se necesitan al menos dos campeones históricos registrados para activar el comparador.</p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="recToast" class="rec-toast" role="status" aria-live="polite">
+        <i class="fa-solid fa-circle-check" style="color:#fbbf24;"></i>
+        <span id="recToastText"></span>
+    </div>
+
+    <script id="records-bootstrap-data" type="application/json">
+        {{ {
+            "campeones": data.campeones_historicos,
+            "clubes": data.clubes_vitrina,
+            "medallero": data.palmares_oficial.medallero if data.palmares_oficial else [],
+            "rankings": data.rankings_leyendas,
+            "initialTab": active_tab_key,
+            "initialClub": club_seleccionado|default('')
+        }|tojson }}
+    </script>
+    <script src="/static/records.js?v=4"></script>
+
+    {% include '_footer.html' %}
+</body>
+</html>

@@ -1,0 +1,26 @@
+========================================================================
+CARPETA DE AUDIOS Y LOCUCIONES DE JUGADAS (RADIO / EFECTOS REALES)
+========================================================================
+
+Si deseas que la retransmisión reproduzca locuciones de radio reales grabadas
+(por ejemplo, audios de Carrusel Deportivo, Tiempo de Juego, clips de locutores
+reales en MP3 o WAV), puedes colocar aquí los archivos con los siguientes nombres:
+
+1. gol.mp3          -> Canto de Gol de radio / locutor eufórico
+2. penalti.mp3      -> Narración de penalti / pena máxima
+3. roja.mp3         -> Locución de expulsión / tarjeta roja directa
+4. amarilla.mp3     -> Locución de tarjeta amarilla
+5. corner.mp3       -> Locución de saque de esquina al área
+6. cambio.mp3       -> Sonido / locución de sustitución
+7. lesion.mp3       -> Locución de asistencia médica / lesión
+8. descanso.mp3     -> Locución de final del primer tiempo
+9. final.mp3        -> Locución de final de partido
+
+FORMATOS RECOMENDADOS:
+- Formato: MP3 o WAV (44.1 kHz / Estéreo)
+- Duración sugerida: entre 2 y 6 segundos
+
+Si no se añade un archivo MP3 para alguna jugada, el sistema utilizará
+el motor de locución neuronal con modulación radiofónica y efectos
+acústicos de estadio (rugido de gol, silbato arbitral, sirena y megafonía).
+

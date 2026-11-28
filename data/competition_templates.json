@@ -1,0 +1,219 @@
+{
+  "plantillas": [
+    {
+      "id": "tpl_primera",
+      "nombre": "Primera División",
+      "categoria_label": "Máxima Categoría",
+      "tag_corta": "Liga",
+      "tipo": "liga",
+      "descripcion": "La élite del fútbol virtual. 16 clubes compiten durante 30 jornadas a doble vuelta por el título, con descenso directo (15º–16º) y Playout de permanencia (13º vs 14º).",
+      "tema": "crimson",
+      "trofeo": "/static/trofeos/primera.png",
+      "is_builtin": true,
+      "formato": {
+        "num_equipos": 16,
+        "vueltas": "ida_vuelta",
+        "total_jornadas": 30,
+        "generar_calendario_ahora": true,
+        "tiene_descensos": true,
+        "descensos": {
+          "directos_posiciones": [
+            15,
+            16
+          ],
+          "tiene_playout": true,
+          "playout_posiciones": [
+            13,
+            14
+          ],
+          "playout_formato": "ida_vuelta"
+        },
+        "tiene_ascensos": false,
+        "ascensos": {
+          "directos_posiciones": [],
+          "tiene_playoff": false,
+          "playoff_posiciones": [],
+          "playoff_libran_primera_fase": [],
+          "playoff_juegan_primera_fase": [],
+          "playoff_emparejamiento": "mejor_vs_peor",
+          "playoff_formato": "ida_vuelta"
+        }
+      }
+    },
+    {
+      "id": "tpl_segunda",
+      "nombre": "Segunda División",
+      "categoria_label": "Categoría de Plata",
+      "tag_corta": "Liga",
+      "tipo": "liga",
+      "descripcion": "La batalla por alcanzar la máxima categoría. 16 clubes a 30 jornadas con 2 plazas de ascenso directo (1º y 2º) y Playoff de ascenso (3º–8º, librando 3º y 4º la 1ª fase).",
+      "tema": "cyan",
+      "trofeo": "/static/trofeos/liga.png",
+      "is_builtin": true,
+      "formato": {
+        "num_equipos": 16,
+        "vueltas": "ida_vuelta",
+        "total_jornadas": 30,
+        "generar_calendario_ahora": true,
+        "tiene_descensos": false,
+        "descensos": {
+          "directos_posiciones": [],
+          "tiene_playout": false,
+          "playout_posiciones": [],
+          "playout_formato": "partido_unico"
+        },
+        "tiene_ascensos": true,
+        "ascensos": {
+          "directos_posiciones": [
+            1,
+            2
+          ],
+          "tiene_playoff": true,
+          "playoff_posiciones": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "playoff_libran_primera_fase": [
+            3,
+            4
+          ],
+          "playoff_juegan_primera_fase": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "playoff_emparejamiento": "mejor_vs_peor",
+          "playoff_formato": "ida_vuelta"
+        }
+      }
+    },
+    {
+      "id": "tpl_rey",
+      "nombre": "Copa del Rey",
+      "categoria_label": "Torneo del KO",
+      "tag_corta": "Copa KO",
+      "tipo": "copa",
+      "descripcion": "El torneo copero por excelencia. Cruces directos a partido único por sorteo puro desde Octavos de Final hasta la Gran Final.",
+      "tema": "amber",
+      "trofeo": "/static/trofeos/rey.png",
+      "is_builtin": true,
+      "formato": {
+        "subtipo_copa": "eliminatoria_pura",
+        "num_equipos": 16,
+        "fase_grupos": null,
+        "eliminatorias": {
+          "rondas": [
+            "Octavos",
+            "Cuartos",
+            "Semifinales",
+            "Final"
+          ],
+          "formato_partido": "partido_unico",
+          "final_partido_unico": true,
+          "determinacion_cruces": "sorteo_puro",
+          "esquema_prefijado": "mundial"
+        },
+        "sorteo_inicial": "mas_adelante"
+      }
+    },
+    {
+      "id": "tpl_federacion",
+      "nombre": "Copa Federación",
+      "categoria_label": "Formato Europeo",
+      "tag_corta": "Mixto",
+      "tipo": "copa",
+      "descripcion": "Los 32 clubes de 1ª y 2ª División en una Fase Liga única de 8 jornadas, seguida de ronda previa (9º al 24º) y cuadro eliminatorio a Ida y Vuelta.",
+      "tema": "teal",
+      "trofeo": "/static/trofeos/federacion.png",
+      "is_builtin": true,
+      "formato": {
+        "subtipo_copa": "grupos_eliminatoria",
+        "num_equipos": 32,
+        "fase_grupos": {
+          "equipos_por_grupo": 32,
+          "num_grupos": 1,
+          "modalidad_jornadas": "jornadas_fijas",
+          "jornadas_fijas": 8,
+          "clasificados_por_grupo": 24,
+          "mejores_terceros": 0
+        },
+        "eliminatorias": {
+          "rondas": [
+            "Previa",
+            "Octavos",
+            "Cuartos",
+            "Semifinales",
+            "Final"
+          ],
+          "formato_partido": "ida_vuelta",
+          "final_partido_unico": true,
+          "determinacion_cruces": "prefijado",
+          "esquema_prefijado": "clasificacion_general"
+        },
+        "sorteo_inicial": "mas_adelante"
+      }
+    },
+    {
+      "id": "tpl_regional",
+      "nombre": "Copa Regional",
+      "categoria_label": "Orgullo y Rivalidad",
+      "tag_corta": "Copa KO",
+      "tipo": "copa",
+      "descripcion": "Duelos de máxima tensión competitiva en eliminatoria directa a partido único desde Octavos de Final hasta la Final.",
+      "tema": "orange",
+      "trofeo": "/static/trofeos/regional.png",
+      "is_builtin": true,
+      "formato": {
+        "subtipo_copa": "eliminatoria_pura",
+        "num_equipos": 16,
+        "fase_grupos": null,
+        "eliminatorias": {
+          "rondas": [
+            "Octavos",
+            "Cuartos",
+            "Semifinales",
+            "Final"
+          ],
+          "formato_partido": "partido_unico",
+          "final_partido_unico": true,
+          "determinacion_cruces": "sorteo_puro",
+          "esquema_prefijado": "mundial"
+        },
+        "sorteo_inicial": "mas_adelante"
+      }
+    },
+    {
+      "id": "tpl_supercopa",
+      "nombre": "Supercopa Visual ESMS",
+      "categoria_label": "Duelo de Campeones",
+      "tag_corta": "Finales",
+      "tipo": "copa",
+      "descripcion": "El torneo que abre el palmarés enfrentando a los campeones y mejores clasificados desde Cuartos de Final hasta la Gran Final.",
+      "tema": "indigo",
+      "trofeo": "/static/trofeos/supercopa.png",
+      "is_builtin": true,
+      "formato": {
+        "subtipo_copa": "eliminatoria_pura",
+        "num_equipos": 8,
+        "fase_grupos": null,
+        "eliminatorias": {
+          "rondas": [
+            "Cuartos",
+            "Semifinales",
+            "Final"
+          ],
+          "formato_partido": "partido_unico",
+          "final_partido_unico": true,
+          "determinacion_cruces": "prefijado",
+          "esquema_prefijado": "clasificacion_general"
+        },
+        "sorteo_inicial": "mas_adelante"
+      }
+    }
+  ]
+}

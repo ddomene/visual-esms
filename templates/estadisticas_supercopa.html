@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo or 'Centro de Estadísticas' }} — {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --surface-hover: #f1f5f9;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+            
+            /* Metales de Podio */
+            --gold: #f59e0b;
+            --gold-light: #fef3c7;
+            --silver: #64748b;
+            --silver-light: #f1f5f9;
+            --bronze: #b45309;
+            --bronze-light: #ffedd5;
+            
+            /* Colores dinámicos de Competición */
+            --comp-main: {{ color_main or '#2563eb' }};
+            --comp-dark: {{ color_dark or '#1e3a8a' }};
+            --comp-light: {{ color_light or '#dbeafe' }};
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* =========================================================
+           1. HERO BANNER PRINCIPAL CON IDENTIDAD DE LA COMPETICIÓN
+           ========================================================= */
+        .stats-hero-banner {
+            background: linear-gradient(135deg, #090d16 0%, #0f172a 60%, var(--comp-dark) 100%);
+            color: #ffffff;
+            padding: 40px 0 34px 0;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 3px solid var(--comp-main);
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.4);
+        }
+
+        .stats-hero-banner::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: 8%;
+            width: 380px;
+            height: 380px;
+            background: radial-gradient(circle, var(--comp-main) 0%, transparent 68%);
+            opacity: 0.18;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .comp-tag-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .btn-volver-comp {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff !important;
+            text-decoration: none !important;
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-volver-comp:hover {
+            background: #ffffff;
+            color: var(--primary) !important;
+            transform: translateY(-1.5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero-main-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: -0.6px;
+            line-height: 1.15;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .hero-subtitle {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            max-width: 680px;
+            margin-bottom: 28px;
+        }
+
+        /* SPOTLIGHT DE LÍDERES EN EL HERO */
+        .hero-spotlight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .spotlight-leader-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .spotlight-leader-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .spotlight-icon-wrap {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .sp-icon-gol { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; }
+        .sp-icon-asis { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; }
+        .sp-icon-sav { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); color: #ffffff; }
+        .sp-icon-mvp { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; }
+
+        .spotlight-info-wrap {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .spotlight-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #94a3b8;
+            margin-bottom: 2px;
+        }
+
+        .spotlight-player-name {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+
+        .spotlight-meta-sub {
+            font-size: 0.74rem;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 3px;
+        }
+
+        .spotlight-meta-sub img {
+            width: 16px;
+            height: 16px;
+            object-fit: contain;
+        }
+
+        .spotlight-val-badge {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 4px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           2. BARRA DE CONTROL (FILTRO DE CATEGORÍAS + BUSCADOR)
+           ========================================================= */
+        .stats-control-section {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 18px 0;
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+        }
+
+        .control-flex-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .category-tabs-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .cat-tab-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .cat-tab-btn:hover {
+            background: #f8fafc;
+            color: var(--primary);
+            border-color: #cbd5e1;
+        }
+
+        .cat-tab-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+        }
+
+        .search-box-wrap {
+            position: relative;
+            min-width: 280px;
+        }
+
+        .search-box-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        .stat-search-input {
+            width: 100%;
+            padding: 8px 14px 8px 36px;
+            font-size: 0.84rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .stat-search-input:focus {
+            background: #ffffff;
+            border-color: var(--comp-main);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        /* =========================================================
+           3. GRID DE RANKINGS Y TARJETAS PULIDAS
+           ========================================================= */
+        .main-stats-container {
+            padding: 34px 0 60px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 24px;
+        }
+
+        .stat-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -4px rgba(15, 23, 42, 0.09);
+            border-color: #cbd5e1;
+        }
+
+        .stat-card.is-hidden {
+            display: none !important;
+        }
+
+        /* CABECERA DE CADA TARJETA */
+        .stat-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        }
+
+        .stat-icon-wrapper {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+            border: 1px solid transparent;
+        }
+
+        .stat-header-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .stat-card-title {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+
+        .stat-card-subtitle {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .stat-header-pill {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            background: #ffffff;
+            border: 1px solid var(--border);
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* PODIO DEL LÍDER #1 */
+        .leader-podium-box {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-bottom: 1px solid #fde68a;
+            padding: 16px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .podium-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #b45309;
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .podium-body {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .podium-shield-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 2px solid #fbbf24;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25);
+            transition: transform 0.2s ease;
+        }
+
+        .podium-shield-wrap:hover {
+            transform: scale(1.08);
+        }
+
+        .podium-shield-wrap img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        .podium-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .podium-name-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .podium-player-name {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #78350f;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .podium-team-link {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #92400e;
+            text-decoration: none;
+            display: block;
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .podium-team-link:hover {
+            text-decoration: underline;
+        }
+
+        .podium-meta-line {
+            font-size: 0.7rem;
+            color: #b45309;
+            font-weight: 600;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .podium-score-wrap {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .podium-score-val {
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1;
+            display: block;
+            letter-spacing: -0.5px;
+        }
+
+        .podium-score-unit {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #92400e;
+            letter-spacing: 0.4px;
+        }
+
+        /* LISTADO DE PUESTOS 2º AL 10º CON BARRA RELATIVA */
+        .ranking-rows-container {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .ranking-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 18px;
+            border-bottom: 1px solid var(--border-light);
+            position: relative;
+            transition: background-color 0.15s ease;
+        }
+
+        .ranking-row:last-child {
+            border-bottom: none;
+        }
+
+        .ranking-row:hover {
+            background-color: #f8fafc;
+        }
+
+        .row-rank-col {
+            width: 22px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .rank-medal {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .medal-silver {
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+            box-shadow: 0 2px 4px rgba(100, 116, 139, 0.3);
+        }
+
+        .medal-bronze {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            box-shadow: 0 2px 4px rgba(180, 83, 9, 0.3);
+        }
+
+        .rank-num {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #94a3b8;
+        }
+
+        .row-team-shield {
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            text-decoration: none;
+            transition: transform 0.15s ease;
+        }
+
+        .row-team-shield:hover {
+            transform: scale(1.15);
+        }
+
+        .row-team-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        .row-player-col {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .row-name-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .row-player-name {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* PÍLDORAS DE POSICIÓN */
+        .pos-badge, .pos-badge-sm {
+            display: inline-block;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 4px;
+            line-height: 1;
+            letter-spacing: 0.3px;
+        }
+
+        .pos-badge { font-size: 0.65rem; padding: 3px 6px; }
+        .pos-badge-sm { font-size: 0.6rem; padding: 2px 5px; }
+
+        .pos-fw { background: #ffe4e6; color: #be123c; border: 1px solid #fecdd3; }
+        .pos-mf { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .pos-df { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .pos-gk { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+
+        /* BARRA RELATIVA DE PROGRESO */
+        .row-bar-track {
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .row-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        .row-val-col {
+            flex-shrink: 0;
+            text-align: right;
+            padding-left: 8px;
+        }
+
+        .row-stat-val {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--primary);
+            background: #f1f5f9;
+            padding: 3px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            min-width: 38px;
+            text-align: center;
+        }
+
+        /* ESTADO VACÍO EN TARJETA */
+        .stat-card-empty {
+            padding: 36px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .stat-card-empty i {
+            font-size: 2rem;
+            color: #cbd5e1;
+        }
+
+        .stat-card-empty p {
+            font-size: 0.84rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .hero-main-title { font-size: 1.7rem; }
+            .control-flex-wrapper { flex-direction: column; align-items: stretch; }
+            .search-box-wrap { width: 100%; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR GLOBAL Y TICKER DE CLUBES -->
+    {% include '_header_nav.html' %}
+
+    <!-- MACRO REUTILIZABLE PARA TARJETAS DE RANKING -->
+    {% macro render_stat_card(card_id, card_category, card_icon, card_title, card_subtitle, metric_key, metric_unit, badge_color, players) %}
+    {% set top_player = (players|first) if players else none %}
+    {% set top_val = top_player[metric_key] if (top_player and top_player[metric_key]) else 1 %}
+
+    <div class="stat-card {{ card_category }}" id="card-{{ card_id }}">
+        <div class="stat-header">
+            <div class="stat-icon-wrapper" style="background: {{ badge_color }}18; color: {{ badge_color }}; border-color: {{ badge_color }}33;">
+                <i class="{{ card_icon }}"></i>
+            </div>
+            <div class="stat-header-text">
+                <h4 class="stat-card-title">{{ card_title }}</h4>
+                <span class="stat-card-subtitle">{{ card_subtitle }}</span>
+            </div>
+            <span class="stat-header-pill">{{ players|length }} en Top</span>
+        </div>
+
+        {% if players and players|length > 0 %}
+            <!-- PODIO DEL LÍDER #1 -->
+            <div class="leader-podium-box">
+                <div class="podium-badge"><i class="fas fa-crown"></i> 1º LÍDER</div>
+                <div class="podium-body">
+                    {% if top_player.equipo %}
+                    <a href="/equipo/{{ top_player.equipo.codigo }}" class="podium-shield-wrap" title="{{ top_player.equipo.nombre }}">
+                        <img src="/static/escudos/{{ top_player.equipo.escudo }}" alt="{{ top_player.equipo.nombre }}" onerror="this.src='https://placehold.co/44x44?text=🛡️'">
+                    </a>
+                    {% endif %}
+                    <div class="podium-info">
+                        <div class="podium-name-row">
+                            <span class="podium-player-name">{{ top_player.nombre|replace('_', ' ') }}</span>
+                            {% if top_player.posicion %}
+                            <span class="pos-badge pos-{{ top_player.posicion|lower }}">{{ top_player.posicion }}</span>
+                            {% endif %}
+                        </div>
+                        {% if top_player.equipo %}
+                        <a href="/equipo/{{ top_player.equipo.codigo }}" class="podium-team-link">
+                            {{ top_player.equipo.nombre }}
+                        </a>
+                        {% endif %}
+                        <div class="podium-meta-line">
+                            <span><i class="fas fa-clock"></i> {{ top_player.minutos }}'</span>
+                            {% if top_player.partidos %}<span>• {{ top_player.partidos }} PJ</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="podium-score-wrap">
+                        <span class="podium-score-val" style="color: {{ badge_color }};">{{ top_player[metric_key] }}</span>
+                        <span class="podium-score-unit">{{ metric_unit }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FILAS 2º AL 10º CON BARRA VISUAL -->
+            {% if players|length > 1 %}
+            <div class="ranking-rows-container">
+                {% for j in players[1:] %}
+                {% set pct = ((j[metric_key] / top_val) * 100)|round|int if top_val > 0 else 0 %}
+                <div class="ranking-row" data-name="{{ j.nombre|lower|replace('_', ' ') }} {{ j.equipo.nombre|lower if j.equipo else '' }}">
+                    <div class="row-rank-col">
+                        {% if loop.index == 1 %}
+                            <span class="rank-medal medal-silver" title="2º Lugar">2</span>
+                        {% elif loop.index == 2 %}
+                            <span class="rank-medal medal-bronze" title="3º Lugar">3</span>
+                        {% else %}
+                            <span class="rank-num">{{ loop.index + 2 }}</span>
+                        {% endif %}
+                    </div>
+
+                    {% if j.equipo %}
+                    <a href="/equipo/{{ j.equipo.codigo }}" class="row-team-shield" title="{{ j.equipo.nombre }}">
+                        <img src="/static/escudos/{{ j.equipo.escudo }}" alt="{{ j.equipo.nombre }}" onerror="this.src='https://placehold.co/26x26?text=🛡️'">
+                    </a>
+                    {% endif %}
+
+                    <div class="row-player-col">
+                        <div class="row-name-line">
+                            <span class="row-player-name">{{ j.nombre|replace('_', ' ') }}</span>
+                            {% if j.posicion %}
+                            <span class="pos-badge-sm pos-{{ j.posicion|lower }}">{{ j.posicion }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="row-bar-track">
+                            <div class="row-bar-fill" style="width: {{ pct }}%; background: {{ badge_color }};"></div>
+                        </div>
+                    </div>
+
+                    <div class="row-val-col">
+                        <span class="row-stat-val">{{ j[metric_key] }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="stat-card-empty">
+                <i class="fas fa-chart-line"></i>
+                <p>Sin registros en esta competición todavía</p>
+            </div>
+        {% endif %}
+    </div>
+    {% endmacro %}
+
+    <!-- =========================================================
+         HERO SECTION: BRANDING DE LA COMPETICIÓN Y TOP SPOTLIGHTS
+         ========================================================= -->
+    <header class="stats-hero-banner">
+        <div class="container">
+            <div class="hero-top-bar">
+                <div class="comp-tag-badge">
+                    <i class="fas {{ icono or 'fa-trophy' }}"></i>
+                    <span>{{ competicion_nombre or 'Temporada Oficial' }}</span>
+                </div>
+                {% if url_volver %}
+                <a href="{{ url_volver }}" class="btn-volver-comp">
+                    <i class="fas fa-arrow-left"></i> Volver a {{ competicion_nombre }}
+                </a>
+                {% endif %}
+            </div>
+
+            <h1 class="hero-main-title">{{ titulo or 'Centro de Estadísticas' }}</h1>
+            <p class="hero-subtitle">
+                Análisis exhaustivo de rendimiento en tiempo real: goleadores, asistentes, disciplina defensiva y puntos de experiencia del motor ESMS.
+            </p>
+
+            <!-- 4 LÍDERES DESTACADOS DEL HERO -->
+            {% set top_gol = (ranking.goleadores()|first) if ranking.goleadores() else none %}
+            {% set top_asis = (ranking.asistentes()|first) if ranking.asistentes() else none %}
+            {% set top_sav = (ranking.paradas()|first) if ranking.paradas() else none %}
+            {% set top_mvp = (ranking.mvp()|first) if ranking.mvp() else none %}
+
+            <div class="hero-spotlight-grid">
+                <!-- 1. PICHICHI -->
+                <a href="#card-goles" class="spotlight-leader-card" onclick="irACard('card-goles'); return false;">
+                    <div class="spotlight-icon-wrap sp-icon-gol"><i class="fas fa-bullseye"></i></div>
+                    <div class="spotlight-info-wrap">
+                        <div class="spotlight-label">Pichichi</div>
+                        <div class="spotlight-player-name">{{ top_gol.nombre|replace('_', ' ') if top_gol else 'Pendiente' }}</div>
+                        <div class="spotlight-meta-sub">
+                            {% if top_gol and top_gol.equipo %}
+                            <img src="/static/escudos/{{ top_gol.equipo.escudo }}" alt="{{ top_gol.equipo.nombre }}" onerror="this.style.display='none'">
+                            <span>{{ top_gol.equipo.nombre }}</span>
+                            {% else %}
+                            <span>Sin goles</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="spotlight-val-badge">{{ top_gol.goles ~ ' ⚽' if top_gol else '-' }}</span>
+                </a>
+
+                <!-- 2. ASISTENTE -->
+                <a href="#card-asistencias" class="spotlight-leader-card" onclick="irACard('card-asistencias'); return false;">
+                    <div class="spotlight-icon-wrap sp-icon-asis"><i class="fas fa-shoe-prints"></i></div>
+                    <div class="spotlight-info-wrap">
+                        <div class="spotlight-label">Máximo Asistente</div>
+                        <div class="spotlight-player-name">{{ top_asis.nombre|replace('_', ' ') if top_asis else 'Pendiente' }}</div>
+                        <div class="spotlight-meta-sub">
+                            {% if top_asis and top_asis.equipo %}
+                            <img src="/static/escudos/{{ top_asis.equipo.escudo }}" alt="{{ top_asis.equipo.nombre }}" onerror="this.style.display='none'">
+                            <span>{{ top_asis.equipo.nombre }}</span>
+                            {% else %}
+                            <span>Sin asistencias</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="spotlight-val-badge">{{ top_asis.asistencias ~ ' 👟' if top_asis else '-' }}</span>
+                </a>
+
+                <!-- 3. PORTERO / ZAMORA -->
+                <a href="#card-paradas" class="spotlight-leader-card" onclick="irACard('card-paradas'); return false;">
+                    <div class="spotlight-icon-wrap sp-icon-sav"><i class="fas fa-hand"></i></div>
+                    <div class="spotlight-info-wrap">
+                        <div class="spotlight-label">Muro / Paradas</div>
+                        <div class="spotlight-player-name">{{ top_sav.nombre|replace('_', ' ') if top_sav else 'Pendiente' }}</div>
+                        <div class="spotlight-meta-sub">
+                            {% if top_sav and top_sav.equipo %}
+                            <img src="/static/escudos/{{ top_sav.equipo.escudo }}" alt="{{ top_sav.equipo.nombre }}" onerror="this.style.display='none'">
+                            <span>{{ top_sav.equipo.nombre }}</span>
+                            {% else %}
+                            <span>Sin paradas</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="spotlight-val-badge">{{ top_sav.paradas ~ ' 🧤' if top_sav else '-' }}</span>
+                </a>
+
+                <!-- 4. REY MVP -->
+                <a href="#card-mvp" class="spotlight-leader-card" onclick="irACard('card-mvp'); return false;">
+                    <div class="spotlight-icon-wrap sp-icon-mvp"><i class="fas fa-star"></i></div>
+                    <div class="spotlight-info-wrap">
+                        <div class="spotlight-label">Rey del MVP</div>
+                        <div class="spotlight-player-name">{{ top_mvp.nombre|replace('_', ' ') if top_mvp else 'Pendiente' }}</div>
+                        <div class="spotlight-meta-sub">
+                            {% if top_mvp and top_mvp.equipo %}
+                            <img src="/static/escudos/{{ top_mvp.equipo.escudo }}" alt="{{ top_mvp.equipo.nombre }}" onerror="this.style.display='none'">
+                            <span>{{ top_mvp.equipo.nombre }}</span>
+                            {% else %}
+                            <span>Sin galardones</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="spotlight-val-badge">{{ top_mvp.mvp ~ ' ⭐' if top_mvp else '-' }}</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         BARRA STICKY: FILTRO POR CATEGORÍAS Y BUSCADOR EN VIVO
+         ========================================================= -->
+    <div class="stats-control-section">
+        <div class="container">
+            <div class="control-flex-wrapper">
+                <!-- PESTAÑAS DE CATEGORÍA -->
+                <div class="category-tabs-group">
+                    <button class="cat-tab-btn active" data-cat="all" onclick="filtrarCategoria('all', this)">
+                        <i class="fas fa-layer-group"></i> Todos los Rankings (13)
+                    </button>
+                    <button class="cat-tab-btn" data-cat="cat-ataque" onclick="filtrarCategoria('cat-ataque', this)">
+                        <i class="fas fa-futbol"></i> Ataque & Creación
+                    </button>
+                    <button class="cat-tab-btn" data-cat="cat-defensa" onclick="filtrarCategoria('cat-defensa', this)">
+                        <i class="fas fa-shield-halved"></i> Defensa & Muros
+                    </button>
+                    <button class="cat-tab-btn" data-cat="cat-disciplina" onclick="filtrarCategoria('cat-disciplina', this)">
+                        <i class="fas fa-gavel"></i> Disciplina
+                    </button>
+                    <button class="cat-tab-btn" data-cat="cat-evolucion" onclick="filtrarCategoria('cat-evolucion', this)">
+                        <i class="fas fa-arrow-trend-up"></i> Evolución ESMS
+                    </button>
+                </div>
+
+                <!-- BUSCADOR EN VIVO -->
+                <div class="search-box-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="stat-search-input" class="stat-search-input" placeholder="Buscar jugador o equipo..." onkeyup="filtrarJugadores(this.value)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         CONTENIDO PRINCIPAL: GRID DE RANKINGS Y TARJETAS PRO
+         ========================================================= -->
+    <main class="main-stats-container">
+        <div class="container">
+            <div class="stats-grid" id="stats-grid-container">
+
+                <!-- 1. GOLES -->
+                {{ render_stat_card('goles', 'cat-ataque', 'fa-solid fa-bullseye', 'Goleadores', 'Goles Anotados (Gls)', 'goles', 'Goles', '#10b981', ranking.goleadores()) }}
+
+                <!-- 2. ASISTENCIAS -->
+                {{ render_stat_card('asistencias', 'cat-ataque', 'fa-solid fa-shoe-prints', 'Asistentes', 'Pases de Gol (Ass)', 'asistencias', 'Asist.', '#0284c7', ranking.asistentes()) }}
+
+                <!-- 3. PASES CLAVE -->
+                {{ render_stat_card('pases-clave', 'cat-ataque', 'fa-solid fa-compass', 'Generadores', 'Pases Clave (Kps)', 'pases_clave', 'Pases Clv', '#06b6d4', ranking.pases_clave()) }}
+
+                <!-- 4. TIROS / ARTILLEROS -->
+                {{ render_stat_card('tiros', 'cat-ataque', 'fa-solid fa-crosshairs', 'Artilleros', 'Disparos Totales (Sht)', 'tiros', 'Disparos', '#f97316', ranking.tiros()) }}
+
+                <!-- 5. MVP DEL PARTIDO -->
+                {{ render_stat_card('mvp', 'cat-ataque', 'fa-solid fa-star', 'Reyes del MVP', 'Jugador del Partido (MoM)', 'mvp', 'Galardones', '#f59e0b', ranking.mvp()) }}
+
+                <!-- 6. ROBOS / ENTRADAS -->
+                {{ render_stat_card('entradas', 'cat-defensa', 'fa-solid fa-shield-halved', 'Recuperadores', 'Robos de Balón (Ktk)', 'entradas', 'Robos', '#6366f1', ranking.entradas()) }}
+
+                <!-- 7. PARADAS / ZAMORA -->
+                {{ render_stat_card('paradas', 'cat-defensa', 'fa-solid fa-hand', 'Muros Infranqueables', 'Paradas Totales (Sav)', 'paradas', 'Paradas', '#8b5cf6', ranking.paradas()) }}
+
+                <!-- 8. TARJETAS AMARILLAS -->
+                {{ render_stat_card('amarillas', 'cat-disciplina', 'fa-solid fa-square', 'Tarjetas Amarillas', 'Jugadores Apercibidos (Yel)', 'amarillas', 'Amarillas', '#d97706', ranking.amarillas()) }}
+
+                <!-- 9. TARJETAS ROJAS -->
+                {{ render_stat_card('rojas', 'cat-disciplina', 'fa-solid fa-square', 'Tarjetas Rojas', 'Expulsiones Totales (Red)', 'rojas', 'Rojas', '#dc2626', ranking.rojas()) }}
+
+                <!-- 10. EXP. PORTERÍA (KAb) -->
+                {{ render_stat_card('kab', 'cat-evolucion', 'fa-solid fa-hand-sparkles', 'Exp. Portería', 'Puntos KAb Acumulados', 'kab', 'Pts KAb', '#0284c7', ranking.kab()) }}
+
+                <!-- 11. EXP. DEFENSA (TAb) -->
+                {{ render_stat_card('tab', 'cat-evolucion', 'fa-solid fa-user-shield', 'Exp. Defensa', 'Puntos TAb Acumulados', 'tab', 'Pts TAb', '#4f46e5', ranking.tab()) }}
+
+                <!-- 12. EXP. CREACIÓN (PAb) -->
+                {{ render_stat_card('pab', 'cat-evolucion', 'fa-solid fa-arrows-split-up-and-left', 'Exp. Creación', 'Puntos PAb Acumulados', 'pab', 'Pts PAb', '#c026d3', ranking.pab()) }}
+
+                <!-- 13. EXP. ATAQUE (SAb) -->
+                {{ render_stat_card('sab', 'cat-evolucion', 'fa-solid fa-bolt', 'Exp. Ataque', 'Puntos SAb Acumulados', 'sab', 'Pts SAb', '#e11d48', ranking.sab()) }}
+
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER OFICIAL -->
+    {% include '_footer.html' %}
+
+    <!-- JAVASCRIPT INTERACTIVO: FILTRADO Y BÚSQUEDA -->
+    <script>
+        function filtrarCategoria(cat, btn) {
+            document.querySelectorAll('.cat-tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const cards = document.querySelectorAll('.stat-card');
+            cards.forEach(card => {
+                if (cat === 'all') {
+                    card.classList.remove('is-hidden');
+                } else if (card.classList.contains(cat)) {
+                    card.classList.remove('is-hidden');
+                } else {
+                    card.classList.add('is-hidden');
+                }
+            });
+        }
+
+        function filtrarJugadores(termino) {
+            const query = termino.toLowerCase().trim();
+            const cards = document.querySelectorAll('.stat-card');
+
+            cards.forEach(card => {
+                const rows = card.querySelectorAll('.ranking-row');
+                const podium = card.querySelector('.leader-podium-box');
+                let matchesInCard = 0;
+
+                // Comprobar podio
+                if (podium) {
+                    const podiumText = podium.textContent.toLowerCase();
+                    if (!query || podiumText.includes(query)) {
+                        podium.style.display = 'block';
+                        matchesInCard++;
+                    } else {
+                        podium.style.display = 'none';
+                    }
+                }
+
+                // Comprobar filas 2 a 10
+                rows.forEach(row => {
+                    const dataName = (row.getAttribute('data-name') || '').toLowerCase();
+                    if (!query || dataName.includes(query)) {
+                        row.style.display = 'flex';
+                        matchesInCard++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                // Si ninguna fila coincide en esta tarjeta, atenuar o mantener visible si no hay filtro
+                if (query && matchesInCard === 0) {
+                    card.style.opacity = '0.35';
+                } else {
+                    card.style.opacity = '1';
+                }
+            });
+        }
+
+        function irACard(id) {
+            // Asegurar que la categoría que contiene la tarjeta esté visible
+            const card = document.getElementById(id);
+            if (card) {
+                if (card.classList.contains('is-hidden')) {
+                    // Seleccionar "Todos"
+                    const btnAll = document.querySelector('.cat-tab-btn[data-cat="all"]');
+                    if (btnAll) filtrarCategoria('all', btnAll);
+                }
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.style.boxShadow = '0 0 0 4px var(--comp-main)';
+                setTimeout(() => {
+                    card.style.boxShadow = '';
+                }, 1800);
+            }
+        }
+    </script>
+</body>
+</html>

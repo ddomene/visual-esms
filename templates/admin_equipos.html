@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Equipos — Admin {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_equipos.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/admin" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }} <span>Admin</span></h1>
+            </a>
+
+            <div class="nav-actions">
+                <span class="admin-user-pill">
+                    <i class="fa-solid fa-user-shield"></i> {{ admin_user }}
+                </span>
+                <a href="/admin" class="nav-btn">
+                    <i class="fa-solid fa-arrow-left"></i> Volver a Panel Admin
+                </a>
+                <a href="/admin/competiciones" class="nav-btn">
+                    <i class="fa-solid fa-trophy"></i> Competiciones
+                </a>
+                <a href="/inicio" class="nav-btn">
+                    <i class="fa-solid fa-globe"></i> Portal {{ temporada_actual.id }}
+                </a>
+                <a href="{{ url_for('logout') }}" class="nav-btn logout">
+                    <i class="fa-solid fa-right-from-bracket"></i> Salir
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- HERO -->
+        <section class="tm-hero">
+            <div>
+                <div class="tm-eyebrow">
+                    <i class="fa-solid fa-shield-halved"></i> {{ temporada_actual.nombre }} • Directorio Oficial de Clubes
+                </div>
+                <h2 class="tm-hero-title">
+                    Gestión de <span>Equipos y Escudos</span>
+                </h2>
+                <p class="tm-hero-desc">
+                    Revisa el listado completo de clubes registrados, agrega nuevos equipos subiendo su plantilla <strong>.txt ESMS</strong> a <code>competiciones/Liga/</code>, busca escudos oficiales reales o elige entre nuestros <strong>32 escudos ficticios elegantes</strong>.
+                </p>
+            </div>
+
+            <div>
+                <button type="button" id="btnOpenAddTeam" class="tm-btn-primary">
+                    <i class="fa-solid fa-plus"></i> Agregar Equipo
+                </button>
+            </div>
+        </section>
+
+        <!-- KPIS -->
+        <section class="tm-kpis">
+            <div class="tm-kpi-card">
+                <div class="tm-kpi-ic" style="background: #ccfbf1; color: #0f766e;"><i class="fa-solid fa-shield-halved"></i></div>
+                <div>
+                    <div class="tm-kpi-val" id="kpiTotalTeams">{{ equipos_listado|length }}</div>
+                    <div class="tm-kpi-lbl">Equipos Registrados</div>
+                </div>
+            </div>
+            <div class="tm-kpi-card">
+                <div class="tm-kpi-ic" style="background: #ffe4e6; color: #e11d48;"><i class="fa-solid fa-crown"></i></div>
+                <div>
+                    <div class="tm-kpi-val" id="kpiDiv1">0</div>
+                    <div class="tm-kpi-lbl">1ª División</div>
+                </div>
+            </div>
+            <div class="tm-kpi-card">
+                <div class="tm-kpi-ic" style="background: #e0f2fe; color: #0284c7;"><i class="fa-solid fa-medal"></i></div>
+                <div>
+                    <div class="tm-kpi-val" id="kpiDiv2">0</div>
+                    <div class="tm-kpi-lbl">2ª División</div>
+                </div>
+            </div>
+            <div class="tm-kpi-card">
+                <div class="tm-kpi-ic" style="background: #fef3c7; color: #d97706;"><i class="fa-solid fa-folder-open"></i></div>
+                <div>
+                    <div class="tm-kpi-val" id="kpiSeasonFolder">{{ carpetas_info.carpeta_por_defecto }}</div>
+                    <div class="tm-kpi-lbl">{{ 'Temporada iniciada (carpeta elegible)' if carpetas_info.temporada_iniciada else 'Sin iniciar (PreMercado por defecto)' }}</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BARRA DE BÚSQUEDA Y FILTRO -->
+        <div class="tm-toolbar">
+            <div class="tm-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="teamSearchInput" class="tm-input" placeholder="Buscar equipo por nombre o código (3 letras)...">
+            </div>
+
+            <div class="tm-filter-pills">
+                <button type="button" class="tm-filter-pill is-active" data-div-filter="all">Todos</button>
+                <button type="button" class="tm-filter-pill" data-div-filter="1">1ª División</button>
+                <button type="button" class="tm-filter-pill" data-div-filter="2">2ª División</button>
+                <button type="button" class="tm-filter-pill" data-div-filter="custom">Personalizados / Extra</button>
+            </div>
+        </div>
+
+        <!-- LISTADO TABULAR DE EQUIPOS -->
+        <section class="tm-table-card">
+            <div class="tm-table-wrap">
+                <table class="tm-table">
+                    <thead>
+                        <tr>
+                            <th>Equipo</th>
+                            <th>Código (3 letras)</th>
+                            <th>División</th>
+                            <th>Última Plantilla (.TXT)</th>
+                            <th>Origen</th>
+                            <th style="text-align: right;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teamsTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- =================================================================
+         MODAL: AGREGAR EQUIPO / EDITAR EQUIPO EXISTENTE
+         ================================================================= -->
+    <div id="modalTeam" class="tm-modal-backdrop" hidden>
+        <div class="tm-modal" role="dialog" aria-modal="true" aria-labelledby="modalTeamTitle">
+            <div class="tm-modal-head">
+                <div>
+                    <h3 id="modalTeamTitle" style="font-size: 1.25rem; font-weight: 900;">Agregar Nuevo Equipo</h3>
+                    <p id="modalTeamSub" style="font-size: 0.82rem; color: #cbd5e1;">Sube la plantilla .txt ESMS, define el nombre largo y código de 3 letras, y asigna un escudo real o ficticio.</p>
+                </div>
+                <button type="button" class="tm-modal-close" id="btnCloseModalTeam" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="formTeam">
+                <div class="tm-modal-body">
+
+                    <!-- VISTA PREVIA EN VIVO DEL EQUIPO -->
+                    <div class="tm-live-preview">
+                        <div class="tm-preview-shield" id="previewShieldWrap">
+                            <img id="previewShieldImg" src="/static/escudos_ficticios/ficticio_01.png" alt="Vista previa del escudo">
+                            <span id="previewMonogram" class="tm-preview-monogram" hidden>NEW</span>
+                        </div>
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                                <span id="previewCodeBadge" class="tm-code-badge" style="background:#0d9488;">---</span>
+                                <span id="previewFolderBadge" style="font-size:0.74rem; color:#99f6e4; font-weight:700;">competiciones/Liga/{{ carpetas_info.carpeta_por_defecto }}/---.txt</span>
+                            </div>
+                            <div id="previewTeamName" style="font-size:1.3rem; font-weight:900; line-height:1.2;">Nombre del Nuevo Club</div>
+                            <div id="previewShieldSource" style="font-size:0.78rem; color:#94a3b8; margin-top:2px;">Escudo ficticio seleccionado: Blasón Carmesí Real</div>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 1: IDENTIDAD -->
+                    <div class="tm-section">
+                        <div class="tm-section-title">
+                            <i class="fa-solid fa-id-card" style="color: #0d9488;"></i>
+                            1. Identidad del Equipo
+                        </div>
+                        <div class="tm-grid-3">
+                            <div class="tm-field">
+                                <label for="tmNombreLargo">Nombre largo del equipo *</label>
+                                <input type="text" id="tmNombreLargo" class="tm-input" placeholder="Ej: Atlético Imperial CF" required>
+                            </div>
+                            <div class="tm-field">
+                                <label for="tmCodigoCorto">Nombre corto (3 letras exactas) *</label>
+                                <input type="text" id="tmCodigoCorto" class="tm-input" maxlength="3" placeholder="Ej: imp" style="text-transform: uppercase; font-family: var(--mono); font-weight: 900;" required>
+                                <span id="tmCodeHint" class="tm-help">Se usará para {cod}.txt y {cod}.png</span>
+                            </div>
+                            <div class="tm-field">
+                                <label for="tmDivision">División</label>
+                                <select id="tmDivision" class="tm-select">
+                                    <option value="0">Sin división / Extra (disponible en Competiciones)</option>
+                                    <option value="1">1ª División</option>
+                                    <option value="2">2ª División</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="tm-field" style="margin-top: 12px; max-width: 240px;">
+                            <label for="tmColor">Color corporativo del club</label>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <input type="color" id="tmColor" value="#be123c" style="width:48px; height:36px; border:1px solid #cbd5e1; border-radius:8px; cursor:pointer;">
+                                <input type="text" id="tmColorHex" class="tm-input" value="#be123c" maxlength="7" style="font-family:var(--mono);">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 2: PLANTILLA TXT Y CARPETA -->
+                    <div class="tm-section">
+                        <div class="tm-section-title">
+                            <i class="fa-solid fa-file-lines" style="color: #0284c7;"></i>
+                            2. Plantilla ESMS (.txt) y Carpeta en <code>competiciones/Liga/</code>
+                        </div>
+
+                        <div id="seasonStateNotice" class="tm-alert is-info" style="margin-top:0; margin-bottom:12px;"></div>
+
+                        <div class="tm-grid-2">
+                            <div class="tm-field">
+                                <label for="tmArchivoTxt" id="tmTxtLabel">Subir fichero .txt de la plantilla *</label>
+                                <input type="file" id="tmArchivoTxt" accept=".txt" class="tm-input" style="padding: 7px;">
+                                <span class="tm-help">Formato estándar ESMS (se guardará automáticamente como <strong>{codigo}.txt</strong>).</span>
+                            </div>
+                            <div class="tm-field">
+                                <label for="tmCarpetaDestino">Carpeta destino en competiciones/Liga/</label>
+                                <select id="tmCarpetaDestino" class="tm-select"></select>
+                                <input type="text" id="tmCarpetaCustom" class="tm-input" placeholder="Nombre de nueva subcarpeta (ej: J26)" style="margin-top:6px;" hidden>
+                            </div>
+                        </div>
+
+                        <div id="txtPreviewFeedback" class="tm-alert" hidden></div>
+                    </div>
+
+                    <!-- BLOQUE 3: ESCUDO (REAL ONLINE / 32 FICTICIOS / ARCHIVO) -->
+                    <div class="tm-section">
+                        <div class="tm-section-title">
+                            <i class="fa-solid fa-shield-halved" style="color: #d97706;"></i>
+                            3. Escudo del Club (Real Online o Galería de 32 Escudos Ficticios)
+                        </div>
+
+                        <div class="tm-shield-tabs" role="tablist">
+                            <button type="button" class="tm-shield-tab" data-shield-mode="mantener" id="tabKeepShield" hidden>
+                                <i class="fa-solid fa-check"></i> Mantener Actual
+                            </button>
+                            <button type="button" class="tm-shield-tab is-active" data-shield-mode="ficticio">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> 32 Escudos Ficticios
+                            </button>
+                            <button type="button" class="tm-shield-tab" data-shield-mode="real_url">
+                                <i class="fa-solid fa-magnifying-glass"></i> Buscar Escudo Real
+                            </button>
+                            <button type="button" class="tm-shield-tab" data-shield-mode="archivo">
+                                <i class="fa-solid fa-upload"></i> Subir PNG Propio
+                            </button>
+                        </div>
+
+                        <!-- TAB A: 32 ESCUDOS FICTICIOS -->
+                        <div id="paneShieldFicticio">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                                <div class="tm-filter-pills" id="fictionalShapeFilters">
+                                    <button type="button" class="tm-filter-pill is-active" data-shape="all">Todos (32)</button>
+                                    <button type="button" class="tm-filter-pill" data-shape="real">Corona Real</button>
+                                    <button type="button" class="tm-filter-pill" data-shape="clasico">Clásico</button>
+                                    <button type="button" class="tm-filter-pill" data-shape="ingles">Inglés</button>
+                                    <button type="button" class="tm-filter-pill" data-shape="circular">Circular</button>
+                                    <button type="button" class="tm-filter-pill" data-shape="hexagonal">Hexagonal</button>
+                                    <button type="button" class="tm-filter-pill" data-shape="suizo">Suizo</button>
+                                </div>
+                                <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.8rem; font-weight:800; cursor:pointer;">
+                                    <input type="checkbox" id="tmEstamparIniciales" style="width:16px; height:16px; accent-color:#0d9488;">
+                                    Estampar las 3 letras del club al guardar
+                                </label>
+                            </div>
+                            <div id="fictionalShieldsGrid" class="tm-fictional-grid"></div>
+                        </div>
+
+                        <!-- TAB B: BUSCAR ESCUDO REAL ONLINE -->
+                        <div id="paneShieldReal" hidden>
+                            <div class="tm-real-search-bar">
+                                <input type="text" id="realShieldQuery" class="tm-input" placeholder="Escribe el nombre de un equipo real (ej: Manchester City, Boca Juniors, Inter)...">
+                                <button type="button" id="btnSearchRealShield" class="tm-btn-secondary">
+                                    <i class="fa-solid fa-magnifying-glass"></i> Buscar Escudo
+                                </button>
+                            </div>
+                            <div id="realShieldStatus" class="tm-help" style="margin-bottom:10px;">Busca en TheSportsDB y Wikimedia Commons escudos oficiales en formato PNG transparente.</div>
+                            <div id="realShieldResults" class="tm-real-results"></div>
+                        </div>
+
+                        <!-- TAB C: SUBIR ARCHIVO PROPIO -->
+                        <div id="paneShieldArchivo" hidden>
+                            <div class="tm-field">
+                                <label for="tmEscudoArchivo">Selecciona una imagen (.png, .webp, .jpg)</label>
+                                <input type="file" id="tmEscudoArchivo" accept="image/png,image/webp,image/jpeg" class="tm-input" style="padding: 7px;">
+                                <span class="tm-help">Se convertirá automáticamente a PNG transparente de 256×256 en <code>static/escudos/{codigo}.png</code>.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="formTeamFeedback" class="tm-alert" hidden></div>
+                </div>
+
+                <div class="tm-modal-foot">
+                    <button type="button" class="tm-btn-ghost" id="btnCancelModalTeam">Cancelar</button>
+                    <button type="submit" id="btnSubmitTeam" class="tm-btn-primary">
+                        <i class="fa-solid fa-check"></i> Guardar Equipo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>{{ site_footer }}</p>
+        </div>
+    </footer>
+
+    <script id="tmBootstrapData" type="application/json">
+        {{ {
+            "equipos": equipos_listado,
+            "carpetas_info": carpetas_info,
+            "escudos_ficticios": escudos_ficticios
+        } | tojson }}
+    </script>
+    <script defer src="{{ url_for('static', filename='admin_equipos.js') }}"></script>
+</body>
+</html>

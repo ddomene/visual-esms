@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_name }} - Ascensos y Descensos</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a; /* Azul noche profundo de la cabecera */
+            --primary-light: #1e293b;
+            --accent: #e11d48; /* Rojo deportivo / Crimson */
+            --accent-hover: #be123c;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #d97706;
+            --tm-navy: #1a3151;
+            --tm-blue: #2c82c9;
+            --tm-grey: #f4f6f8;
+            --tm-border: #dee2e6;
+            --primera-color: #2c82c9;
+            --segunda-color: #27ae60;
+            --tm-bg: #eef2f5;
+            --tm-navy-dark: #1a2f4c;
+            --tm-navy-light: #2a476c;
+            --tm-blue-action: #1f74b3;
+            --tm-table-header: #f2f5f7;
+            --tm-border: #d5dbdf;
+            --tm-text-main: #333333;
+            --font-tm: "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --tm-green: #15803d;
+            --tm-green-bg: #f0fdf4;
+            --tm-red: #b91c1c;
+            --tm-red-bg: #fef2f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* BARRA DE NAVEGACIÓN SUPERIOR */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+            /* Eliminamos el borde inferior para que se fusione perfectamente con los equipos */
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .nav-badge {
+            background-color: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        /* CORREGIDO: SECTOR DE EQUIPOS EN FONDO OSCURO COMPARTIDO */
+        .teams-ticker-zone {
+            background-color: var(--primary); /* Mismo fondo exacto que la cabecera */
+            padding: 4px 0 16px 0; /* Ajuste de espaciado */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+        
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1); /* Línea divisoria sutil en oscuro */
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--accent); /* Rojo para destacar Primera */
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15); /* Gris integrado para Segunda */
+            color: #cbd5e1;
+        }
+
+        .ticker-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        /* Tarjeta individual adaptada para flotar en el fondo oscuro */
+        .ticker-team-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            text-decoration: none;
+        }
+
+        /* Efecto premium iluminado al pasar el ratón */
+        .ticker-team-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background-color: rgba(225, 29, 72, 0.15); /* Resplandor rojo carmesí */
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        /* Marcador de posición para el escudo mini */
+        .mini-shield {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Adaptación móvil inteligente */
+        @media (max-width: 1200px) {
+            .ticker-grid {
+                display: flex;
+                overflow-x: auto;
+                scroll-behavior: smooth;
+                white-space: nowrap;
+                padding-bottom: 4px;
+            }
+            .ticker-team-card {
+                min-width: 60px;
+                flex-shrink: 0;
+            }
+            .ticker-grid::-webkit-scrollbar {
+                height: 4px;
+            }
+            .ticker-grid::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 10px;
+            }
+        }
+
+        /* HERO BANNER PRINCIPAL */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #020617 100%);
+            color: white;
+            padding: 50px 0;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-image: radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.12) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* PIE DE PÁGINA */
+        .footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            padding: 32px 0;
+            font-size: 0.85rem;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            margin-top: 60px;
+        }
+
+        /* Contenedor maestro del doble Ticker */
+        .ticker-container {
+            width: 100%;
+            background: #ffffff;
+            border-bottom: 2px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Base común para ambas marquesinas */
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+        }
+
+        /* Animación y contenido del carrusel */
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite;
+        }
+
+        /* Tarjeta individual del equipo */
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        /* Círculo contenedor con el color del club */
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+
+        .mini-shield.div-1 { border: 2px solid #fbbf24; }
+        .mini-shield.div-2 { border: 2px solid #94a3b8; }
+
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* =========================================================
+           ESTILOS PROFESIONALES ASCENSOS Y DESCENSOS Visual ESMS
+           ========================================================= */
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #0f172a;
+            font-size: 0.92rem;
+        }
+
+        .ascensos-wrapper {
+            max-width: 1280px;
+            margin: 0 auto 56px auto;
+            padding: 0 24px;
+        }
+
+        /* HERO BANNER MOVIMIENTOS DE CATEGORÍA */
+        .ascensos-hero {
+            background:
+                radial-gradient(circle at 16% 22%, rgba(16, 185, 129, 0.24) 0%, transparent 45%),
+                radial-gradient(circle at 86% 78%, rgba(225, 29, 72, 0.24) 0%, transparent 48%),
+                linear-gradient(135deg, #090d16 0%, #0f172a 52%, #111827 100%);
+            border-radius: 24px;
+            padding: 36px 40px;
+            color: #ffffff;
+            margin-bottom: 26px;
+            box-shadow: 0 22px 45px -15px rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ascensos-hero-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 32px;
+            align-items: center;
+        }
+
+        @media (max-width: 992px) {
+            .ascensos-hero-grid { grid-template-columns: 1fr; }
+        }
+
+        .hero-pills-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .asc-hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .asc-hero-pill.up {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.38);
+        }
+
+        .asc-hero-pill.down {
+            background: rgba(225, 29, 72, 0.18);
+            color: #fda4af;
+            border: 1px solid rgba(225, 29, 72, 0.38);
+        }
+
+        .asc-hero-pill.neutral {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .ascensos-main-title {
+            font-size: 2.35rem;
+            font-weight: 900;
+            letter-spacing: -0.8px;
+            line-height: 1.12;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .ascensos-subtitle {
+            font-size: 0.96rem;
+            color: #cbd5e1;
+            max-width: 720px;
+            line-height: 1.55;
+            margin-bottom: 24px;
+        }
+
+        .ascensos-kpis-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .ascensos-kpis-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .asc-kpi-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 14px 16px;
+            backdrop-filter: blur(8px);
+        }
+
+        .asc-kpi-val {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.15;
+        }
+
+        .asc-kpi-lbl {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .hero-divisions-exchange {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 20px 24px;
+            border-radius: 22px;
+        }
+
+        .div-logo-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .div-logo-box img {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
+        }
+
+        .div-logo-box span {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #cbd5e1;
+        }
+
+        .exchange-arrows-circle {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981 0%, #e11d48 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        /* SISTEMA REGLAMENTARIO DE TRANSICIÓN (2 TARJETAS) */
+        .rules-arena-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        @media (max-width: 900px) {
+            .rules-arena-grid { grid-template-columns: 1fr; }
+        }
+
+        .rule-arena-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 20px 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rule-arena-card.rule-up {
+            border-left: 5px solid #10b981;
+        }
+
+        .rule-arena-card.rule-down {
+            border-left: 5px solid #e11d48;
+        }
+
+        .rule-arena-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rule-arena-title {
+            font-size: 1.02rem;
+            font-weight: 900;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0;
+        }
+
+        .rule-slots-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 540px) {
+            .rule-slots-row { grid-template-columns: 1fr; }
+        }
+
+        .rule-slot-box {
+            padding: 10px 13px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .rule-slot-tag {
+            font-size: 0.66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .rule-slot-desc {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* BARRA DE PESTAÑAS Y BUSCADOR (#teamFilter) */
+        .ascensos-controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 22px;
+            background: #ffffff;
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+        }
+
+        .ascensos-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .asc-tab-btn {
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 800;
+            font-size: 0.82rem;
+            padding: 10px 18px;
+            border-radius: 11px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .asc-tab-btn:hover {
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .asc-tab-btn.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+        }
+
+        .asc-search-box {
+            position: relative;
+            min-width: 270px;
+        }
+
+        .asc-search-box i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .asc-search-input {
+            width: 100%;
+            padding: 9px 14px 9px 36px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #0f172a;
+            background: #f8fafc;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .asc-search-input:focus {
+            background: #ffffff;
+            border-color: #0f172a;
+            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+        }
+
+        /* TARJETAS DE TEMPORADA (HISTORIAL DE RELEVOS) */
+        .season-transition-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .season-transition-header {
+            background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .season-transition-body {
+            padding: 22px 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        @media (max-width: 900px) {
+            .season-transition-body { grid-template-columns: 1fr; }
+        }
+
+        .transition-col {
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .transition-col.col-up {
+            background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+            border: 1px solid #bbf7d0;
+        }
+
+        .transition-col.col-down {
+            background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+            border: 1px solid #fecaca;
+        }
+
+        .transition-col-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            margin-bottom: 4px;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .transition-col-title {
+            font-size: 0.86rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .col-up .transition-col-title { color: #065f46; }
+        .col-down .transition-col-title { color: #991b1b; }
+
+        .movement-club-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            padding: 11px 14px;
+            text-decoration: none;
+            color: #0f172a;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .movement-club-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+            color: #0f172a;
+        }
+
+        .col-up .movement-club-card:hover { border-color: #34d399; }
+        .col-down .movement-club-card:hover { border-color: #f87171; }
+
+        .movement-club-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .movement-arrow-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .arrow-up-badge {
+            background: #d1fae5;
+            color: #047857;
+            border: 1px solid #6ee7b7;
+        }
+
+        .arrow-down-badge {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+
+        .movement-club-crest {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .movement-club-name {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movement-method-pill {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .pill-up-champ { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .pill-up-dir { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .pill-up-po { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .pill-down-dir { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .pill-down-po { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+
+        /* TABLA DE BALANCE POR CLUB ("EQUIPOS ASCENSOR") */
+        .balance-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            text-align: center;
+        }
+
+        .balance-table thead th {
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 0.73rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 13px 12px;
+        }
+
+        .balance-table tbody td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        .balance-table tbody tr:hover td {
+            background: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+  <nav class="navbar">
+        <div class="container nav-container" style="display:flex; justify-content:space-between; align-items:center;">
+            <a href="/inicio" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <a href="/inicio" class="btn btn-sm btn-outline-light fw-bold" style="font-size:0.78rem; border-radius:999px;">
+                    <i class="fa-solid fa-house me-1"></i> Portal {{ temporada_actual.id if temporada_actual else 'T3' }}
+                </a>
+                <a href="/" class="btn btn-sm btn-warning fw-bold text-dark" style="font-size:0.78rem; border-radius:999px;">
+                    <i class="fa-solid fa-layer-group me-1"></i> Cambiar Temporada
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="teams-ticker-zone, hero">
+        <div class="container">
+            
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+<div class="ascensos-wrapper">
+
+    <!-- HERO BANNER OFICIAL -->
+    <header class="ascensos-hero">
+        <div class="ascensos-hero-grid">
+            <div>
+                <div class="hero-pills-row">
+                    <span class="asc-hero-pill up"><i class="fa-solid fa-arrow-trend-up"></i> 3 Ascensos a Primera</span>
+                    <span class="asc-hero-pill down"><i class="fa-solid fa-arrow-trend-down"></i> 3 Descensos a Segunda</span>
+                    <span class="asc-hero-pill neutral"><i class="fa-solid fa-scale-balanced"></i> Regulación Oficial tras 30 Jornadas</span>
+                </div>
+                <h1 class="ascensos-main-title">Centro Oficial de Ascensos y Descensos</h1>
+                <p class="ascensos-subtitle">
+                    Registro histórico de cambios de categoría entre Primera y Segunda División {{ site_name }}, normativa de promoción directa y playoffs, y proyección en tiempo real de la {{ temporada_actual.nombre if temporada_actual else 'Temporada Actual' }}.
+                </p>
+
+                <div class="ascensos-kpis-grid">
+                    <div class="asc-kpi-card">
+                        <div class="asc-kpi-val" style="color:#34d399;">6 Plazas</div>
+                        <div class="asc-kpi-lbl">Intercambio Anual (3 ↑ / 3 ↓)</div>
+                    </div>
+                    <div class="asc-kpi-card">
+                        <div class="asc-kpi-val" style="color:#fbbf24;">{{ ascensos_data.total_relevos }} Relevos</div>
+                        <div class="asc-kpi-lbl">Consumados en {{ ascensos_data.temporadas_hist_str }}</div>
+                    </div>
+                    <div class="asc-kpi-card">
+                        <div class="asc-kpi-val" style="color:#60a5fa;">{{ ascensos_data.total_clubes_implicados }} Clubes</div>
+                        <div class="asc-kpi-lbl">Implicados en Transiciones</div>
+                    </div>
+                    <div class="asc-kpi-card">
+                        <div class="asc-kpi-val" style="color:#f43f5e;">En Vivo ({{ temporada_actual.id if temporada_actual else 'T3' }})</div>
+                        <div class="asc-kpi-lbl">Proyección Actual J{{ tabla_primera[0].pj if tabla_primera else 0 }} / 30</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-divisions-exchange">
+                <div class="div-logo-box">
+                    <img src="/static/trofeos/primera.png" alt="Primera División">
+                    <span>1ª División</span>
+                </div>
+                <div class="exchange-arrows-circle">
+                    <i class="fa-solid fa-arrows-up-down"></i>
+                </div>
+                <div class="div-logo-box">
+                    <img src="/static/trofeos/liga.png" alt="Segunda División">
+                    <span>2ª División</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- SISTEMA REGLAMENTARIO DE TRANSICIÓN -->
+    <div class="rules-arena-grid">
+        <!-- Regla Ascensos -->
+        <div class="rule-arena-card rule-up">
+            <div class="rule-arena-head">
+                <h3 class="rule-arena-title">
+                    <i class="fa-solid fa-circle-arrow-up" style="color: #10b981;"></i> Sistema de Ascenso a Primera División
+                </h3>
+                <a href="/segunda" style="font-size:0.74rem; font-weight:800; color:#059669; text-decoration:none;">
+                    Ver 2ª División <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="rule-slots-row">
+                <div class="rule-slot-box">
+                    <span class="rule-slot-tag" style="color:#059669;">Plazas 1ª y 2ª (Directo)</span>
+                    <div class="rule-slot-desc">1º Campeón y 2º Subcampeón de 2ª Div suben directo</div>
+                </div>
+                <div class="rule-slot-box">
+                    <span class="rule-slot-tag" style="color:#0284c7;">3ª Plaza (Playoff 3º al 8º)</span>
+                    <div class="rule-slot-desc">Cuartos (5º-8º), Semis (3º-4º) y Final a partido único</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Regla Descensos -->
+        <div class="rule-arena-card rule-down">
+            <div class="rule-arena-head">
+                <h3 class="rule-arena-title">
+                    <i class="fa-solid fa-circle-arrow-down" style="color: #e11d48;"></i> Sistema de Descenso a Segunda División
+                </h3>
+                <a href="/primera" style="font-size:0.74rem; font-weight:800; color:#e11d48; text-decoration:none;">
+                    Ver 1ª División <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="rule-slots-row">
+                <div class="rule-slot-box">
+                    <span class="rule-slot-tag" style="color:#e11d48;">Plazas 15ª y 16ª (Directo)</span>
+                    <div class="rule-slot-desc">El 15º y 16º clasificado de 1ª Div bajan directamente</div>
+                </div>
+                <div class="rule-slot-box">
+                    <span class="rule-slot-tag" style="color:#ea580c;">3ª Plaza (Playout 13º vs 14º)</span>
+                    <div class="rule-slot-desc">Duelo directo 13º vs 14º: el perdedor desciende a 2ª Div</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTROLES: PESTAÑAS + BUSCADOR FUNCIONAL (#teamFilter) -->
+    <div class="ascensos-controls-bar">
+        <div class="ascensos-tabs">
+            <button type="button" class="asc-tab-btn active" data-target="panel-historial">
+                <i class="fa-solid fa-clock-rotate-left"></i> Historial Oficial ({{ ascensos_data.temporadas_hist_str }})
+            </button>
+            <button type="button" class="asc-tab-btn" data-target="panel-proyeccion">
+                <i class="fa-solid fa-tower-broadcast" style="color:#10b981;"></i> Proyección en Vivo ({{ temporada_actual.nombre if temporada_actual else 'Temporada Actual' }})
+            </button>
+            <button type="button" class="asc-tab-btn" data-target="panel-balance">
+                <i class="fa-solid fa-elevator"></i> Ranking de Clubes "Ascensor"
+            </button>
+        </div>
+
+        <div class="asc-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="teamFilter" class="asc-search-input" placeholder="Filtrar club o temporada (ej. Real Sociedad, Oviedo)...">
+        </div>
+    </div>
+
+    <!-- PESTAÑA 1: HISTORIAL OFICIAL DE TRANSICIONES POR TEMPORADA -->
+    <div id="panel-historial" class="asc-tab-panel">
+
+        {% for h in ascensos_data.historial %}
+        <div class="season-transition-card js-filter-item">
+            <div class="season-transition-header">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <span style="background:{{ h.color_badge or '#fbbf24' }}; color:#0f172a; font-weight:900; font-size:0.78rem; padding:5px 12px; border-radius:8px; text-transform:uppercase;">
+                        {{ h.nombre }}
+                    </span>
+                    <div>
+                        <h3 style="margin:0; font-size:1.08rem; font-weight:900;">{{ h.titulo }}</h3>
+                        <span style="font-size:0.76rem; color:#94a3b8;">{{ h.subtitulo }}</span>
+                    </div>
+                </div>
+                <span style="font-size:0.76rem; font-weight:800; color:#cbd5e1;">
+                    <i class="fa-solid fa-check-double text-warning me-1"></i> {{ h.ascendidos|length }} Ascensos Confirmados • {{ h.descendidos|length }} Descensos Confirmados
+                </span>
+            </div>
+
+            <div class="season-transition-body">
+                <!-- Ascendidos -->
+                <div class="transition-col col-up">
+                    <div class="transition-col-head">
+                        <span class="transition-col-title">
+                            <i class="fa-solid fa-circle-chevron-up"></i> Ascendidos a Primera División
+                        </span>
+                        <span style="font-size:0.72rem; font-weight:800; color:#047857;">Procedentes de 2ª Div</span>
+                    </div>
+
+                    {% for eq in h.ascendidos %}
+                    <a href="/equipo/{{ eq.id }}" class="movement-club-card">
+                        <div class="movement-club-left">
+                            <span class="movement-arrow-badge arrow-up-badge">↑</span>
+                            <img src="{{ eq.escudo }}" class="movement-club-crest" alt="{{ eq.nombre }}" onerror="this.src='https://placehold.co/28'">
+                            <span class="movement-club-name">{{ eq.nombre }}</span>
+                        </div>
+                        <span class="movement-method-pill {{ 'pill-up-champ' if 'Campeón' in eq.metodo else 'pill-up-dir' }}">
+                            {% if 'Campeón' in eq.metodo %}<i class="fa-solid fa-crown me-1"></i> {% endif %}{{ eq.metodo }}
+                        </span>
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <!-- Descendidos -->
+                <div class="transition-col col-down">
+                    <div class="transition-col-head">
+                        <span class="transition-col-title">
+                            <i class="fa-solid fa-circle-chevron-down"></i> Descendidos a Segunda División
+                        </span>
+                        <span style="font-size:0.72rem; font-weight:800; color:#b91c1c;">Procedentes de 1ª Div</span>
+                    </div>
+
+                    {% for eq in h.descendidos %}
+                    <a href="/equipo/{{ eq.id }}" class="movement-club-card">
+                        <div class="movement-club-left">
+                            <span class="movement-arrow-badge arrow-down-badge">↓</span>
+                            <img src="{{ eq.escudo }}" class="movement-club-crest" alt="{{ eq.nombre }}" onerror="this.src='https://placehold.co/28'">
+                            <span class="movement-club-name">{{ eq.nombre }}</span>
+                        </div>
+                        <span class="movement-method-pill pill-down-dir">{{ eq.metodo }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <!-- PESTAÑA 2: PROYECCIÓN EN VIVO TEMPORADA ACTUAL -->
+    <div id="panel-proyeccion" class="asc-tab-panel" style="display: none;">
+        {% if tabla_primera and tabla_segunda and tabla_primera|length >= 16 and tabla_segunda|length >= 16 %}
+        <div class="season-transition-card js-filter-item">
+            <div class="season-transition-header" style="border-bottom: 3px solid #10b981;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <span style="background:#e11d48; color:#ffffff; font-weight:900; font-size:0.78rem; padding:5px 12px; border-radius:8px; text-transform:uppercase;">
+                        <i class="fa-solid fa-circle-dot me-1"></i> En Vivo {{ temporada_actual.id if temporada_actual else 'T3' }}
+                    </span>
+                    <div>
+                        <h3 style="margin:0; font-size:1.08rem; font-weight:900;">Proyección Actual si la {{ temporada_actual.nombre if temporada_actual else 'Temporada' }} Terminara Hoy</h3>
+                        <span style="font-size:0.76rem; color:#94a3b8;">Calculada en tiempo real a partir de la clasificación oficial (Jornada {{ tabla_primera[0].pj }} de 30)</span>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <a href="/primera" class="btn btn-sm btn-outline-light fw-bold" style="font-size:0.74rem;">Tabla 1ª Div</a>
+                    <a href="/segunda" class="btn btn-sm btn-outline-info fw-bold" style="font-size:0.74rem;">Tabla 2ª Div</a>
+                </div>
+            </div>
+
+            <div class="season-transition-body">
+                <!-- Proyección Ascensos desde 2ª Div -->
+                <div class="transition-col col-up">
+                    <div class="transition-col-head">
+                        <span class="transition-col-title">
+                            <i class="fa-solid fa-rocket"></i> En Zona de Ascenso a 1ª División
+                        </span>
+                        <span style="font-size:0.72rem; font-weight:800; color:#047857;">Top 2 Directo + Playoff (3º–8º)</span>
+                    </div>
+
+                    {% for eq_up in tabla_segunda[:2] %}
+                    <a href="/equipo/{{ eq_up.id }}" class="movement-club-card">
+                        <div class="movement-club-left">
+                            <span class="movement-arrow-badge arrow-up-badge">{{ eq_up.puesto }}º</span>
+                            <img src="{{ eq_up.escudo }}" class="movement-club-crest" alt="{{ eq_up.nombre }}">
+                            <div>
+                                <span class="movement-club-name d-block">{{ eq_up.nombre }}</span>
+                                <small class="text-muted fw-bold" style="font-size:0.7rem;">{{ eq_up.pts }} PTS • DIF {% if eq_up.dif > 0 %}+{{ eq_up.dif }}{% else %}{{ eq_up.dif }}{% endif %}</small>
+                            </div>
+                        </div>
+                        <span class="movement-method-pill pill-up-dir"><i class="fa-solid fa-arrow-up me-1"></i> Ascenso Directo</span>
+                    </a>
+                    {% endfor %}
+
+                    <div style="background:#ffffff; border:1px dashed #60a5fa; border-radius:13px; padding:12px 14px; margin-top:4px;">
+                        <div style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:#1d4ed8; margin-bottom:8px;">
+                            <i class="fa-solid fa-sitemap me-1"></i> Clasificados Provisionales al Playoff por la 3ª Plaza (3º al 8º):
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+                            {% for eq_po in tabla_segunda[2:8] %}
+                            <a href="/equipo/{{ eq_po.id }}" style="display:flex; align-items:center; gap:7px; text-decoration:none; color:#0f172a; font-size:0.78rem; font-weight:800; background:#f8fafc; padding:6px 9px; border-radius:8px; border:1px solid #e2e8f0;">
+                                <span style="color:#0284c7;">{{ eq_po.puesto }}º</span>
+                                <img src="{{ eq_po.escudo }}" style="width:18px; height:18px; object-fit:contain;" alt="{{ eq_po.nombre }}">
+                                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ eq_po.nombre }} ({{ eq_po.pts }}p)</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Proyección Descensos desde 1ª Div -->
+                <div class="transition-col col-down">
+                    <div class="transition-col-head">
+                        <span class="transition-col-title">
+                            <i class="fa-solid fa-triangle-exclamation"></i> En Peligro de Descenso a 2ª División
+                        </span>
+                        <span style="font-size:0.72rem; font-weight:800; color:#b91c1c;">15º–16º Directo + Playout (13º vs 14º)</span>
+                    </div>
+
+                    {% for eq_down in tabla_primera[14:16] %}
+                    <a href="/equipo/{{ eq_down.id }}" class="movement-club-card">
+                        <div class="movement-club-left">
+                            <span class="movement-arrow-badge arrow-down-badge">{{ eq_down.puesto }}º</span>
+                            <img src="{{ eq_down.escudo }}" class="movement-club-crest" alt="{{ eq_down.nombre }}">
+                            <div>
+                                <span class="movement-club-name d-block">{{ eq_down.nombre }}</span>
+                                <small class="text-muted fw-bold" style="font-size:0.7rem;">{{ eq_down.pts }} PTS • DIF {% if eq_down.dif > 0 %}+{{ eq_down.dif }}{% else %}{{ eq_down.dif }}{% endif %}</small>
+                            </div>
+                        </div>
+                        <span class="movement-method-pill pill-down-dir"><i class="fa-solid fa-arrow-down me-1"></i> Descenso Directo</span>
+                    </a>
+                    {% endfor %}
+
+                    <div style="background:#ffffff; border:1px dashed #fb923c; border-radius:13px; padding:12px 14px; margin-top:4px;">
+                        <div style="font-size:0.72rem; font-weight:900; text-transform:uppercase; color:#c2410c; margin-bottom:8px;">
+                            <i class="fa-solid fa-bolt me-1"></i> Duelo Provisional de Playout de Permanencia (13º vs 14º):
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+                            {% for eq_pl in tabla_primera[12:14] %}
+                            <a href="/equipo/{{ eq_pl.id }}" style="display:flex; align-items:center; gap:7px; text-decoration:none; color:#0f172a; font-size:0.8rem; font-weight:800; background:#fff7ed; padding:8px 10px; border-radius:8px; border:1px solid #fed7aa;">
+                                <span style="color:#ea580c;">{{ eq_pl.puesto }}º</span>
+                                <img src="{{ eq_pl.escudo }}" style="width:20px; height:20px; object-fit:contain;" alt="{{ eq_pl.nombre }}">
+                                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ eq_pl.nombre }} ({{ eq_pl.pts }}p)</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="season-transition-card p-5 text-center">
+            <i class="fa-solid fa-hourglass-start fa-2x text-muted mb-2"></i>
+            <h4 class="fw-bold mb-1">Competición Ligera Aún No Iniciada en {{ temporada_actual.nombre if temporada_actual else 'esta temporada' }}</h4>
+            <p class="text-muted mb-0">La proyección en vivo de ascensos y descensos se activará automáticamente en cuanto se carguen los primeros resultados de 1ª y 2ª División.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- PESTAÑA 3: RANKING DE CLUBES "ASCENSOR" (BALANCE POR CLUB) -->
+    <div id="panel-balance" class="asc-tab-panel" style="display: none;">
+        <div class="season-transition-card">
+            <div class="season-transition-header">
+                <div>
+                    <h3 style="margin:0; font-size:1.08rem; font-weight:900;">
+                        <i class="fa-solid fa-elevator text-warning me-2"></i> Balance Histórico de Movimientos por Club
+                    </h3>
+                    <span style="font-size:0.76rem; color:#94a3b8;">Clubes que han experimentado ascensos o descensos entre Primera y Segunda División</span>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="balance-table">
+                    <thead>
+                        <tr>
+                            <th style="text-align:left; padding-left:22px;">Club</th>
+                            <th>Categoría ({{ temporada_actual.id if temporada_actual else 'Actual' }})</th>
+                            <th>Ascensos (↑)</th>
+                            <th>Descensos (↓)</th>
+                            <th>Total Relevos</th>
+                            <th style="text-align:left;">Historial Detallado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for club in ascensos_data.balance_clubes %}
+                        <tr class="js-filter-item">
+                            <td style="text-align:left; padding-left:22px;">
+                                <a href="/equipo/{{ club.id }}" style="display:inline-flex; align-items:center; gap:9px; text-decoration:none; color:#0f172a; font-weight:800;">
+                                    <img src="{{ club.escudo }}" style="width:24px; height:24px; object-fit:contain;" alt="{{ club.nombre }}">
+                                    <span>{{ club.nombre }}</span>
+                                </a>
+                            </td>
+                            <td>
+                                <span class="movement-method-pill {{ 'pill-up-dir' if club.division_actual == 1 else 'pill-up-po' }}">
+                                    {{ '1ª División' if club.division_actual == 1 else '2ª División' }}
+                                </span>
+                            </td>
+                            <td style="color:{{ '#047857; font-weight:900;' if club.ascensos > 0 else '#94a3b8;' }}">
+                                {{ club.ascensos }}{% if club.ascensos > 0 %} ↑{% endif %}
+                            </td>
+                            <td style="color:{{ '#b91c1c; font-weight:900;' if club.descensos > 0 else '#94a3b8;' }}">
+                                {{ club.descensos }}{% if club.descensos > 0 %} ↓{% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {{ 'bg-dark' if club.total >= 2 else 'bg-secondary' }}">{{ club.total }}</span>
+                            </td>
+                            <td style="text-align:left; font-size:0.8rem; color:#475569;">{{ club.detalle }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <p>{{ site_footer }}</p>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // Pestañas de navegación
+        const tabBtns = document.querySelectorAll('.asc-tab-btn');
+        const tabPanels = document.querySelectorAll('.asc-tab-panel');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const targetId = btn.getAttribute('data-target');
+                tabPanels.forEach(p => {
+                    p.style.display = (p.id === targetId) ? 'block' : 'none';
+                });
+            });
+        });
+
+        // Buscador instantáneo de clubes y temporadas
+        const filterInput = document.getElementById('teamFilter');
+        if (filterInput) {
+            filterInput.addEventListener('input', function () {
+                const value = this.value.toLowerCase().trim();
+                const items = document.querySelectorAll('.js-filter-item');
+                items.forEach(item => {
+                    const text = item.textContent.toLowerCase();
+                    item.style.display = (!value || text.includes(value)) ? '' : 'none';
+                });
+            });
+        }
+    });
+</script>
+</body>
+</html>

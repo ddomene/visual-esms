@@ -1,0 +1,1069 @@
+{% set comp_slug = cuadro_prensa.competicion %}
+{% set carpeta = cuadro_prensa.carpeta or (comp_slug|capitalize) %}
+{% set b = cuadro_prensa.bracket %}
+{% set dieciseis_izq = b.izquierda.rondas.get("Dieciseisavos", []) if b else [] %}
+{% set dieciseis_der = b.derecha.rondas.get("Dieciseisavos", []) if b else [] %}
+{% set previa_izq = b.izquierda.rondas.get("Previa", []) if b else [] %}
+{% set previa_der = b.derecha.rondas.get("Previa", []) if b else [] %}
+{% set octavos_izq = b.izquierda.rondas.get("Octavos", []) if b else [] %}
+{% set cuartos_izq = b.izquierda.rondas.get("Cuartos", []) if b else [] %}
+{% set semis_izq = b.izquierda.rondas.get("Semifinales", []) if b else [] %}
+{% set octavos_der = b.derecha.rondas.get("Octavos", []) if b else [] %}
+{% set cuartos_der = b.derecha.rondas.get("Cuartos", []) if b else [] %}
+{% set semis_der = b.derecha.rondas.get("Semifinales", []) if b else [] %}
+{% set final_match = b.final if b else cuadro_prensa.final %}
+
+<style>
+    /* =====================================================================
+       CUADRO ELIMINATORIO ARENA EN PRENSA (REY / FEDERACIÓN / SUPERCOPA)
+       ===================================================================== */
+    .press-arena-bracket {
+        background: radial-gradient(circle at 50% 45%, rgba(30, 41, 59, 0.96) 0%, rgba(11, 15, 25, 0.99) 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 20px !important;
+        padding: 26px 22px 30px !important;
+        margin-bottom: 32px !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55) !important;
+        position: relative;
+        overflow: hidden;
+        color: #f8fafc;
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+
+    .press-arena-bracket::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        z-index: 4;
+    }
+
+    /* Temas por competición */
+    .press-arena-bracket.theme-rey::before,
+    .press-arena-bracket.theme-regional::before {
+        background: linear-gradient(90deg, #dc2626, #fbbf24, #d97706, #fbbf24, #dc2626);
+    }
+
+    .press-arena-bracket.theme-federacion::before {
+        background: linear-gradient(90deg, #10b981, #0ea5e9, #f59e0b);
+    }
+
+    .press-arena-bracket.theme-supercopa::before {
+        background: linear-gradient(90deg, #4f46e5, #818cf8, #fbbf24, #818cf8, #4f46e5);
+    }
+
+    .press-arena-bracket .arena-header-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 22px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .press-arena-bracket .arena-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .press-arena-bracket .arena-title-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        background: rgba(251, 191, 36, 0.14);
+        border: 1px solid rgba(251, 191, 36, 0.35);
+        color: #fbbf24;
+        flex-shrink: 0;
+    }
+
+    .press-arena-bracket.theme-federacion .arena-title-icon {
+        background: rgba(14, 165, 233, 0.15);
+        border-color: rgba(14, 165, 233, 0.35);
+        color: #38bdf8;
+    }
+
+    .press-arena-bracket.theme-supercopa .arena-title-icon {
+        background: rgba(99, 102, 241, 0.18);
+        border-color: rgba(129, 140, 248, 0.4);
+        color: #818cf8;
+    }
+
+    .press-arena-bracket .arena-title {
+        font-size: 1.15rem;
+        font-weight: 900;
+        color: #ffffff;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .press-arena-bracket .arena-subtitle {
+        font-size: 0.76rem;
+        color: #94a3b8;
+        margin: 3px 0 0 0;
+        font-weight: 500;
+    }
+
+    .press-arena-bracket .arena-legend {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 0.74rem;
+        color: #cbd5e1;
+        font-weight: 600;
+    }
+
+    .press-arena-bracket .arena-legend-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .press-arena-bracket .legend-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    /* Contenedor con scroll horizontal suave */
+    .press-arena-bracket .arena-tree-scroll {
+        overflow-x: auto;
+        padding-bottom: 8px;
+    }
+
+    .press-arena-bracket .arena-tree-scroll::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    .press-arena-bracket .arena-tree-scroll::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 999px;
+    }
+
+    .press-arena-bracket .arena-tree-scroll::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.3);
+        border-radius: 999px;
+    }
+
+    /* Árbol de 7 columnas (Octavos -> Cuartos -> Semis -> GRAN FINAL <- Semis <- Cuartos <- Octavos) */
+    .press-arena-bracket .bracket-tree {
+        display: grid;
+        grid-template-columns: 205px 195px 195px 235px 195px 195px 205px;
+        justify-content: space-between;
+        align-items: stretch;
+        min-width: 1460px;
+        min-height: 620px;
+        padding-top: 38px;
+        position: relative;
+    }
+
+    /* Árbol de 5 columnas para Supercopa (Cuartos -> Semis -> GRAN FINAL <- Semis <- Cuartos) */
+    .press-arena-bracket .bracket-tree-5 {
+        display: grid;
+        grid-template-columns: 230px 220px 250px 220px 230px;
+        justify-content: space-between;
+        align-items: stretch;
+        min-width: 1180px;
+        min-height: 430px;
+        padding-top: 38px;
+        position: relative;
+    }
+
+    .press-arena-bracket .bracket-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        position: relative;
+        padding: 0 8px;
+    }
+
+    .press-arena-bracket .col-title {
+        position: absolute;
+        top: -34px;
+        left: 6px;
+        right: 6px;
+        text-align: center;
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+
+    .press-arena-bracket.theme-federacion .col-title.left-side {
+        color: #10b981;
+        border-color: rgba(16, 185, 129, 0.3);
+        background: rgba(16, 185, 129, 0.08);
+    }
+
+    .press-arena-bracket.theme-federacion .col-title.right-side {
+        color: #f59e0b;
+        border-color: rgba(245, 158, 11, 0.3);
+        background: rgba(245, 158, 11, 0.08);
+    }
+
+    .press-arena-bracket .col-center .col-title {
+        background: linear-gradient(90deg, rgba(220, 38, 38, 0.35), rgba(245, 158, 11, 0.25));
+        border-color: rgba(251, 191, 36, 0.5);
+        color: #fde68a;
+        font-size: 0.78rem;
+    }
+
+    .press-arena-bracket.theme-federacion .col-center .col-title {
+        background: linear-gradient(90deg, rgba(16, 185, 129, 0.25), rgba(14, 165, 233, 0.3), rgba(245, 158, 11, 0.25));
+        border-color: rgba(56, 189, 248, 0.5);
+        color: #7dd3fc;
+    }
+
+    .press-arena-bracket.theme-supercopa .col-center .col-title {
+        background: linear-gradient(90deg, rgba(79, 70, 229, 0.35), rgba(245, 158, 11, 0.25));
+        border-color: rgba(251, 191, 36, 0.5);
+        color: #fde68a;
+    }
+
+    /* Parejas de cruces con conectores de llaves */
+    .press-arena-bracket .bracket-pair {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        flex: 1;
+        position: relative;
+    }
+
+    /* Conectores lado izquierdo */
+    .press-arena-bracket .bracket-col.side-left .bracket-pair::after {
+        content: '';
+        position: absolute;
+        right: -10px;
+        top: 25%;
+        bottom: 25%;
+        width: 10px;
+        border-top: 2px solid rgba(251, 191, 36, 0.45);
+        border-bottom: 2px solid rgba(251, 191, 36, 0.45);
+        border-right: 2px solid rgba(251, 191, 36, 0.45);
+        border-radius: 0 6px 6px 0;
+        pointer-events: none;
+    }
+
+    .press-arena-bracket .bracket-col.side-left .bracket-pair::before {
+        content: '';
+        position: absolute;
+        right: -20px;
+        top: 50%;
+        width: 10px;
+        height: 2px;
+        background: rgba(251, 191, 36, 0.45);
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    /* Conectores lado derecho */
+    .press-arena-bracket .bracket-col.side-right .bracket-pair::after {
+        content: '';
+        position: absolute;
+        left: -10px;
+        top: 25%;
+        bottom: 25%;
+        width: 10px;
+        border-top: 2px solid rgba(251, 191, 36, 0.45);
+        border-bottom: 2px solid rgba(251, 191, 36, 0.45);
+        border-left: 2px solid rgba(251, 191, 36, 0.45);
+        border-radius: 6px 0 0 6px;
+        pointer-events: none;
+    }
+
+    .press-arena-bracket .bracket-col.side-right .bracket-pair::before {
+        content: '';
+        position: absolute;
+        left: -20px;
+        top: 50%;
+        width: 10px;
+        height: 2px;
+        background: rgba(251, 191, 36, 0.45);
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    /* Colores de conectores para Copa Federación */
+    .press-arena-bracket.theme-federacion .bracket-col.side-left .bracket-pair::after {
+        border-color: rgba(16, 185, 129, 0.45);
+    }
+    .press-arena-bracket.theme-federacion .bracket-col.side-left .bracket-pair::before {
+        background: rgba(16, 185, 129, 0.45);
+    }
+    .press-arena-bracket.theme-federacion .bracket-col.side-right .bracket-pair::after {
+        border-color: rgba(245, 158, 11, 0.45);
+    }
+    .press-arena-bracket.theme-federacion .bracket-col.side-right .bracket-pair::before {
+        background: rgba(245, 158, 11, 0.45);
+    }
+
+    /* Colores de conectores para Supercopa */
+    .press-arena-bracket.theme-supercopa .bracket-col.side-left .bracket-pair::after,
+    .press-arena-bracket.theme-supercopa .bracket-col.side-right .bracket-pair::after {
+        border-color: rgba(129, 140, 248, 0.5);
+    }
+    .press-arena-bracket.theme-supercopa .bracket-col.side-left .bracket-pair::before,
+    .press-arena-bracket.theme-supercopa .bracket-col.side-right .bracket-pair::before {
+        background: rgba(129, 140, 248, 0.5);
+    }
+
+    /* Conector de Semifinal hacia la Final */
+    .press-arena-bracket .semi-connector-left,
+    .press-arena-bracket .semi-connector-right {
+        position: relative;
+    }
+
+    .press-arena-bracket .semi-connector-left::after {
+        content: '';
+        position: absolute;
+        right: -18px;
+        top: 50%;
+        width: 18px;
+        height: 2px;
+        background: rgba(251, 191, 36, 0.6);
+    }
+
+    .press-arena-bracket.theme-federacion .semi-connector-left::after {
+        background: rgba(16, 185, 129, 0.55);
+    }
+
+    .press-arena-bracket .semi-connector-right::after {
+        content: '';
+        position: absolute;
+        left: -18px;
+        top: 50%;
+        width: 18px;
+        height: 2px;
+        background: rgba(251, 191, 36, 0.6);
+    }
+
+    /* Tarjeta de Partido en el Cuadro */
+    .press-arena-bracket .match-box-link {
+        text-decoration: none !important;
+        color: inherit !important;
+        display: block;
+    }
+
+    .press-arena-bracket .match-box {
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        border-radius: 10px;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+        font-size: 0.78rem;
+        position: relative;
+        z-index: 2;
+        transition: all 0.2s ease;
+        overflow: hidden;
+    }
+
+    .press-arena-bracket .match-box:hover {
+        border-color: #fbbf24;
+        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.28);
+        transform: translateY(-2px);
+    }
+
+    .press-arena-bracket.theme-supercopa .match-box:hover {
+        border-color: #818cf8;
+        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .press-arena-bracket.theme-federacion .match-box.left-box:hover {
+        border-color: #10b981;
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+
+    .press-arena-bracket.theme-federacion .match-box.right-box:hover {
+        border-color: #f59e0b;
+        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.28);
+    }
+
+    .press-arena-bracket .match-box-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 4px 10px;
+        background: rgba(255, 255, 255, 0.04);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        font-size: 0.63rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #94a3b8;
+        letter-spacing: 0.4px;
+    }
+
+    .press-arena-bracket .match-tag-extra {
+        background: rgba(245, 158, 11, 0.22);
+        color: #fcd34d;
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 0.58rem;
+    }
+
+    .press-arena-bracket .status-global {
+        color: #38bdf8;
+        font-weight: 800;
+    }
+
+    .press-arena-bracket .match-team {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: #e2e8f0;
+        gap: 6px;
+    }
+
+    .press-arena-bracket .match-team:last-child {
+        border-bottom: none;
+    }
+
+    /* Ganador por defecto (Rey / Regional) */
+    .press-arena-bracket .match-team.winner {
+        font-weight: 800;
+        color: #ffffff;
+        background: linear-gradient(90deg, rgba(245, 158, 11, 0.28) 0%, rgba(245, 158, 11, 0.05) 100%);
+        border-left: 3px solid #fbbf24;
+    }
+
+    /* Ganador en Supercopa */
+    .press-arena-bracket.theme-supercopa .match-team.winner {
+        background: linear-gradient(90deg, rgba(99, 102, 241, 0.32) 0%, rgba(99, 102, 241, 0.06) 100%);
+        border-left: 3px solid #818cf8;
+    }
+
+    /* Ganador en Copa Federación (Izquierda verde, Derecha ámbar) */
+    .press-arena-bracket.theme-federacion .left-box .match-team.winner {
+        background: linear-gradient(90deg, rgba(16, 185, 129, 0.25) 0%, rgba(16, 185, 129, 0.04) 100%);
+        border-left: 3px solid #10b981;
+    }
+
+    .press-arena-bracket.theme-federacion .right-box .match-team.winner {
+        background: linear-gradient(90deg, rgba(245, 158, 11, 0.25) 0%, rgba(245, 158, 11, 0.04) 100%);
+        border-left: 3px solid #f59e0b;
+    }
+
+    .press-arena-bracket .match-team.loser {
+        color: #94a3b8;
+        opacity: 0.72;
+    }
+
+    .press-arena-bracket .team-info {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .press-arena-bracket .team-info span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .press-arena-bracket .team-info img {
+        width: 19px;
+        height: 19px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .press-arena-bracket .win-indicator {
+        font-size: 0.65rem;
+        margin-left: 2px;
+        flex-shrink: 0;
+    }
+
+    .press-arena-bracket.theme-federacion .left-box .win-indicator {
+        color: #10b981;
+    }
+
+    .press-arena-bracket.theme-federacion .right-box .win-indicator {
+        color: #f59e0b;
+    }
+
+    .press-arena-bracket .team-score {
+        font-family: 'Inter', monospace;
+        font-weight: 900;
+        font-size: 0.82rem;
+        color: #f8fafc;
+        background: rgba(255, 255, 255, 0.08);
+        padding: 1px 6px;
+        border-radius: 4px;
+        min-width: 22px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .press-arena-bracket .match-team.winner .team-score {
+        background: #f59e0b;
+        color: #0f172a;
+    }
+
+    .press-arena-bracket.theme-supercopa .match-team.winner .team-score {
+        background: #6366f1;
+        color: #ffffff;
+    }
+
+    .press-arena-bracket.theme-federacion .left-box .match-team.winner .team-score {
+        background: #10b981;
+        color: #052e16;
+    }
+
+    .press-arena-bracket.theme-federacion .right-box .match-team.winner .team-score {
+        background: #f59e0b;
+        color: #451a03;
+    }
+
+    .press-arena-bracket .placeholder-match {
+        border-style: dashed;
+        border-color: rgba(255, 255, 255, 0.16);
+        background: rgba(15, 23, 42, 0.55);
+    }
+
+    /* Columna Central (GRAN FINAL) */
+    .press-arena-bracket .col-center {
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .press-arena-bracket .final-showcase-pod {
+        width: 100%;
+        background: linear-gradient(180deg, rgba(127, 29, 29, 0.55) 0%, rgba(15, 23, 42, 0.92) 100%);
+        border: 2px solid rgba(251, 191, 36, 0.6);
+        border-radius: 16px;
+        padding: 16px 12px;
+        box-shadow: 0 0 30px rgba(245, 158, 11, 0.25);
+        text-align: center;
+        position: relative;
+        z-index: 3;
+    }
+
+    .press-arena-bracket.theme-federacion .final-showcase-pod {
+        background: linear-gradient(180deg, rgba(14, 165, 233, 0.2) 0%, rgba(15, 23, 42, 0.92) 100%);
+        border-color: rgba(56, 189, 248, 0.55);
+        box-shadow: 0 0 30px rgba(14, 165, 233, 0.25);
+    }
+
+    .press-arena-bracket.theme-supercopa .final-showcase-pod {
+        background: linear-gradient(180deg, rgba(49, 46, 129, 0.65) 0%, rgba(15, 23, 42, 0.92) 100%);
+        border-color: rgba(251, 191, 36, 0.6);
+        box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+    }
+
+    .press-arena-bracket .final-trophy-mini {
+        width: 58px;
+        height: 68px;
+        object-fit: contain;
+        margin: 0 auto 6px auto;
+        display: block;
+        filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+    }
+
+    .press-arena-bracket .final-trophy-fallback {
+        font-size: 2.2rem;
+        color: #fbbf24;
+        margin-bottom: 6px;
+        filter: drop-shadow(0 4px 10px rgba(245, 158, 11, 0.4));
+    }
+
+    .press-arena-bracket .final-pod-label {
+        font-size: 0.68rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #fde68a;
+        margin-bottom: 10px;
+    }
+
+    .press-arena-bracket.theme-federacion .final-pod-label {
+        color: #7dd3fc;
+    }
+
+    .press-arena-bracket .champion-banner-box {
+        margin-top: 12px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: rgba(251, 191, 36, 0.16);
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        color: #fef3c7;
+        font-size: 0.74rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    /* Cajón compacto opcional para Fases Preliminares (Copa del Rey: Previa / Dieciseisavos) */
+    .press-arena-bracket .prelim-drawer {
+        margin-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 14px;
+    }
+
+    .press-arena-bracket .prelim-drawer summary {
+        cursor: pointer;
+        list-style: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.76rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: #fde68a;
+        background: rgba(251, 191, 36, 0.1);
+        border: 1px solid rgba(251, 191, 36, 0.3);
+        padding: 6px 14px;
+        border-radius: 999px;
+        transition: all 0.2s ease;
+    }
+
+    .press-arena-bracket .prelim-drawer summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .press-arena-bracket .prelim-drawer summary:hover {
+        background: rgba(251, 191, 36, 0.18);
+        border-color: #fbbf24;
+    }
+
+    .press-arena-bracket .prelim-rounds-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .press-arena-bracket .prelim-stage-title {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: #cbd5e1;
+        margin: 14px 0 6px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+</style>
+
+{# Macro para pintar un partido real en el árbol #}
+{% macro pintar_partido_cuadro(partido, codigo_cruce='', ronda_nombre='', side_class='') %}
+{% set r_nom = ronda_nombre or partido.ronda %}
+{% set ronda_prensa = r_nom ~ '-Ida' if comp_slug == 'federacion' and r_nom in ['Octavos', 'Cuartos', 'Semifinales'] else r_nom %}
+{% set es_doble = (comp_slug == 'federacion' and r_nom in ['Octavos', 'Cuartos', 'Semifinales']) %}
+{% set win_local = (partido.ganador and partido.local and (partido.ganador == partido.local or (partido.ganador.codigo and partido.ganador.codigo == partido.local.codigo))) %}
+{% set win_vis = (partido.ganador and partido.visitante and (partido.ganador == partido.visitante or (partido.ganador.codigo and partido.ganador.codigo == partido.visitante.codigo))) %}
+<a href="/prensa/{{ comp_slug }}/{{ ronda_prensa }}" class="match-box-link press-bracket-match" title="Ver la edición de prensa de {{ r_nom }}: {{ partido.local.nombre if partido.local else 'Local' }} vs {{ partido.visitante.nombre if partido.visitante else 'Visitante' }}">
+    <div class="match-box {{ side_class }}">
+        <div class="match-box-meta">
+            <span>{{ codigo_cruce or r_nom }}</span>
+            {% if partido.penaltis %}
+                <span class="match-tag-extra">PEN</span>
+            {% elif partido.prorroga %}
+                <span class="match-tag-extra">PRÓ</span>
+            {% elif es_doble %}
+                <span class="{% if partido.goles_local is not none %}status-global{% endif %}">
+                    {% if partido.goles_local is not none %}Global{% else %}Ida / Vuelta{% endif %}
+                </span>
+            {% elif partido.goles_local is not none %}
+                <span style="color: {% if comp_slug == 'supercopa' %}#a5b4fc{% else %}#fbbf24{% endif %};">FINAL</span>
+            {% endif %}
+        </div>
+
+        <div class="match-team {% if win_local %}winner{% elif partido.ganador %}loser{% endif %}">
+            <div class="team-info">
+                {% if partido.local and partido.local.escudo %}
+                <img src="/static/escudos/{{ partido.local.escudo }}" alt="" onerror="this.src='https://placehold.co/18x18?text=🛡️'">
+                {% endif %}
+                <span>{{ partido.local.nombre if partido.local else "Por determinar" }}</span>
+                {% if comp_slug == 'federacion' and win_local %}
+                <i class="fas fa-circle-check win-indicator"></i>
+                {% endif %}
+            </div>
+            <div class="team-score">{{ partido.goles_local if partido.goles_local is not none else '-' }}</div>
+        </div>
+
+        <div class="match-team {% if win_vis %}winner{% elif partido.ganador %}loser{% endif %}">
+            <div class="team-info">
+                {% if partido.visitante and partido.visitante.escudo %}
+                <img src="/static/escudos/{{ partido.visitante.escudo }}" alt="" onerror="this.src='https://placehold.co/18x18?text=🛡️'">
+                {% endif %}
+                <span>{{ partido.visitante.nombre if partido.visitante else "Por determinar" }}</span>
+                {% if comp_slug == 'federacion' and win_vis %}
+                <i class="fas fa-circle-check win-indicator"></i>
+                {% endif %}
+            </div>
+            <div class="team-score">{{ partido.goles_visitante if partido.goles_visitante is not none else '-' }}</div>
+        </div>
+    </div>
+</a>
+{% endmacro %}
+
+{# Macro para pintar un cruce proyectado/pendiente en el árbol #}
+{% macro pintar_cruce_proyectado(eq_a, texto_a, eq_b, texto_b, codigo_cruce='', side_class='') %}
+<div class="match-box placeholder-match {{ side_class }}">
+    <div class="match-box-meta">
+        <span>{{ codigo_cruce }}</span>
+        <span>{% if comp_slug == 'federacion' %}Por Definir{% else %}Pendiente{% endif %}</span>
+    </div>
+    <div class="match-team">
+        <div class="team-info">
+            {% if eq_a and eq_a.escudo %}
+                <img src="/static/escudos/{{ eq_a.escudo }}" alt="" onerror="this.src='https://placehold.co/18x18?text=🛡️'">
+                <span style="color: #f8fafc; font-weight: 700;">{{ eq_a.nombre }}</span>
+            {% else %}
+                <i class="fas {% if comp_slug == 'federacion' %}fa-shield-halved{% else %}fa-circle-question{% endif %}" style="color: #64748b;"></i>
+                <span style="color: #94a3b8;">{{ texto_a }}</span>
+            {% endif %}
+        </div>
+        <div class="team-score">-</div>
+    </div>
+    <div class="match-team">
+        <div class="team-info">
+            {% if eq_b and eq_b.escudo %}
+                <img src="/static/escudos/{{ eq_b.escudo }}" alt="" onerror="this.src='https://placehold.co/18x18?text=🛡️'">
+                <span style="color: #f8fafc; font-weight: 700;">{{ eq_b.nombre }}</span>
+            {% else %}
+                <i class="fas {% if comp_slug == 'federacion' %}fa-shield-halved{% else %}fa-circle-question{% endif %}" style="color: #64748b;"></i>
+                <span style="color: #94a3b8;">{{ texto_b }}</span>
+            {% endif %}
+        </div>
+        <div class="team-score">-</div>
+    </div>
+</div>
+{% endmacro %}
+
+<section class="newspaper-cup-bracket-section press-official-bracket press-arena-bracket theme-{{ comp_slug }}">
+    <div class="arena-header-bar">
+        <div class="arena-title-group">
+            <div class="arena-title-icon">
+                <i class="fas fa-sitemap"></i>
+            </div>
+            <div>
+                <h3 class="arena-title">
+                    {% if comp_slug == 'supercopa' %}
+                        Cuadro Eliminatorio Oficial — Final Eight ({{ cuadro_prensa.nombre }})
+                    {% elif comp_slug == 'federacion' %}
+                        Cuadro Eliminatorio Oficial — {{ cuadro_prensa.nombre }}
+                    {% else %}
+                        Cuadro Eliminatorio Oficial — Camino a la Final ({{ cuadro_prensa.nombre }})
+                    {% endif %}
+                </h3>
+                <p class="arena-subtitle">
+                    {% if comp_slug == 'federacion' %}
+                        Marcadores globales acumulados (Ida y Vuelta). Pulsa sobre cualquier eliminatoria para abrir la edición de prensa de esa ronda.
+                    {% else %}
+                        Cruces directos hacia el título. Pulsa sobre cualquier partido para consultar la edición de prensa de esa eliminatoria.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="arena-legend">
+            {% if comp_slug == 'federacion' %}
+                <span class="arena-legend-pill"><span class="legend-dot" style="background: #10b981;"></span> Cuadro Izquierdo</span>
+                <span class="arena-legend-pill"><span class="legend-dot" style="background: #f59e0b;"></span> Cuadro Derecho</span>
+                <span class="arena-legend-pill"><i class="fas fa-exchange-alt" style="color: #38bdf8;"></i> Octavos a Semis: Ida y Vuelta</span>
+            {% elif comp_slug == 'supercopa' %}
+                <span class="arena-legend-pill"><span class="legend-dot" style="background: #818cf8;"></span> Equipo Clasificado</span>
+                <span class="arena-legend-pill"><span class="legend-dot" style="background: #f59e0b;"></span> Prórroga (PRÓ) / Penaltis (PEN)</span>
+                <span class="arena-legend-pill"><i class="fas fa-newspaper" style="color: #a5b4fc;"></i> Clic para ver Edición</span>
+            {% else %}
+                <span class="arena-legend-pill"><span class="legend-dot" style="background: #fbbf24;"></span> Equipo Clasificado</span>
+                <span class="arena-legend-pill"><span class="legend-dot" style="background: #f59e0b;"></span> Prórroga (PRÓ) / Penaltis (PEN)</span>
+                <span class="arena-legend-pill"><i class="fas fa-newspaper" style="color: #fbbf24;"></i> Clic para ver Edición</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="arena-tree-scroll">
+        {% if comp_slug == 'supercopa' %}
+        <!-- =====================================================
+             ÁRBOL DE 5 COLUMNAS (SUPERCOPA — FINAL EIGHT)
+             ===================================================== -->
+        <div class="bracket-tree-5">
+            <!-- COLUMNA 1: CUARTOS IZQUIERDA -->
+            <div class="bracket-col side-left">
+                <div class="col-title">Cuartos de Final</div>
+                <div class="bracket-pair">
+                    {% for c_idx in [0, 1] %}
+                        {% if cuartos_izq|length > c_idx %}
+                            {{ pintar_partido_cuadro(cuartos_izq[c_idx], 'Cuartos C' ~ (c_idx + 1), 'Cuartos') }}
+                        {% else %}
+                            {{ pintar_cruce_proyectado(None, 'Clasificado ' ~ ((c_idx * 2) + 1), None, 'Clasificado ' ~ ((c_idx * 2) + 2), 'Cuartos C' ~ (c_idx + 1)) }}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- COLUMNA 2: SEMIFINAL IZQUIERDA -->
+            <div class="bracket-col">
+                <div class="col-title">Semifinal</div>
+                <div class="semi-connector-left">
+                    {% if semis_izq %}
+                        {{ pintar_partido_cuadro(semis_izq[0], 'Semifinal S1', 'Semifinales') }}
+                    {% else %}
+                        {% set c_a = cuartos_izq[0].ganador if cuartos_izq|length > 0 else None %}
+                        {% set c_b = cuartos_izq[1].ganador if cuartos_izq|length > 1 else None %}
+                        {{ pintar_cruce_proyectado(c_a, 'Ganador C1', c_b, 'Ganador C2', 'Semifinal S1') }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- COLUMNA 3: GRAN FINAL (Centro) -->
+            <div class="bracket-col col-center">
+                <div class="col-title"><i class="fas fa-crown"></i> Gran Final</div>
+                <div class="final-showcase-pod">
+                    <img src="/static/trofeos/supercopa.png" alt="Trofeo Supercopa" class="final-trophy-mini" onerror="this.style.display='none'">
+                    <div class="final-pod-label">Final Supercopa</div>
+
+                    {% if final_match %}
+                        {{ pintar_partido_cuadro(final_match, 'Gran Final', 'Final') }}
+                    {% else %}
+                        {% set f_a = semis_izq[0].ganador if semis_izq and semis_izq[0].ganador else None %}
+                        {% set f_b = semis_der[0].ganador if semis_der and semis_der[0].ganador else None %}
+                        {{ pintar_cruce_proyectado(f_a, 'Finalista Izq.', f_b, 'Finalista Der.', 'Gran Final') }}
+                    {% endif %}
+
+                    <div class="champion-banner-box">
+                        <i class="fas fa-trophy" style="color: #fbbf24;"></i>
+                        {% if final_match and final_match.ganador %}
+                            <span>Campeón: {{ final_match.ganador.nombre }}</span>
+                        {% else %}
+                            <span>Campeón por decidir</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA 4: SEMIFINAL DERECHA -->
+            <div class="bracket-col">
+                <div class="col-title">Semifinal</div>
+                <div class="semi-connector-right">
+                    {% if semis_der %}
+                        {{ pintar_partido_cuadro(semis_der[0], 'Semifinal S2', 'Semifinales') }}
+                    {% else %}
+                        {% set c_c = cuartos_der[0].ganador if cuartos_der|length > 0 else None %}
+                        {% set c_d = cuartos_der[1].ganador if cuartos_der|length > 1 else None %}
+                        {{ pintar_cruce_proyectado(c_c, 'Ganador C3', c_d, 'Ganador C4', 'Semifinal S2') }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- COLUMNA 5: CUARTOS DERECHA -->
+            <div class="bracket-col side-right">
+                <div class="col-title">Cuartos de Final</div>
+                <div class="bracket-pair">
+                    {% for c_idx in [0, 1] %}
+                        {% if cuartos_der|length > c_idx %}
+                            {{ pintar_partido_cuadro(cuartos_der[c_idx], 'Cuartos C' ~ (c_idx + 3), 'Cuartos') }}
+                        {% else %}
+                            {{ pintar_cruce_proyectado(None, 'Clasificado ' ~ ((c_idx * 2) + 5), None, 'Clasificado ' ~ ((c_idx * 2) + 6), 'Cuartos C' ~ (c_idx + 3)) }}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- =====================================================
+             ÁRBOL DE 7 COLUMNAS (COPA DEL REY / FEDERACIÓN / REGIONAL)
+             ===================================================== -->
+        {% set left_box_cls = 'left-box' if comp_slug == 'federacion' else '' %}
+        {% set right_box_cls = 'right-box' if comp_slug == 'federacion' else '' %}
+        <div class="bracket-tree">
+            <!-- COLUMNA 1: OCTAVOS IZQUIERDA -->
+            <div class="bracket-col side-left">
+                <div class="col-title left-side">{% if comp_slug == 'federacion' %}Octavos (Izq){% else %}Octavos de Final{% endif %}</div>
+                {% for par in [0, 2] %}
+                <div class="bracket-pair">
+                    {% for idx in [par, par + 1] %}
+                        {% set label_oct_izq = ('Octavos ' ~ (idx + 1)) if comp_slug == 'federacion' else ('Octavos O' ~ (idx + 1)) %}
+                        {% if octavos_izq|length > idx %}
+                            {{ pintar_partido_cuadro(octavos_izq[idx], label_oct_izq, 'Octavos', left_box_cls) }}
+                        {% else %}
+                            {% set d_a = dieciseis_izq[idx * 2].ganador if dieciseis_izq|length > (idx * 2) else None %}
+                            {% set d_b = dieciseis_izq[(idx * 2) + 1].ganador if dieciseis_izq|length > ((idx * 2) + 1) else None %}
+                            {{ pintar_cruce_proyectado(d_a, 'Clasificado ' ~ ((idx * 2) + 1), d_b, 'Clasificado ' ~ ((idx * 2) + 2), label_oct_izq, left_box_cls) }}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- COLUMNA 2: CUARTOS IZQUIERDA -->
+            <div class="bracket-col side-left">
+                <div class="col-title left-side">{% if comp_slug == 'federacion' %}Cuartos (Izq){% else %}Cuartos de Final{% endif %}</div>
+                <div class="bracket-pair">
+                    {% for c_idx in [0, 1] %}
+                        {% set label_cua_izq = ('Cuartos ' ~ (c_idx + 1)) if comp_slug == 'federacion' else ('Cuartos C' ~ (c_idx + 1)) %}
+                        {% if cuartos_izq|length > c_idx %}
+                            {{ pintar_partido_cuadro(cuartos_izq[c_idx], label_cua_izq, 'Cuartos', left_box_cls) }}
+                        {% else %}
+                            {% set o_a = octavos_izq[c_idx * 2].ganador if octavos_izq|length > (c_idx * 2) else None %}
+                            {% set o_b = octavos_izq[(c_idx * 2) + 1].ganador if octavos_izq|length > ((c_idx * 2) + 1) else None %}
+                            {{ pintar_cruce_proyectado(o_a, 'Ganador O' ~ ((c_idx * 2) + 1), o_b, 'Ganador O' ~ ((c_idx * 2) + 2), label_cua_izq, left_box_cls) }}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- COLUMNA 3: SEMIFINAL IZQUIERDA -->
+            <div class="bracket-col">
+                <div class="col-title left-side">{% if comp_slug == 'federacion' %}Semifinal (Izq){% else %}Semifinal{% endif %}</div>
+                <div class="semi-connector-left">
+                    {% set label_sem_izq = 'Semifinal 1' if comp_slug == 'federacion' else 'Semifinal S1' %}
+                    {% if semis_izq %}
+                        {{ pintar_partido_cuadro(semis_izq[0], label_sem_izq, 'Semifinales', left_box_cls) }}
+                    {% else %}
+                        {% set c_a = cuartos_izq[0].ganador if cuartos_izq|length > 0 else None %}
+                        {% set c_b = cuartos_izq[1].ganador if cuartos_izq|length > 1 else None %}
+                        {{ pintar_cruce_proyectado(c_a, 'Ganador C1', c_b, 'Ganador C2', label_sem_izq, left_box_cls) }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- COLUMNA 4: GRAN FINAL (Centro) -->
+            <div class="bracket-col col-center">
+                <div class="col-title"><i class="fas fa-crown"></i> Gran Final</div>
+
+                <div class="final-showcase-pod">
+                    {% if comp_slug == 'rey' %}
+                        <img src="/static/trofeos/rey.png" alt="Trofeo Copa del Rey" class="final-trophy-mini" onerror="this.style.display='none'">
+                    {% elif comp_slug == 'federacion' %}
+                        <div class="final-trophy-fallback"><i class="fas fa-trophy"></i></div>
+                    {% else %}
+                        <div class="final-trophy-fallback"><i class="fas fa-trophy"></i></div>
+                    {% endif %}
+                    <div class="final-pod-label">Final {{ cuadro_prensa.nombre }}</div>
+
+                    {% if final_match %}
+                        {{ pintar_partido_cuadro(final_match, 'Gran Final', 'Final', left_box_cls) }}
+                    {% else %}
+                        {% set f_a = semis_izq[0].ganador if semis_izq and semis_izq[0].ganador else None %}
+                        {% set f_b = semis_der[0].ganador if semis_der and semis_der[0].ganador else None %}
+                        {{ pintar_cruce_proyectado(f_a, 'Finalista Cuadro Izq.', f_b, 'Finalista Cuadro Der.', 'Gran Final', left_box_cls) }}
+                    {% endif %}
+
+                    <div class="champion-banner-box">
+                        <i class="fas fa-trophy" style="color: #fbbf24;"></i>
+                        {% if final_match and final_match.ganador %}
+                            <span>Campeón: {{ final_match.ganador.nombre }}</span>
+                        {% else %}
+                            <span>Campeón por decidir</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA 5: SEMIFINAL DERECHA -->
+            <div class="bracket-col">
+                <div class="col-title right-side">{% if comp_slug == 'federacion' %}Semifinal (Der){% else %}Semifinal{% endif %}</div>
+                <div class="semi-connector-right">
+                    {% set label_sem_der = 'Semifinal 2' if comp_slug == 'federacion' else 'Semifinal S2' %}
+                    {% if semis_der %}
+                        {{ pintar_partido_cuadro(semis_der[0], label_sem_der, 'Semifinales', right_box_cls) }}
+                    {% else %}
+                        {% set c_c = cuartos_der[0].ganador if cuartos_der|length > 0 else None %}
+                        {% set c_d = cuartos_der[1].ganador if cuartos_der|length > 1 else None %}
+                        {{ pintar_cruce_proyectado(c_c, 'Ganador C3', c_d, 'Ganador C4', label_sem_der, right_box_cls) }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- COLUMNA 6: CUARTOS DERECHA -->
+            <div class="bracket-col side-right">
+                <div class="col-title right-side">{% if comp_slug == 'federacion' %}Cuartos (Der){% else %}Cuartos de Final{% endif %}</div>
+                <div class="bracket-pair">
+                    {% for c_idx in [0, 1] %}
+                        {% set label_cua_der = ('Cuartos ' ~ (c_idx + 3)) if comp_slug == 'federacion' else ('Cuartos C' ~ (c_idx + 3)) %}
+                        {% if cuartos_der|length > c_idx %}
+                            {{ pintar_partido_cuadro(cuartos_der[c_idx], label_cua_der, 'Cuartos', right_box_cls) }}
+                        {% else %}
+                            {% set o_c = octavos_der[c_idx * 2].ganador if octavos_der|length > (c_idx * 2) else None %}
+                            {% set o_d = octavos_der[(c_idx * 2) + 1].ganador if octavos_der|length > ((c_idx * 2) + 1) else None %}
+                            {{ pintar_cruce_proyectado(o_c, 'Ganador O' ~ ((c_idx * 2) + 5), o_d, 'Ganador O' ~ ((c_idx * 2) + 6), label_cua_der, right_box_cls) }}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- COLUMNA 7: OCTAVOS DERECHA -->
+            <div class="bracket-col side-right">
+                <div class="col-title right-side">{% if comp_slug == 'federacion' %}Octavos (Der){% else %}Octavos de Final{% endif %}</div>
+                {% for par in [0, 2] %}
+                <div class="bracket-pair">
+                    {% for idx in [par, par + 1] %}
+                        {% set label_oct_der = ('Octavos ' ~ (idx + 5)) if comp_slug == 'federacion' else ('Octavos O' ~ (idx + 5)) %}
+                        {% if octavos_der|length > idx %}
+                            {{ pintar_partido_cuadro(octavos_der[idx], label_oct_der, 'Octavos', right_box_cls) }}
+                        {% else %}
+                            {% set d_c = dieciseis_der[idx * 2].ganador if dieciseis_der|length > (idx * 2) else None %}
+                            {% set d_d = dieciseis_der[(idx * 2) + 1].ganador if dieciseis_der|length > ((idx * 2) + 1) else None %}
+                            {{ pintar_cruce_proyectado(d_c, 'Clasificado ' ~ ((idx * 2) + 9), d_d, 'Clasificado ' ~ ((idx * 2) + 10), label_oct_der, right_box_cls) }}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {# Cajón desplegable para Previa y Dieciseisavos en Copa del Rey #}
+    {% if (previa_izq or previa_der or dieciseis_izq or dieciseis_der) %}
+    <details class="prelim-drawer">
+        <summary>
+            <i class="fas fa-layer-group"></i> Ver Rondas Preliminares (Previa y Dieciseisavos de Final)
+            <i class="fas fa-chevron-down" style="font-size: 0.65rem;"></i>
+        </summary>
+
+        {% if previa_izq or previa_der %}
+        <div class="prelim-stage-title">
+            <i class="fas fa-flag-checkered" style="color: #fbbf24;"></i> Ronda Previa
+        </div>
+        <div class="prelim-rounds-grid">
+            {% for p in (previa_izq + previa_der) %}
+                {{ pintar_partido_cuadro(p, 'Previa P' ~ loop.index, 'Previa') }}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if dieciseis_izq or dieciseis_der %}
+        <div class="prelim-stage-title">
+            <i class="fas fa-shield-halved" style="color: #fbbf24;"></i> Dieciseisavos de Final
+        </div>
+        <div class="prelim-rounds-grid">
+            {% for p in (dieciseis_izq + dieciseis_der) %}
+                {{ pintar_partido_cuadro(p, '1/16 · D' ~ loop.index, 'Dieciseisavos') }}
+            {% endfor %}
+        </div>
+        {% endif %}
+    </details>
+    {% endif %}
+</section>

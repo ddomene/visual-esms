@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificación de Plantilla & Mercado | {{ club.nombre }} - {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #e11d48;
+            --accent-hover: #be123c;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        .container-custom {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 1. HERO BANNER */
+        .plan-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            padding: 30px 0 26px 0;
+            border-bottom: 3px solid var(--accent);
+            margin-bottom: 24px;
+        }
+
+        .plan-badge-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(225, 29, 72, 0.18);
+            color: #fda4af;
+            border: 1px solid rgba(225, 29, 72, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .plan-header-title {
+            font-size: 1.85rem;
+            font-weight: 900;
+            margin: 0 0 6px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .plan-header-sub {
+            color: #94a3b8;
+            font-size: 0.92rem;
+            max-width: 880px;
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        /* 2. CLUB SUMMARY CARD */
+        .club-banner-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 22px;
+            box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .club-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .club-banner-crest {
+            width: 58px;
+            height: 58px;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 6px rgba(0,0,0,0.12));
+        }
+
+        .club-banner-name {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+
+        .club-banner-div {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .club-selector-select {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1.5px solid var(--border);
+            font-weight: 700;
+            font-size: 0.84rem;
+            color: var(--primary);
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .club-selector-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #ffffff;
+        }
+
+        .club-quick-nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .club-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--primary);
+            transition: all 0.15s;
+        }
+        .club-nav-btn:hover {
+            background: #f1f5f9;
+            transform: translateY(-1px);
+        }
+        .club-nav-btn.btn-tm {
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
+        }
+        .club-nav-btn.btn-tm:hover {
+            background: #0369a1;
+        }
+
+        /* 3. KPIS STRIP */
+        .kpis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+            box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .kpi-label {
+            font-size: 0.73rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kpi-value {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1.15;
+            margin-bottom: 4px;
+        }
+
+        .kpi-subtext {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* BARRA PIRÁMIDE DE EDAD */
+        .age-pyramid-bar {
+            height: 9px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            display: flex;
+            overflow: hidden;
+            margin: 6px 0;
+        }
+        .pyramid-fill-jov { background: #06b6d4; height: 100%; }
+        .pyramid-fill-prime { background: #10b981; height: 100%; }
+        .pyramid-fill-vet { background: #f59e0b; height: 100%; }
+
+        /* 4. SECCIONES GENERALES */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-size: 1.22rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0;
+        }
+
+        .section-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 2px 0 0 0;
+            width: 100%;
+        }
+
+        /* 5. DIAGNÓSTICO POR LÍNEAS */
+        .lines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .line-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 4px 14px -3px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            border-top: 4px solid #64748b;
+            transition: transform 0.15s ease;
+        }
+        .line-card:hover {
+            transform: translateY(-2px);
+        }
+        .line-card.line-prio-alta { border-top-color: #ef4444; }
+        .line-card.line-prio-media { border-top-color: #f59e0b; }
+        .line-card.line-prio-baja { border-top-color: #10b981; }
+
+        .line-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .line-name {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .line-prio-badge {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+        .prio-alta { background: #fee2e2; color: #991b1b; }
+        .prio-media { background: #fef3c7; color: #92400e; }
+        .prio-baja { background: #dcfce7; color: #166534; }
+
+        .line-metrics-chips {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .line-chip {
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: #334155;
+            padding: 2px 7px;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .line-diag-box {
+            background: #f8fafc;
+            border-left: 3px solid #cbd5e1;
+            padding: 8px 10px;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.78rem;
+            line-height: 1.4;
+            color: #334155;
+            margin-bottom: 12px;
+        }
+        .line-prio-alta .line-diag-box { border-left-color: #ef4444; background: #fff5f5; }
+        .line-prio-media .line-diag-box { border-left-color: #f59e0b; background: #fffbeb; }
+
+        .line-target-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.75rem;
+            color: #1e40af;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .line-target-title {
+            font-weight: 800;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: block;
+            margin-bottom: 2px;
+            color: #1d4ed8;
+        }
+
+        .line-roster-mini {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .roster-pill {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #f1f5f9;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .roster-pill.is-top16 {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            font-weight: 800;
+        }
+
+        /* 6. TABLAS / TARJETAS DE JUGADORES */
+        .filter-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab-btn {
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .filter-tab-btn.active, .filter-tab-btn:hover {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .players-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 14px;
+            margin-bottom: 30px;
+        }
+
+        .player-strategy-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.15s ease;
+        }
+        .player-strategy-card:hover {
+            box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.08);
+            border-color: #cbd5e1;
+        }
+
+        .psc-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .psc-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .psc-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .psc-name {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: var(--primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .psc-meta {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .pos-badge {
+            font-size: 0.68rem;
+            font-weight: 900;
+            padding: 1px 5px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .pos-GK { background: #fef08a; color: #854d0e; }
+        .pos-DF { background: #bfdbfe; color: #1e40af; }
+        .pos-DM { background: #bbf7d0; color: #166534; }
+        .pos-MF { background: #e9d5ff; color: #6b21a8; }
+        .pos-AM { background: #fed7aa; color: #9a3412; }
+        .pos-FW { background: #fecdd3; color: #9f1239; }
+
+        .psc-category-badge {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            align-self: flex-start;
+        }
+        .badge-joya { background: #cffafe; color: #0e7490; border: 1px solid #a5f3fc; }
+        .badge-pilar { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .badge-guardian { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .badge-finciclo { background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; }
+        .badge-excedente { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        .badge-trueque { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; }
+
+        .psc-metrics-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 6px 4px;
+            text-align: center;
+        }
+        .pmr-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .pmr-val {
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+        .pmr-lbl {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .psc-motivo-box {
+            font-size: 0.74rem;
+            line-height: 1.35;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            margin-top: auto;
+        }
+        .psc-motivo-box.shield-box {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+        .psc-motivo-box.sell-box {
+            background: #fff5f5;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .psc-action-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            padding-top: 6px;
+            border-top: 1px dashed #e2e8f0;
+            color: var(--text-muted);
+        }
+
+        /* 7. FINANCIAL ROADMAP BOX */
+        .roadmap-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .roadmap-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 22px;
+        }
+        @media (max-width: 992px) {
+            .roadmap-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .finance-summary-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .fin-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.84rem;
+        }
+        .fin-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            font-weight: 900;
+            font-size: 0.95rem;
+            color: #0284c7;
+        }
+
+        .strategy-rules-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .rule-item {
+            display: flex;
+            gap: 10px;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            color: #334155;
+            background: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .rule-item i {
+            color: #0284c7;
+            font-size: 1rem;
+            margin-top: 2px;
+        }
+
+        /* 8. BBCODE EXPORT BOX */
+        .bbcode-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+            border-top: 3px solid #0284c7;
+        }
+
+        .bbcode-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .bbcode-textarea {
+            width: 100%;
+            height: 220px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: #1e293b;
+            resize: vertical;
+        }
+        .bbcode-textarea:focus {
+            outline: none;
+            border-color: #0284c7;
+            background: #ffffff;
+        }
+
+        .btn-copy-bbcode {
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-copy-bbcode:hover {
+            background: #0369a1;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+
+    {% include '_header_nav.html' %}
+
+    <!-- 1. HERO BANNER -->
+    <header class="plan-hero">
+        <div class="container-custom">
+            <span class="plan-badge-top">
+                <i class="fa-solid fa-compass-drafting"></i> Asistente de Planificación Deportiva & Mercado
+            </span>
+            <h1 class="plan-header-title">Planificación Estratégica de Plantilla</h1>
+            <p class="plan-header-sub">
+                Auditoría exhaustiva para la dirección deportiva: diagnóstico de líneas prioritarias a reforzar para la siguiente temporada, blindaje de jugadores intocables (Top 16 y cantera) y detección de transferibles para acudir al mercado de Foroactivo con las máximas garantías financieras y competitivas.
+            </p>
+        </div>
+    </header>
+
+    <main class="container-custom">
+
+        <!-- 2. CLUB SUMMARY & NAV -->
+        <div class="club-banner-card">
+            <div class="club-banner-left">
+                <img src="{{ club.escudo }}" class="club-banner-crest" alt="{{ club.nombre }}" onerror="this.src='/static/escudos/default.png'">
+                <div>
+                    <div class="club-banner-name">{{ club.nombre }}</div>
+                    <div class="club-banner-div">
+                        <span class="badge bg-dark">{{ club.division_nombre }}</span>
+                        <span>•</span>
+                        <span>{{ plan.num_jugadores }} Jugadores en Nómina</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selector de Club y Enlaces Rápidos -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="d-flex align-items-center gap-1">
+                    <label style="font-size:0.75rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Cambiar Club:</label>
+                    <select class="club-selector-select" onchange="if(this.value) window.location.href='/planificacion/' + this.value;">
+                        {% for c in clubes_resumen %}
+                        <option value="{{ c.id }}" {% if c.id == equipo_id %}selected{% endif %}>
+                            {{ c.nombre }} ({{ "1ª" if c.division == 1 else "2ª" }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="club-quick-nav">
+                    <a href="/equipo/{{ equipo_id }}" class="club-nav-btn">
+                        <i class="fa-solid fa-users"></i> Ver Plantilla
+                    </a>
+                    <a href="/rendimiento/{{ equipo_id }}" class="club-nav-btn">
+                        <i class="fa-solid fa-chart-line"></i> Rendimiento
+                    </a>
+                    <a href="/presupuesto/{{ equipo_id }}" class="club-nav-btn">
+                        <i class="fa-solid fa-scale-balanced"></i> Presupuesto
+                    </a>
+                    <a href="/trade-machine?club_a={{ equipo_id }}" class="club-nav-btn btn-tm" title="Probar traspasos en la Trade Machine">
+                        <i class="fa-solid fa-handshake"></i> Trade Machine
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. KPIS STRIP (RESUMEN EJECUTIVO) -->
+        <div class="kpis-grid">
+            <!-- Top 16 Oficial -->
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Potencial Top 16 (V2)</span>
+                    <i class="fa-solid fa-ranking-star text-primary"></i>
+                </div>
+                <div class="kpi-value text-primary">{{ "%.2f"|format(club.metricas.potencial_top16) }}</div>
+                <div class="kpi-subtext">Potencial total plantilla: {{ "%.2f"|format(club.metricas.potencial_total) }} pts</div>
+            </div>
+
+            <!-- Masa Salarial -->
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Masa Salarial Semestral</span>
+                    <i class="fa-solid fa-coins text-warning"></i>
+                </div>
+                <div class="kpi-value text-dark">{{ "%.2f"|format(plan.finanzas_proyectadas.masa_salarial_actual) }} M€</div>
+                <div class="kpi-subtext">Coste anual: {{ "%.2f"|format(plan.finanzas_proyectadas.masa_salarial_actual * 2) }} M€/año</div>
+            </div>
+
+            <!-- Presupuesto en Caja -->
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Presupuesto en Caja</span>
+                    <i class="fa-solid fa-vault text-success"></i>
+                </div>
+                <div class="kpi-value text-success">{{ "%.2f"|format(plan.finanzas_proyectadas.presupuesto_actual) }} M€</div>
+                <div class="kpi-subtext">Liquidez inmediata para traspasos</div>
+            </div>
+
+            <!-- Capacidad Inversora Proyectada -->
+            <div class="kpi-card" style="border-left: 3px solid #0284c7;">
+                <div class="kpi-label">
+                    <span style="color:#0284c7;">Poder Inversor Proyectado</span>
+                    <i class="fa-solid fa-chart-line-up text-primary"></i>
+                </div>
+                <div class="kpi-value" style="color:#0284c7;">{{ "%.2f"|format(plan.finanzas_proyectadas.presupuesto_total_mercado) }} M€</div>
+                <div class="kpi-subtext">Caja + Ingresos ventas recomendadas (+{{ "%.2f"|format(plan.finanzas_proyectadas.ingresos_estimados_ventas) }} M€)</div>
+            </div>
+
+            <!-- Pirámide de Edad -->
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Pirámide Generacional</span>
+                    <i class="fa-solid fa-users-line text-secondary"></i>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:0.75rem; font-weight:800;">
+                    <span style="color:#06b6d4;">{{ plan.piramide_edad.jovenes }} Jov.</span>
+                    <span style="color:#10b981;">{{ plan.piramide_edad.prime }} Prime</span>
+                    <span style="color:#f59e0b;">{{ plan.piramide_edad.veteranos }} Vet.</span>
+                </div>
+                <div class="age-pyramid-bar">
+                    <div class="pyramid-fill-jov" style="width: {{ plan.piramide_edad.pct_jovenes }}%;" title="Jóvenes (<=22 años): {{ plan.piramide_edad.jovenes }}"></div>
+                    <div class="pyramid-fill-prime" style="width: {{ plan.piramide_edad.pct_prime }}%;" title="Prime (23-29 años): {{ plan.piramide_edad.prime }}"></div>
+                    <div class="pyramid-fill-vet" style="width: {{ plan.piramide_edad.pct_veteranos }}%;" title="Veteranos (>=30 años): {{ plan.piramide_edad.veteranos }}"></div>
+                </div>
+                <div class="kpi-subtext">Edad media plantilla: <strong>{{ plan.piramide_edad.edad_media }} años</strong></div>
+            </div>
+        </div>
+
+        <!-- 4. SECCIÓN 1: DIAGNÓSTICO DE LÍNEAS & REFUERZOS PARA LA PRÓXIMA TEMPORADA -->
+        <section class="mb-4">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-magnifying-glass-chart text-primary"></i> Diagnóstico de Líneas & Prioridades de Refuerzo
+                    </h2>
+                    <p class="section-sub">
+                        Evaluación exhaustiva línea por línea (profundidad de efectivos, peso en Top 16, edad media y desequilibrios tácticos) para determinar qué puestos es indispensable reforzar para la siguiente temporada.
+                    </p>
+                </div>
+            </div>
+
+            <div class="lines-grid">
+                {% for lk in ['GK', 'DF', 'MED', 'FW'] %}
+                {% set ld = plan.lineas[lk] %}
+                <div class="line-card line-prio-{{ ld.prioridad }}">
+                    <div class="line-card-header">
+                        <div class="line-name">
+                            <i class="fa-solid {{ ld.icono }} text-muted"></i> {{ ld.nombre }}
+                        </div>
+                        <span class="line-prio-badge prio-{{ ld.prioridad }}">{{ ld.prioridad_label }}</span>
+                    </div>
+
+                    <div class="line-metrics-chips">
+                        <span class="line-chip"><i class="fa-solid fa-users me-1"></i> {{ ld.cantidad }} jugadores</span>
+                        <span class="line-chip"><i class="fa-solid fa-star me-1 text-warning"></i> {{ ld.en_top16 }} en Top 16</span>
+                        <span class="line-chip"><i class="fa-solid fa-clock me-1"></i> {{ ld.edad_media }} años media</span>
+                    </div>
+
+                    <div class="line-diag-box">
+                        <strong>Dictamen Técnico:</strong> {{ ld.diagnostico }}
+                    </div>
+
+                    <div class="line-target-box">
+                        <span class="line-target-title"><i class="fa-solid fa-bullseye me-1"></i> Objetivo de Fichaje:</span>
+                        {{ ld.perfil_fichaje }}
+                    </div>
+
+                    <!-- Mini nómina de la línea -->
+                    <div class="line-roster-mini">
+                        {% for j in ld.jugadores %}
+                        <span class="roster-pill {% if j.in_top16 %}is-top16{% endif %}" title="Media {{ j.media_ppal }} | Pot: {{ j.potencial }} | {{ j.edad }} años">
+                            <span class="pos-badge pos-{{ j.pos }}" style="font-size:0.6rem; padding:0 3px;">{{ j.pos }}</span>
+                            {{ j.name_clean }} ({{ j.edad }}a)
+                            {% if j.in_top16 %}<i class="fa-solid fa-star text-warning" style="font-size:0.65rem;"></i>{% endif %}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- 5. SECCIÓN 2: JUGADORES QUE ES CONVENIENTE NO VENDER (INTOCABLES) -->
+        <section class="mb-4">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-gem text-info"></i> Jugadores que Conviene NO Vender (Intocables & Patrimonio)
+                        <span class="badge bg-info text-dark" style="font-size:0.75rem;">{{ plan.no_vender|length }}</span>
+                    </h2>
+                    <p class="section-sub">
+                        Pilares indispensables del Top 16 en plenitud física y joyas de cantera con alta proyección. Blindar ante cualquier propuesta del foro; traspasarlos supondría una descapitalización deportiva o patrimonial crítica.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Filtros de Intocables -->
+            <div class="filter-tabs">
+                <button type="button" class="filter-tab-btn active" onclick="filtrarNoVender('all', this)">Todos ({{ plan.no_vender|length }})</button>
+                <button type="button" class="filter-tab-btn" onclick="filtrarNoVender('joya', this)">💎 Joyas de Futuro</button>
+                <button type="button" class="filter-tab-btn" onclick="filtrarNoVender('pilar', this)">⭐ Pilares del Once</button>
+                <button type="button" class="filter-tab-btn" onclick="filtrarNoVender('portero', this)">🛡️ Guardián del Marco</button>
+            </div>
+
+            <div class="players-cards-grid" id="grid-no-vender">
+                {% for it in plan.no_vender %}
+                {% set j = it.jugador %}
+                <div class="player-strategy-card card-no-vender" data-categoria="{{ it.categoria }}">
+                    <div class="psc-top">
+                        <img src="{{ j.foto }}" class="psc-avatar" alt="{{ j.name_clean }}" onerror="this.src='/static/jugadores/default.png'">
+                        <div class="psc-info">
+                            <div class="d-flex align-items-center gap-1">
+                                <span class="pos-badge pos-{{ j.pos }}">{{ j.pos }}</span>
+                                <span class="psc-name" title="{{ j.name_clean }}">{{ j.name_clean }}</span>
+                            </div>
+                            <div class="psc-meta">{{ j.edad }} años • {{ j.pos_larga }}</div>
+                        </div>
+                    </div>
+
+                    <div class="psc-category-badge {{ it.badge_class }}">
+                        <i class="fa-solid {{ it.icono }}"></i> {{ it.etiqueta }}
+                    </div>
+
+                    <div class="psc-metrics-row">
+                        <div class="pmr-item">
+                            <span class="pmr-val text-primary">{{ j.potencial }}</span>
+                            <span class="pmr-lbl">Potencial</span>
+                        </div>
+                        <div class="pmr-item">
+                            <span class="pmr-val">{{ j.media_ppal }}</span>
+                            <span class="pmr-lbl">Media</span>
+                        </div>
+                        <div class="pmr-item">
+                            <span class="pmr-val">{{ "%.2f"|format(j.salario) }}M</span>
+                            <span class="pmr-lbl">Sueldo</span>
+                        </div>
+                        <div class="pmr-item">
+                            <span class="pmr-val text-success">{{ "%.1f"|format(j.valor_mercado) }}M</span>
+                            <span class="pmr-lbl">Valor</span>
+                        </div>
+                    </div>
+
+                    <div class="psc-motivo-box shield-box">
+                        <i class="fa-solid fa-lock me-1"></i> <strong>Blindaje Estratégico:</strong> {{ it.motivo }}
+                    </div>
+
+                    <div class="psc-action-footer">
+                        <span class="text-success fw-bold"><i class="fa-solid fa-circle-check"></i> Estatus: Intocable</span>
+                        <span>Top 16: {% if j.in_top16 %}<strong>Sí (Titular)</strong>{% else %}En proyección{% endif %}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- 6. SECCIÓN 3: JUGADORES QUE ES CONVENIENTE VENDER (TRANSFERIBLES) -->
+        <section class="mb-4">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-right-from-bracket text-danger"></i> Jugadores que Conviene VENDER / Dar Salida
+                        <span class="badge bg-danger text-white" style="font-size:0.75rem;">{{ plan.conveniente_vender|length }}</span>
+                    </h2>
+                    <p class="section-sub">
+                        Futbolistas en fin de ciclo (devaluables), con salarios elevados fuera del Top 16 o fichas prescindibles de fondo de banquillo. Su venta o inclusión en trueques alivia la masa salarial y aporta fondos vitales para el mercado.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Filtros de Transferibles -->
+            <div class="filter-tabs">
+                <button type="button" class="filter-tab-btn active" onclick="filtrarVender('all', this)">Todos ({{ plan.conveniente_vender|length }})</button>
+                <button type="button" class="filter-tab-btn" onclick="filtrarVender('fin_ciclo', this)">⏳ Fin de Ciclo (Veteranos)</button>
+                <button type="button" class="filter-tab-btn" onclick="filtrarVender('excedente_salarial', this)">💸 Excedentes Salariales</button>
+                <button type="button" class="filter-tab-btn" onclick="filtrarVender('moneda_cambio', this)">🔄 Moneda de Cambio</button>
+            </div>
+
+            {% if plan.conveniente_vender|length == 0 %}
+            <div class="alert alert-success d-flex align-items-center gap-2">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>¡Plantilla óptima! No se detectan excedentes salariales ni veteranos con urgencia de venta en este momento.</span>
+            </div>
+            {% else %}
+            <div class="players-cards-grid" id="grid-vender">
+                {% for it in plan.conveniente_vender %}
+                {% set j = it.jugador %}
+                <div class="player-strategy-card card-vender" data-categoria="{{ it.categoria }}">
+                    <div class="psc-top">
+                        <img src="{{ j.foto }}" class="psc-avatar" alt="{{ j.name_clean }}" onerror="this.src='/static/jugadores/default.png'">
+                        <div class="psc-info">
+                            <div class="d-flex align-items-center gap-1">
+                                <span class="pos-badge pos-{{ j.pos }}">{{ j.pos }}</span>
+                                <span class="psc-name" title="{{ j.name_clean }}">{{ j.name_clean }}</span>
+                            </div>
+                            <div class="psc-meta">{{ j.edad }} años • {{ j.pos_larga }}</div>
+                        </div>
+                    </div>
+
+                    <div class="psc-category-badge {{ it.badge_class }}">
+                        <i class="fa-solid {{ it.icono }}"></i> {{ it.etiqueta }}
+                    </div>
+
+                    <div class="psc-metrics-row">
+                        <div class="pmr-item">
+                            <span class="pmr-val text-primary">{{ j.potencial }}</span>
+                            <span class="pmr-lbl">Potencial</span>
+                        </div>
+                        <div class="pmr-item">
+                            <span class="pmr-val">{{ j.media_ppal }}</span>
+                            <span class="pmr-lbl">Media</span>
+                        </div>
+                        <div class="pmr-item">
+                            <span class="pmr-val text-danger">{{ "%.2f"|format(j.salario) }}M</span>
+                            <span class="pmr-lbl">Coste Sal.</span>
+                        </div>
+                        <div class="pmr-item">
+                            <span class="pmr-val text-success">{{ "%.1f"|format(j.valor_mercado) }}M</span>
+                            <span class="pmr-lbl">Valor Est.</span>
+                        </div>
+                    </div>
+
+                    <div class="psc-motivo-box sell-box">
+                        <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> <strong>Motivo de Salida:</strong> {{ it.motivo }}
+                    </div>
+
+                    <div class="psc-action-footer">
+                        <span class="text-danger fw-bold"><i class="fa-solid fa-tag"></i> {{ it.rol_mercado }}</span>
+                        <a href="/trade-machine?club_a={{ equipo_id }}" class="btn btn-sm btn-outline-secondary" style="font-size:0.7rem; padding:1px 6px;">
+                            <i class="fa-solid fa-handshake"></i> Negociar
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- 7. SECCIÓN 4: HOJA DE RUTA FINANCIERA & CONSEJOS ESTRATÉGICOS -->
+        <section class="roadmap-card">
+            <div class="section-header" style="margin-bottom:18px;">
+                <h2 class="section-title">
+                    <i class="fa-solid fa-coins text-warning"></i> Hoja de Ruta Financiera & Consejos para el Foro
+                </h2>
+                <span class="badge bg-primary" style="font-size:0.75rem;">Pre-planificación Oficial</span>
+            </div>
+
+            <div class="roadmap-grid">
+                <!-- Balance financiero proyectado -->
+                <div class="finance-summary-box">
+                    <h3 style="font-size:0.9rem; font-weight:800; color:var(--primary); text-transform:uppercase; margin-bottom:12px;">
+                        <i class="fa-solid fa-calculator text-primary me-1"></i> Balance Económico Proyectado
+                    </h3>
+                    <div class="fin-row">
+                        <span>Presupuesto actual en caja:</span>
+                        <span class="fw-bold">{{ "%.2f"|format(plan.finanzas_proyectadas.presupuesto_actual) }} M€</span>
+                    </div>
+                    <div class="fin-row">
+                        <span>Ingresos estimados por ventas recomendadas:</span>
+                        <span class="fw-bold text-success">+{{ "%.2f"|format(plan.finanzas_proyectadas.ingresos_estimados_ventas) }} M€</span>
+                    </div>
+                    <div class="fin-row">
+                        <span>Ahorro salarial semestral proyectado:</span>
+                        <span class="fw-bold text-success">-{{ "%.2f"|format(plan.finanzas_proyectadas.ahorro_salarial_semestral) }} M€</span>
+                    </div>
+                    <div class="fin-row">
+                        <span>Masa salarial semestral resultante:</span>
+                        <span class="fw-bold text-dark">{{ "%.2f"|format(plan.finanzas_proyectadas.masa_salarial_proyectada) }} M€</span>
+                    </div>
+                    <div class="fin-row">
+                        <span>Capacidad Total para Invertir en Fichajes:</span>
+                        <span>{{ "%.2f"|format(plan.finanzas_proyectadas.presupuesto_total_mercado) }} M€</span>
+                    </div>
+                </div>
+
+                <!-- Pautas estratégicas para el foro -->
+                <div class="strategy-rules-box">
+                    <h3 style="font-size:0.9rem; font-weight:800; color:var(--primary); text-transform:uppercase; margin-bottom:4px;">
+                        <i class="fa-solid fa-chess-knight text-primary me-1"></i> Pautas de Negociación en Foroactivo
+                    </h3>
+                    
+                    <div class="rule-item">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <div>
+                            <strong>No malvender el futuro:</strong> Si te piden una de tus Joyas (sub-22), exige a cambio un titular consagrado de mayor potencial o una compensación económica desorbitada.
+                        </div>
+                    </div>
+
+                    <div class="rule-item">
+                        <i class="fa-solid fa-handshake-simple"></i>
+                        <div>
+                            <strong>Usa excedentes en paquetes de trueque:</strong> Antes de pagar dinero puro por un refuerzo, ofrece jugadores transferibles de fondo de banquillo para abaratar el coste.
+                        </div>
+                    </div>
+
+                    <div class="rule-item">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <div>
+                            <strong>Pasa las ofertas por la Trade Machine:</strong> Antes de aceptar un trato en el foro, simúlalo en la <a href="/trade-machine?club_a={{ equipo_id }}" class="text-primary fw-bold text-decoration-underline">Trade Machine</a> para comprobar el auditor anti-trampas y verificar que no empeoras tu Top 16.
+                        </div>
+                    </div>
+
+                    <div class="rule-item">
+                        <i class="fa-solid fa-hourglass-start"></i>
+                        <div>
+                            <strong>Prioriza la línea crítica detectada:</strong> Destina el presupuesto primero al objetivo marcado como <span class="badge bg-danger" style="font-size:0.68rem;">Prioridad Alta</span> antes de reforzar líneas ya cubiertas.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. SECCIÓN 5: INFORME BBCODE PARA FOROACTIVO -->
+        <section class="bbcode-card">
+            <div class="bbcode-header">
+                <div>
+                    <h3 class="section-title" style="font-size:1.05rem;">
+                        <i class="fa-solid fa-file-code text-primary"></i> Informe Técnico de Planificación (Formato Foroactivo)
+                    </h3>
+                    <div class="text-muted" style="font-size:0.78rem; margin-top:2px;">
+                        Copia y pega este informe estructurado directamente en tu taller o hilo de secretaría técnica en Foroactivo.
+                    </div>
+                </div>
+                <button type="button" class="btn-copy-bbcode" onclick="copiarInformePlanificacion(this)">
+                    <i class="fa-solid fa-copy"></i> Copiar Informe para el Foro
+                </button>
+            </div>
+            <textarea class="bbcode-textarea" id="bbcode-plan-output" readonly>{{ plan.bbcode_informe }}</textarea>
+        </section>
+
+    </main>
+
+    <script>
+        // Filtros de No Vender
+        function filtrarNoVender(cat, btn) {
+            document.querySelectorAll('#grid-no-vender ~ .filter-tabs .filter-tab-btn, .filter-tabs button').forEach(b => {
+                if (b.parentElement === btn.parentElement) b.classList.remove('active');
+            });
+            btn.classList.add('active');
+
+            const cards = document.querySelectorAll('.card-no-vender');
+            cards.forEach(c => {
+                if (cat === 'all' || c.getAttribute('data-categoria') === cat) {
+                    c.style.display = 'flex';
+                } else {
+                    c.style.display = 'none';
+                }
+            });
+        }
+
+        // Filtros de Vender
+        function filtrarVender(cat, btn) {
+            document.querySelectorAll('#grid-vender ~ .filter-tabs .filter-tab-btn, .filter-tabs button').forEach(b => {
+                if (b.parentElement === btn.parentElement) b.classList.remove('active');
+            });
+            btn.classList.add('active');
+
+            const cards = document.querySelectorAll('.card-vender');
+            cards.forEach(c => {
+                if (cat === 'all' || c.getAttribute('data-categoria') === cat) {
+                    c.style.display = 'flex';
+                } else {
+                    c.style.display = 'none';
+                }
+            });
+        }
+
+        // Copiar BBCode al portapapeles
+        function copiarInformePlanificacion(btn) {
+            const textarea = document.getElementById('bbcode-plan-output');
+            if (!textarea || !textarea.value) return;
+
+            navigator.clipboard.writeText(textarea.value).then(() => {
+                const originalHtml = btn.innerHTML;
+                const originalBg = btn.style.background;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> ¡Copiado al Portapapeles!';
+                btn.style.background = '#10b981';
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.style.background = originalBg;
+                }, 2200);
+            }).catch(err => {
+                textarea.select();
+                document.execCommand('copy');
+                alert("Informe copiado al portapapeles.");
+            });
+        }
+    </script>
+
+    {% include '_footer.html' %}
+</body>
+</html>
+

@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Administración - {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #e11d48;
+            --accent-hover: #be123c;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            background-color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .admin-user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #34d399;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn.public {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .nav-btn.public:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+        }
+
+        .nav-btn.logout {
+            background: rgba(225, 29, 72, 0.18);
+            color: #fda4af;
+            border: 1px solid rgba(225, 29, 72, 0.4);
+        }
+
+        .nav-btn.logout:hover {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .nav-btn.inspector {
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.25) 0%, rgba(2, 132, 199, 0.25) 100%);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            cursor: pointer;
+        }
+
+        .nav-btn.inspector:hover {
+            background: linear-gradient(135deg, #0891b2 0%, #0284c7 100%);
+            color: #ffffff;
+            border-color: #38bdf8;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+        }
+
+        .quick-hero-btn {
+            background: rgba(6, 182, 212, 0.18);
+            border: 1px solid rgba(6, 182, 212, 0.5);
+            color: #a5f3fc;
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .quick-hero-btn:hover {
+            background: rgba(6, 182, 212, 0.35);
+            border-color: #38bdf8;
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.25);
+        }
+
+        /* TICKER DE EQUIPOS */
+        .teams-ticker-zone {
+            background-color: var(--primary);
+            padding: 4px 0 16px 0;
+            border-bottom: 4px solid var(--accent);
+            margin-bottom: 32px;
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--accent);
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+        }
+
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+        }
+
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite;
+        }
+
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+
+        .mini-shield.div-1 { border: 2px solid #fbbf24; }
+        .mini-shield.div-2 { border: 2px solid #94a3b8; }
+
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* BARRA DE TEMPORADA ACTIVA EN ADMIN */
+        .season-switcher-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 22px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .season-switcher-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .season-switcher-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .season-switch-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-decoration: none;
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .season-switch-pill:hover {
+            border-color: var(--primary);
+        }
+
+        .season-switch-pill.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        /* BANNER PRINCIPAL ADMIN */
+        .admin-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
+            border-radius: 20px;
+            padding: 34px 38px;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 36px;
+            display: grid;
+            grid-template-columns: 7fr 5fr;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .admin-hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent) 0%, #f59e0b 50%, #10b981 100%);
+        }
+
+        .admin-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(225, 29, 72, 0.2);
+            border: 1px solid rgba(225, 29, 72, 0.45);
+            color: #fda4af;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .admin-title {
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1.18;
+            letter-spacing: -0.7px;
+            margin-bottom: 10px;
+        }
+
+        .admin-title span {
+            background: linear-gradient(90deg, #fb7185, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .admin-subtitle {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            max-width: 620px;
+            line-height: 1.6;
+        }
+
+        .admin-kpis {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .kpi-glass {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-val {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .kpi-lbl {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        /* SECCIÓN DE HERRAMIENTAS DE SINCRONIZACIÓN */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .section-title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .section-badge-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: -0.4px;
+        }
+
+        .section-subtitle {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        /* GRID DE HERRAMIENTAS PRINCIPALES (BENTO 3 + 2 + 2) */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 48px;
+        }
+
+        .tool-card {
+            --tool-accent: #0f172a;
+            --tool-accent-dark: #1e293b;
+            --tool-soft: #f1f5f9;
+            --tool-soft-border: #cbd5e1;
+            --tool-glow: rgba(15, 23, 42, 0.08);
+            grid-column: span 2;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.08);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+
+        .tool-card.is-wide {
+            grid-column: span 3;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--tool-accent) 0%, var(--tool-accent-dark) 100%);
+            z-index: 2;
+        }
+
+        .tool-card::after {
+            content: '';
+            position: absolute;
+            top: -36px;
+            right: -36px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--tool-glow) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 32px -12px rgba(15, 23, 42, 0.14);
+            border-color: var(--tool-soft-border);
+        }
+
+        .tool-card.datos {
+            --tool-accent: #e11d48;
+            --tool-accent-dark: #be123c;
+            --tool-soft: #ffe4e6;
+            --tool-soft-border: #fda4af;
+            --tool-glow: rgba(225, 29, 72, 0.13);
+        }
+
+        .tool-card.resultados {
+            --tool-accent: #2563eb;
+            --tool-accent-dark: #1d4ed8;
+            --tool-soft: #dbeafe;
+            --tool-soft-border: #93c5fd;
+            --tool-glow: rgba(37, 99, 235, 0.13);
+        }
+
+        .tool-card.presupuestos {
+            --tool-accent: #059669;
+            --tool-accent-dark: #047857;
+            --tool-soft: #d1fae5;
+            --tool-soft-border: #6ee7b7;
+            --tool-glow: rgba(5, 150, 105, 0.13);
+        }
+
+        .tool-card.calendario {
+            --tool-accent: #4f46e5;
+            --tool-accent-dark: #4338ca;
+            --tool-soft: #e0e7ff;
+            --tool-soft-border: #a5b4fc;
+            --tool-glow: rgba(79, 70, 229, 0.13);
+        }
+
+        .tool-card.sorteos {
+            --tool-accent: #d97706;
+            --tool-accent-dark: #b45309;
+            --tool-soft: #fef3c7;
+            --tool-soft-border: #fcd34d;
+            --tool-glow: rgba(217, 119, 6, 0.14);
+        }
+
+        .tool-card.caras {
+            --tool-accent: #7c3aed;
+            --tool-accent-dark: #6d28d9;
+            --tool-soft: #ede9fe;
+            --tool-soft-border: #c4b5fd;
+            --tool-glow: rgba(124, 58, 237, 0.13);
+        }
+
+        .tool-card.inspector-qa {
+            --tool-accent: #0284c7;
+            --tool-accent-dark: #0369a1;
+            --tool-soft: #e0f2fe;
+            --tool-soft-border: #7dd3fc;
+            --tool-glow: rgba(2, 132, 199, 0.14);
+        }
+
+        .tool-card.comp-manager {
+            --tool-accent: #b45309;
+            --tool-accent-dark: #92400e;
+            --tool-soft: #fef3c7;
+            --tool-soft-border: #fbbf24;
+            --tool-glow: rgba(245, 158, 11, 0.16);
+        }
+
+        .tool-card.team-manager {
+            --tool-accent: #0f766e;
+            --tool-accent-dark: #115e59;
+            --tool-soft: #ccfbf1;
+            --tool-soft-border: #5eead4;
+            --tool-glow: rgba(13, 148, 136, 0.16);
+        }
+
+        .tool-body {
+            padding: 20px 22px 16px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .tool-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .tool-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: var(--tool-soft);
+            color: var(--tool-accent);
+            border: 1px solid var(--tool-soft-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.22rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px -4px var(--tool-glow);
+            transition: transform 0.2s ease;
+        }
+
+        .tool-card:hover .tool-icon {
+            transform: scale(1.06);
+        }
+
+        .tool-head-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .tool-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--tool-soft);
+            color: var(--tool-accent-dark);
+            margin-bottom: 4px;
+        }
+
+        .tool-title {
+            font-size: 1.14rem;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1.22;
+            letter-spacing: -0.3px;
+            margin: 0;
+        }
+
+        .tool-desc {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .tool-chips-box {
+            margin-top: auto;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .quick-links-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.55px;
+            color: #64748b;
+            margin-bottom: 7px;
+            display: block;
+        }
+
+        .quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .quick-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+            transition: all 0.16s ease;
+        }
+
+        a.quick-chip:hover {
+            background: var(--tool-accent);
+            color: #ffffff;
+            border-color: var(--tool-accent);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px -3px var(--tool-glow);
+        }
+
+        a.quick-chip:hover i {
+            color: #ffffff !important;
+        }
+
+        .quick-chip.is-stat {
+            cursor: default;
+            background: #ffffff;
+        }
+
+        .quick-chip.is-highlight {
+            border-color: #fcd34d;
+            background: #fffbeb;
+            color: #b45309;
+        }
+
+        .tool-footer {
+            padding: 13px 22px;
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-tool-main {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-decoration: none;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--tool-accent) 0%, var(--tool-accent-dark) 100%);
+            box-shadow: 0 6px 14px -4px var(--tool-glow);
+            transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-tool-main:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .btn-tool-alt {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 13px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.81rem;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.18s ease;
+        }
+
+        .btn-tool-alt.is-emerald {
+            background: #ecfdf5;
+            border: 1px solid #86efac;
+            color: #065f46;
+        }
+
+        .btn-tool-alt.is-emerald:hover {
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff;
+        }
+
+        .btn-tool-alt.is-amber {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border: 1px solid #d97706;
+            color: #0f172a;
+        }
+
+        .btn-tool-alt.is-amber:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .btn-tool-alt.is-cyan {
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            color: #0369a1;
+        }
+
+        .btn-tool-alt.is-cyan:hover {
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
+        }
+
+        /* ASISTENTE DE CREACIÓN DE NUEVA TEMPORADA */
+        .new-season-wizard-card {
+            background: var(--surface);
+            border: 2px solid #cbd5e1;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 16px 32px -10px rgba(15, 23, 42, 0.08);
+            margin-bottom: 50px;
+        }
+
+        .wizard-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            padding: 24px 30px;
+            border-bottom: 4px solid #f59e0b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .wizard-body {
+            padding: 30px;
+        }
+
+        .wizard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            margin-bottom: 24px;
+        }
+
+        .wizard-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .wizard-box-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wizard-box-sub {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #475569;
+            margin-bottom: 5px;
+            letter-spacing: 0.4px;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--primary);
+            outline: none;
+        }
+
+        .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+        }
+
+        .wizard-actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-wizard-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 0.88rem;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-wizard-secondary:hover {
+            background: #334155;
+        }
+
+        .btn-wizard-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 26px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 900;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -5px rgba(225, 29, 72, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn-wizard-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 24px -5px rgba(225, 29, 72, 0.5);
+        }
+
+        .wizard-feedback {
+            display: none;
+            margin-top: 16px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .wizard-feedback.ok {
+            display: block;
+            background: #ecfdf5;
+            border: 1px solid #6ee7b7;
+            color: #047857;
+        }
+
+        .wizard-feedback.err {
+            display: block;
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #b91c1c;
+        }
+
+        .footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            padding: 32px 0;
+            font-size: 0.85rem;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 1120px) {
+            .admin-hero,
+            .wizard-grid {
+                grid-template-columns: 1fr;
+            }
+            .tools-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .tool-card,
+            .tool-card.is-wide {
+                grid-column: span 1;
+            }
+            .tool-card:last-child:nth-child(odd) {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .tools-grid,
+            .admin-kpis,
+            .form-grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .admin-hero {
+                padding: 26px 22px;
+            }
+            .tool-footer {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-trophy"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }} <span>Admin</span></h1>
+            </a>
+
+            <div class="nav-actions">
+                <span class="admin-user-pill">
+                    <i class="fa-solid fa-user-shield"></i> {{ admin_user }}
+                </span>
+                <button type="button" class="nav-btn inspector" onclick="window.location.href='/admin/caras/inspector'" title="Validar e inspeccionar fotos de jugadores">
+                    <i class="fa-solid fa-camera-rotate"></i> Validar Fotos
+                </button>
+                <a href="/admin/competiciones" class="nav-btn public" title="Gestionar competiciones y plantillas">
+                    <i class="fa-solid fa-trophy" style="color: #fbbf24;"></i> Competiciones
+                </a>
+                <a href="/admin/equipos" class="nav-btn public" title="Gestionar equipos, plantillas y escudos">
+                    <i class="fa-solid fa-shield-halved" style="color: #34d399;"></i> Equipos
+                </a>
+                <a href="/managers" class="nav-btn public" title="Rendimiento y movimientos de managers">
+                    <i class="fa-solid fa-user-tie"></i> Managers
+                </a>
+                <a href="/" class="nav-btn public">
+                    <i class="fa-solid fa-layer-group"></i> Selector de Temporadas
+                </a>
+                <a href="/inicio" class="nav-btn public">
+                    <i class="fa-solid fa-globe"></i> Portal {{ temporada_actual.id }}
+                </a>
+                <a href="{{ url_for('logout') }}" class="nav-btn logout">
+                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="teams-ticker-zone">
+        <div class="container">
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="container">
+
+        <!-- BARRA SELECTORA DE TEMPORADA EN ADMIN -->
+        <div class="season-switcher-bar">
+            <div class="season-switcher-left">
+                <span style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted);">
+                    <i class="fa-solid fa-folder-open" style="color: var(--accent);"></i> Temporada de Trabajo Activa:
+                </span>
+                <div class="season-switcher-pills">
+                    {% for tm in temporadas_metricas %}
+                    <a href="/seleccionar_temporada/{{ tm.id }}?next=/admin" class="season-switch-pill {% if tm.id == temporada_actual.id %}active{% endif %}">
+                        <i class="fa-solid fa-calendar-day"></i>
+                        {{ tm.nombre }}
+                        <span style="font-size: 0.7rem; opacity: 0.8;">({{ tm.estado }})</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            <a href="#nueva-temporada" class="season-switch-pill" style="background: #fef3c7; border-color: #fde68a; color: #92400e;">
+                <i class="fa-solid fa-folder-plus"></i> Crear {{ propuesta_nueva_temporada.siguiente_nombre }}
+            </a>
+        </div>
+
+        <!-- HERO DE ADMINISTRACIÓN -->
+        {% if using_default_admin %}
+        <div style="margin-bottom: 18px; padding: 14px 18px; border-radius: 14px; background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; font-size: 0.86rem; font-weight: 700; display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-triangle-exclamation" style="color: #d97706; font-size: 1.1rem;"></i>
+            <span>Estás usando las credenciales locales por defecto (<code>admin</code> / <code>admin</code>). Copia <code>.env.example</code> a <code>.env</code> y define <code>SECRET_KEY</code>, <code>ADMIN_USERNAME</code> y <code>ADMIN_PASSWORD_HASH</code> antes de desplegar en servidor.</span>
+        </div>
+        {% endif %}
+
+        <section class="admin-hero">
+            <div>
+                <div class="admin-eyebrow">
+                    <i class="fa-solid fa-lock"></i> Gestionando: {{ temporada_actual.nombre }} ({{ 'Raíz' if temporada_actual.carpeta == '.' else temporada_actual.carpeta + '/' }})
+                </div>
+                <h2 class="admin-title">
+                    Dashboard de <span>Sincronización y Temporadas</span>
+                </h2>
+                <p class="admin-subtitle">
+                    Bienvenido, <strong>{{ admin_user }}</strong>. Todas las descargas de plantillas, actas ESMS y presupuestos que ejecutes ahora se guardarán directamente en la carpeta de la <strong>{{ temporada_actual.nombre }}</strong>.
+                </p>
+                <div style="margin-top: 14px;">
+                    <button type="button" onclick="window.location.href='/admin/caras/inspector'" class="quick-hero-btn" title="Acceso directo a la validación de fotos de futbolistas">
+                        <i class="fa-solid fa-camera-rotate" style="color: #38bdf8;"></i>
+                        <span>Acceso Directo: <strong>Validar Fotos de Jugadores (QA)</strong></span>
+                        <span style="background: rgba(6, 182, 212, 0.4); color: #ffffff; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; text-transform: uppercase;">Nuevo</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="admin-kpis">
+                <div class="kpi-glass">
+                    <div class="kpi-icon" style="background: rgba(225, 29, 72, 0.2); color: #fb7185;">
+                        <i class="fa-solid fa-people-group"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-val">{{ ultima_jornada_liga }} ({{ total_jornadas_liga }})</div>
+                        <div class="kpi-lbl">Jornadas en {{ temporada_actual.id }}</div>
+                    </div>
+                </div>
+
+                <div class="kpi-glass">
+                    <div class="kpi-icon" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-val">{{ total_subforos }} Subforos</div>
+                        <div class="kpi-lbl">Resultados y Actas ESMS</div>
+                    </div>
+                </div>
+
+                <div class="kpi-glass">
+                    <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-val">{{ presupuestos_sincronizados }} / {{ total_equipos }}</div>
+                        <div class="kpi-lbl">Presupuestos ({{ temporada_actual.id }})</div>
+                    </div>
+                </div>
+
+                <div class="kpi-glass">
+                    <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div>
+                        <div class="kpi-val">{{ "%.1f"|format(saldo_total) }} M€</div>
+                        <div class="kpi-lbl">Tesorería Global ({{ temporada_actual.id }})</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- IDENTIDAD DE LA LIGA Y MODO DEMO -->
+        <section id="identidad-y-demo" style="margin-bottom: 42px;">
+            <div class="section-header">
+                <div class="section-title-group">
+                    <div class="section-badge-icon" style="background: #7c3aed;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <h3 class="section-title">Personalización de Liga y Modo Demo Ficticia</h3>
+                        <p class="section-subtitle">Cambia el nombre visible de la plataforma en toda la web o carga una demo ficticia con 1 Liga y 1 Copa en un clic</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px;">
+                <!-- IDENTIDAD DE LA LIGA -->
+                <div style="background: #ffffff; border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: 0 6px 16px -8px rgba(15,23,42,0.08);">
+                    <h4 style="font-size: 1.08rem; font-weight: 900; color: var(--primary); margin-bottom: 6px;">
+                        <i class="fa-solid fa-pen-nib" style="color: #7c3aed;"></i> Nombre e Identidad de tu Liga
+                    </h4>
+                    <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px;">
+                        Al cambiar el nombre aquí, se actualizará automáticamente en la barra superior, títulos, pie de página, prensa y reportes de toda la web.
+                    </p>
+                    <form id="formSiteConfig" style="display: flex; flex-direction: column; gap: 10px;">
+                        <div>
+                            <label class="form-label" for="cfgSiteName">Nombre de la Liga / Plataforma</label>
+                            <input type="text" id="cfgSiteName" class="form-select" maxlength="60" value="{{ site_config.site_name }}" placeholder="Visual ESMS" required>
+                        </div>
+                        <div>
+                            <label class="form-label" for="cfgSiteSubtitle">Subtítulo descriptivo</label>
+                            <input type="text" id="cfgSiteSubtitle" class="form-select" maxlength="140" value="{{ site_config.site_subtitle }}" placeholder="Plataforma Integral de Simulación & Gestión de Ligas ESMS">
+                        </div>
+                        <div>
+                            <label class="form-label" for="cfgFooterText">Texto del pie de página (opcional)</label>
+                            <input type="text" id="cfgFooterText" class="form-select" maxlength="140" value="{{ site_config.footer_text }}" placeholder="Vacío = pie automático con el nombre de la liga">
+                        </div>
+                        <button type="submit" id="btnSaveSiteConfig" class="btn-tool-main" style="margin-top: 4px; --tool-accent: #7c3aed; --tool-accent-dark: #5b21b6; --tool-glow: rgba(124,58,237,0.35);">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Nombre de la Liga
+                        </button>
+                    </form>
+                    <div id="feedbackSiteConfig" class="wizard-feedback" style="margin-top: 10px;"></div>
+                </div>
+
+                <!-- MODO DEMO FICTICIA -->
+                <div style="background: #ffffff; border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: 0 6px 16px -8px rgba(15,23,42,0.08); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+                            <h4 style="font-size: 1.08rem; font-weight: 900; color: var(--primary); margin: 0;">
+                                <i class="fa-solid fa-flask" style="color: #0d9488;"></i> Demo Ficticia (1 Liga + 1 Copa)
+                            </h4>
+                            {% if is_demo_active %}
+                            <span style="padding: 4px 10px; border-radius: 999px; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-size: 0.74rem; font-weight: 800;">DEMO ACTIVA</span>
+                            {% elif is_blank_state %}
+                            <span style="padding: 4px 10px; border-radius: 999px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; font-size: 0.74rem; font-weight: 800;">EN BLANCO</span>
+                            {% else %}
+                            <span style="padding: 4px 10px; border-radius: 999px; background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; font-size: 0.74rem; font-weight: 800;">CON DATOS PROPIOS</span>
+                            {% endif %}
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+                            Crea al instante una liga de prueba con <strong>8 clubes ficticios</strong> (escudos ficticios + camisetas genéricas), plantillas ESMS completas, <strong>4 jornadas de 1ª División</strong>, una <strong>Copa eliminatoria completa</strong> (Cuartos, Semifinales y Final), presupuestos, calendario y traspasos para probar todas las secciones de <strong>{{ site_name }}</strong>.
+                        </p>
+                    </div>
+                    <div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" id="btnLoadDemo" class="btn-tool-main" style="--tool-accent: #0d9488; --tool-accent-dark: #0f766e; --tool-glow: rgba(13,148,136,0.35);">
+                                <i class="fa-solid fa-play"></i> Cargar Demo Ficticia
+                            </button>
+                            <button type="button" id="btnResetBlank" class="btn-tool-alt" style="background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b;">
+                                <i class="fa-solid fa-broom"></i> Vaciar a Blanco
+                            </button>
+                        </div>
+                        <div id="feedbackDemo" class="wizard-feedback" style="margin-top: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HERRAMIENTAS PROTEGIDAS DE SINCRONIZACIÓN CON EL FORO OFICIAL -->
+        <section>
+            <div class="section-header">
+                <div class="section-title-group">
+                    <div class="section-badge-icon" style="background: #0284c7;">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                    </div>
+                    <div>
+                        <h3 class="section-title">Sincronización con el Foro Oficial ({{ temporada_actual.nombre }})</h3>
+                        <p class="section-subtitle">Herramientas protegidas para actualizar plantillas, resultados ESMS y presupuestos en la temporada activa</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tools-grid">
+
+                <!-- 1. CARGAR DATOS DE FORO -->
+                <article class="tool-card datos">
+                    <div class="tool-body">
+                        <div class="tool-head">
+                            <div class="tool-icon">
+                                <i class="fa-solid fa-cloud-arrow-down"></i>
+                            </div>
+                            <div class="tool-head-meta">
+                                <span class="tool-tag">Plantillas .TXT ({{ temporada_actual.id }})</span>
+                                <h4 class="tool-title">Cargar Datos de Foro</h4>
+                            </div>
+                        </div>
+                        <p class="tool-desc">
+                            Descarga y actualiza las plantillas oficiales de los 32 equipos desde sus hilos de Foroactivo para la {{ temporada_actual.nombre }}.
+                        </p>
+
+                        <div class="tool-chips-box">
+                            <span class="quick-links-label">Accesos directos por competición:</span>
+                            <div class="quick-chips">
+                                <a href="/cargar_datos/liga?div=1" class="quick-chip"><i class="fa-solid fa-medal"></i> 1ª División</a>
+                                <a href="/cargar_datos/liga?div=2" class="quick-chip"><i class="fa-solid fa-bullseye"></i> 2ª División</a>
+                                <a href="/cargar_datos/copa/rey" class="quick-chip"><i class="fa-solid fa-crown"></i> Copa del Rey</a>
+                                <a href="/cargar_datos/copa/supercopa" class="quick-chip"><i class="fa-solid fa-bolt"></i> Supercopa</a>
+                                <a href="/cargar_datos/copa/federacion" class="quick-chip"><i class="fa-solid fa-shield-halved"></i> Federación</a>
+                                <a href="/cargar_datos/copa/regional" class="quick-chip"><i class="fa-solid fa-flag"></i> Regional</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-footer">
+                        <a href="/cargar_datos" class="btn-tool-main">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Abrir Hub de Carga de Datos
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 2. CARGAR RESULTADOS FORO -->
+                <article class="tool-card resultados">
+                    <div class="tool-body">
+                        <div class="tool-head">
+                            <div class="tool-icon">
+                                <i class="fa-solid fa-file-lines"></i>
+                            </div>
+                            <div class="tool-head-meta">
+                                <span class="tool-tag">Actas ESMS ({{ temporada_actual.id }})</span>
+                                <h4 class="tool-title">Cargar Resultados Foro</h4>
+                            </div>
+                        </div>
+                        <p class="tool-desc">
+                            Importa marcadores desde los subforos de resultados, genera resúmenes de jornada y guarda las actas ESMS en {{ temporada_actual.nombre }}.
+                        </p>
+
+                        <div class="tool-chips-box">
+                            <span class="quick-links-label">Subforos disponibles:</span>
+                            <div class="quick-chips">
+                                <a href="/cargar_resultados/primera" class="quick-chip"><i class="fa-solid fa-medal"></i> 1ª División</a>
+                                <a href="/cargar_resultados/segunda" class="quick-chip"><i class="fa-solid fa-bullseye"></i> 2ª División</a>
+                                <a href="/cargar_resultados/rey" class="quick-chip"><i class="fa-solid fa-crown"></i> Copa del Rey</a>
+                                <a href="/cargar_resultados/federacion" class="quick-chip"><i class="fa-solid fa-shield-halved"></i> Federación</a>
+                                <a href="/cargar_resultados/regional" class="quick-chip"><i class="fa-solid fa-flag"></i> Regional</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-footer">
+                        <a href="/cargar_resultados" class="btn-tool-main">
+                            <i class="fa-solid fa-file-lines"></i> Hub de Resultados
+                        </a>
+                        <button type="button" class="btn-tool-alt is-emerald" onclick="abrirModalImportarZip()" title="Importar paquete ZIP de jornada (ej: Segunda_J20.zip)">
+                            <i class="fa-solid fa-file-arrow-up"></i> Importar ZIP
+                        </button>
+                    </div>
+                </article>
+
+                <!-- 3. ACTUALIZAR PRESUPUESTOS -->
+                <article class="tool-card presupuestos">
+                    <div class="tool-body">
+                        <div class="tool-head">
+                            <div class="tool-icon">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <div class="tool-head-meta">
+                                <span class="tool-tag">Tesorería ({{ temporada_actual.id }})</span>
+                                <h4 class="tool-title">Actualizar Presupuestos</h4>
+                            </div>
+                        </div>
+                        <p class="tool-desc">
+                            Recorre los hilos de Presupuesto de los 32 clubes post a post, actualiza sus ingresos y gastos y permite edición manual en {{ temporada_actual.nombre }}.
+                        </p>
+
+                        <div class="tool-chips-box">
+                            <span class="quick-links-label">Estado actual en disco:</span>
+                            <div class="quick-chips">
+                                <span class="quick-chip is-stat">
+                                    <i class="fa-solid fa-circle-check" style="color: #059669;"></i> {{ presupuestos_sincronizados }} Sincronizados
+                                </span>
+                                <span class="quick-chip is-stat">
+                                    <i class="fa-solid fa-clock" style="color: #d97706;"></i> {{ presupuestos_pendientes }} Pendientes
+                                </span>
+                                <a href="/totales" class="quick-chip"><i class="fa-solid fa-sack-dollar"></i> Masa Salarial</a>
+                                <a href="/admin/retiradas" class="quick-chip"><i class="fa-solid fa-person-cane"></i> Retiradas y bajadas</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-footer">
+                        <a href="/actualizar_presupuestos" class="btn-tool-main">
+                            <i class="fa-solid fa-wallet"></i> Gestionar Presupuestos
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 4. GESTIÓN DEL CALENDARIO OFICIAL -->
+                <article class="tool-card calendario is-wide">
+                    <div class="tool-body">
+                        <div class="tool-head">
+                            <div class="tool-icon">
+                                <i class="fa-solid fa-calendar-days"></i>
+                            </div>
+                            <div class="tool-head-meta">
+                                <span class="tool-tag">Calendario ({{ temporada_actual.id }})</span>
+                                <h4 class="tool-title">Calendario de Competiciones</h4>
+                            </div>
+                        </div>
+                        <p class="tool-desc">
+                            Programa jornadas de Liga (1ª y 2ª simultáneas), eliminatorias de Copas y fechas oficiales con asistente masivo para la {{ temporada_actual.nombre }}.
+                        </p>
+
+                        <div class="tool-chips-box">
+                            <span class="quick-links-label">Planificación en curso:</span>
+                            <div class="quick-chips">
+                                <span class="quick-chip is-stat">
+                                    <i class="fa-solid fa-calendar-check" style="color: #4f46e5;"></i> {{ total_eventos_calendario }} Citas
+                                </span>
+                                <span class="quick-chip is-stat">
+                                    <i class="fa-solid fa-clock" style="color: #059669;"></i> {{ eventos_cal_planificados }} Pendientes
+                                </span>
+                                <a href="/calendario" class="quick-chip" target="_blank"><i class="fa-solid fa-eye"></i> Ver Público</a>
+                                <a href="/admin/completar-calendario" class="quick-chip is-highlight"><i class="fa-solid fa-cloud-arrow-down"></i> Completar Gesliga</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-footer">
+                        <a href="/admin/calendario" class="btn-tool-main">
+                            <i class="fa-solid fa-calendar-plus"></i> Gestionar Calendario
+                        </a>
+                        <a href="/admin/completar-calendario" class="btn-tool-alt is-amber" title="Importar calendario oficial desde Gesliga">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Completar Gesliga
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 5. SORTEOS Y CRUCES DE COPAS -->
+                <article class="tool-card sorteos is-wide">
+                    <div class="tool-body">
+                        <div class="tool-head">
+                            <div class="tool-icon">
+                                <i class="fa-solid fa-dice"></i>
+                            </div>
+                            <div class="tool-head-meta">
+                                <span class="tool-tag">Cruces y Sorteos</span>
+                                <h4 class="tool-title">Sorteos de Copas</h4>
+                            </div>
+                        </div>
+                        <p class="tool-desc">
+                            Genera y programa los enfrentamientos oficiales de Copa del Rey, Regional, Federación y Supercopa antes de la simulación. Permite importar sorteos desde Sortea2 o listas de texto.
+                        </p>
+
+                        <div class="tool-chips-box">
+                            <span class="quick-links-label">Accesos directos por copa:</span>
+                            <div class="quick-chips">
+                                <a href="/admin/sorteo-copas/rey" class="quick-chip"><i class="fa-solid fa-crown" style="color: #d97706;"></i> Copa del Rey</a>
+                                <a href="/admin/sorteo-copas/regional" class="quick-chip"><i class="fa-solid fa-flag" style="color: #ea580c;"></i> Copa Regional</a>
+                                <a href="/admin/sorteo-copas/federacion" class="quick-chip"><i class="fa-solid fa-shield-halved" style="color: #0d9488;"></i> Copa Federación</a>
+                                <a href="/admin/sorteo-copas/supercopa" class="quick-chip"><i class="fa-solid fa-trophy" style="color: #e11d48;"></i> Supercopa</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-footer">
+                        <a href="/admin/sorteo-copas" class="btn-tool-main">
+                            <i class="fa-solid fa-shuffle"></i> Abrir Generador de Cruces
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 6. BUSCADOR DE CARAS MULTI-FUENTE -->
+                <article class="tool-card caras is-wide">
+                    <div class="tool-body">
+                        <div class="tool-head">
+                            <div class="tool-icon">
+                                <i class="fa-solid fa-camera-retro"></i>
+                            </div>
+                            <div class="tool-head-meta">
+                                <span class="tool-tag">Fotos Jugadores (5 Fuentes)</span>
+                                <h4 class="tool-title">Buscador de Caras</h4>
+                            </div>
+                        </div>
+                        <p class="tool-desc">
+                            Localiza, recorta a 256x256 y descarga automáticamente las fotos oficiales de los futbolistas de 1ª y 2ª división desde Transfermarkt, TheSportsDB, Wikipedia, Wikidata y Wikimedia.
+                        </p>
+
+                        <div class="tool-chips-box">
+                            <span class="quick-links-label">Estado de cobertura:</span>
+                            <div class="quick-chips">
+                                <span class="quick-chip is-stat">
+                                    <i class="fa-solid fa-circle-check" style="color: #16a34a;"></i> {{ stats_caras.con_foto if stats_caras else 0 }} Con foto
+                                </span>
+                                <span class="quick-chip is-stat">
+                                    <i class="fa-solid fa-clock" style="color: #d97706;"></i> {{ stats_caras.sin_foto if stats_caras else 0 }} Pendientes
+                                </span>
+                                <span class="quick-chip is-stat">
+                                    <i class="fa-solid fa-chart-pie" style="color: #7c3aed;"></i> {{ stats_caras.porcentaje_completado if stats_caras else 0 }}% Cobertura
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-footer">
+                        <button type="button" class="btn-tool-main" onclick="abrirModalCaras()">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Buscador de Caras
+                        </button>
+                        <button type="button" class="btn-tool-alt is-cyan" onclick="window.location.href='/admin/caras/inspector'" title="Acceso directo al validador de fotos">
+                            <i class="fa-solid fa-camera-rotate"></i> Validar Fotos
+                        </button>
+                    </div>
+                </article>
+
+                <!-- 7. INSPECTOR Y VALIDADOR DE FOTOS (QA) -->
+                <article class="tool-card inspector-qa is-wide">
+                    <div class="tool-body">
+                        <div class="tool-head">
+                            <div class="tool-icon">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                            <div class="tool-head-meta">
+                                <span class="tool-tag">Revisión &amp; Control de Calidad</span>
+                                <h4 class="tool-title">Inspector y Validador de Fotos</h4>
+                            </div>
+                        </div>
+                        <p class="tool-desc">
+                            Inspecciona visualmente todas las imágenes descargadas, aprueba las fotos oficiales correctas con 1 clic y regenera las dudosas buscando 8 fotos candidatas con nombre alternativo.
+                        </p>
+
+                        <div class="tool-chips-box">
+                            <span class="quick-links-label">Funciones de inspección:</span>
+                            <div class="quick-chips">
+                                <span class="quick-chip is-stat">
+                                    <i class="fa-solid fa-circle-check" style="color: #16a34a;"></i> Aprobación 1-clic
+                                </span>
+                                <span class="quick-chip is-stat">
+                                    <i class="fa-solid fa-images" style="color: #0284c7;"></i> Selector 8 Fotos
+                                </span>
+                                <span class="quick-chip is-stat">
+                                    <i class="fa-solid fa-pen-to-square" style="color: #7c3aed;"></i> Nombre Alternativo
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-footer">
+                        <button type="button" class="btn-tool-main" onclick="window.location.href='/admin/caras/inspector'">
+                            <i class="fa-solid fa-camera-rotate"></i> Abrir Inspector de Fotos
+                        </button>
+                    </div>
+                </article>
+
+                <!-- 8. GESTIÓN DE COMPETICIONES Y PLANTILLAS -->
+                <article class="tool-card comp-manager is-wide">
+                    <div class="tool-body">
+                        <div class="tool-head">
+                            <div class="tool-icon">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <div class="tool-head-meta">
+                                <span class="tool-tag">{{ competiciones_activas|length }} Torneos Activos ({{ temporada_actual.id }})</span>
+                                <h4 class="tool-title">Gestión de Competiciones y Plantillas</h4>
+                            </div>
+                        </div>
+                        <p class="tool-desc">
+                            Consulta el formato oficial de todas las competiciones activas, crea nuevas Ligas o Copas con ascensos, descensos, playoffs, fase de grupos o eliminatorias prefijadas, y diseña plantillas reutilizables reflejadas al instante en el Front-End.
+                        </p>
+
+                        <div class="tool-chips-box">
+                            <span class="quick-links-label">Capacidades principales:</span>
+                            <div class="quick-chips">
+                                <span class="quick-chip is-stat"><i class="fa-solid fa-table-list" style="color: #0284c7;"></i> Ligas y Calendario</span>
+                                <span class="quick-chip is-stat"><i class="fa-solid fa-diagram-project" style="color: #e11d48;"></i> Copas (Grupos / KO)</span>
+                                <span class="quick-chip is-stat"><i class="fa-solid fa-layer-group" style="color: #d97706;"></i> Plantillas Oficiales</span>
+                                <a href="/competiciones" class="quick-chip"><i class="fa-solid fa-eye"></i> Ver Front-End</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-footer">
+                        <a href="/admin/competiciones" class="btn-tool-main">
+                            <i class="fa-solid fa-trophy"></i> Abrir Gestión de Competiciones
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 9. GESTIÓN DE EQUIPOS Y ESCUDOS -->
+                <article class="tool-card team-manager is-wide">
+                    <div class="tool-body">
+                        <div class="tool-head">
+                            <div class="tool-icon">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <div class="tool-head-meta">
+                                <span class="tool-tag">{{ (equipos|length - 1) if 'lib' in equipos else equipos|length }} Clubes Registrados</span>
+                                <h4 class="tool-title">Gestión de Equipos y Escudos</h4>
+                            </div>
+                        </div>
+                        <p class="tool-desc">
+                            Consulta el directorio completo de clubes, agrega nuevos equipos subiendo su plantilla .txt ESMS (a PreMercado o a cualquier jornada activa), busca escudos reales online o elige entre 32 escudos ficticios elegantes.
+                        </p>
+
+                        <div class="tool-chips-box">
+                            <span class="quick-links-label">Herramientas de clubes:</span>
+                            <div class="quick-chips">
+                                <span class="quick-chip is-stat"><i class="fa-solid fa-file-lines" style="color: #059669;"></i> Subida .TXT ESMS</span>
+                                <span class="quick-chip is-stat"><i class="fa-solid fa-magnifying-glass" style="color: #0284c7;"></i> Escudos Reales Online</span>
+                                <span class="quick-chip is-stat"><i class="fa-solid fa-wand-magic-sparkles" style="color: #d97706;"></i> 32 Escudos Ficticios</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-footer">
+                        <a href="/admin/equipos" class="btn-tool-main">
+                            <i class="fa-solid fa-shield-halved"></i> Abrir Gestión de Equipos
+                        </a>
+                    </div>
+                </article>
+
+                <!-- GESTOR DE CAMISETAS (1 A 1, ZIP Y 32 GENÉRICAS) -->
+                <article class="tool-card" style="--tool-accent: #ec4899; --tool-accent-dark: #be185d; --tool-glow: rgba(236, 72, 153, 0.35);">
+                    <div class="tool-body">
+                        <div class="tool-head">
+                            <div class="tool-icon">
+                                <i class="fa-solid fa-shirt"></i>
+                            </div>
+                            <div class="tool-head-meta">
+                                <span class="tool-tag">16 Local + 16 Visitante</span>
+                                <h4 class="tool-title">Gestor de Camisetas</h4>
+                            </div>
+                        </div>
+                        <p class="tool-desc">
+                            Importa equipaciones de clubes una a una o en lote mediante archivo ZIP asignando cada imagen a su club (guardado automático como <code>&lt;cod&gt;1.png</code> / <code>&lt;cod&gt;2.png</code>), o elige entre las 32 camisetas genéricas.
+                        </p>
+                        <div class="tool-chips-box">
+                            <span class="quick-links-label">Modos disponibles:</span>
+                            <div class="quick-chips">
+                                <span class="quick-chip is-stat"><i class="fa-solid fa-upload" style="color: #ec4899;"></i> Subida 1 a 1</span>
+                                <span class="quick-chip is-stat"><i class="fa-solid fa-file-zipper" style="color: #0284c7;"></i> Importar ZIP</span>
+                                <span class="quick-chip is-stat"><i class="fa-solid fa-palette" style="color: #d97706;"></i> 32 Genéricas</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-footer">
+                        <a href="/admin/camisetas" class="btn-tool-main">
+                            <i class="fa-solid fa-shirt"></i> Abrir Gestor de Camisetas
+                        </a>
+                    </div>
+                </article>
+
+                <!-- CONFIGURACIÓN DE ENLACES EXTERNOS (FORO / DROPBOX / GESLIGA) -->
+                <article class="tool-card" style="--tool-accent: #0ea5e9; --tool-accent-dark: #0369a1; --tool-glow: rgba(14, 165, 233, 0.35);">
+                    <div class="tool-body">
+                        <div class="tool-head">
+                            <div class="tool-icon">
+                                <i class="fa-solid fa-link"></i>
+                            </div>
+                            <div class="tool-head-meta">
+                                <span class="tool-tag">Foroactivo • Dropbox • Gesliga</span>
+                                <h4 class="tool-title">Enlaces Externos</h4>
+                            </div>
+                        </div>
+                        <p class="tool-desc">
+                            Configura manualmente la URL de tu foro, subforos de resultados, enlaces directos de Dropbox de plantillas <code>.txt</code> por club y URLs de calendario Gesliga (guardado en local fuera de Git).
+                        </p>
+                    </div>
+                    <div class="tool-footer">
+                        <a href="/admin/enlaces" class="btn-tool-main">
+                            <i class="fa-solid fa-sliders"></i> Configurar Enlaces Externos
+                        </a>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- SECCIÓN: SINCRONIZACIÓN LOCAL ⇄ SERVIDOR (EXPORTAR E IMPORTAR DATOS ZIP) -->
+        <section id="sincronizacion-paquete" style="margin-bottom: 48px;">
+            <div class="section-header">
+                <div class="section-title-group">
+                    <div class="section-badge-icon" style="background: #0284c7;">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </div>
+                    <div>
+                        <h3 class="section-title">Sincronización Local ⇄ Servidor (Paquete de Datos ZIP)</h3>
+                        <p class="section-subtitle">
+                            Solución definitiva para servidores en la nube (PythonAnywhere, etc.): sincroniza en tu ordenador local y transfiere en 1 clic todas las actas, jornadas y presupuestos mediante un archivo comprimido.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;">
+                
+                <!-- CARD EXPORTAR (DESCARGAR ZIP) -->
+                <div style="background: white; border: 1px solid var(--border); border-radius: 18px; padding: 26px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.04); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+                            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(2, 132, 199, 0.12); color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+                                <i class="fa-solid fa-cloud-arrow-down"></i>
+                            </div>
+                            <div>
+                                <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--primary); margin: 0;">1. Exportar Datos Locales</h4>
+                                <span style="font-size: 0.78rem; font-weight: 700; color: #0284c7; text-transform: uppercase;">Descargar desde Local</span>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px;">
+                            Empaqueta en un único archivo <code>.zip</code> todas las actas, partidos, resúmenes y clasificaciones de <strong>competiciones/</strong> y todos los movimientos contables de <strong>presupuestos/</strong> de la temporada activa.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="/api/admin/exportar_datos" class="btn btn-dark fw-bold w-100 d-flex align-items-center justify-content-center gap-2" style="padding: 12px 18px; border-radius: 10px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid #334155; text-decoration: none; color: white;">
+                            <i class="fa-solid fa-file-zipper text-warning"></i>
+                            Descargar Paquete ZIP de Datos
+                        </a>
+                    </div>
+                </div>
+
+                <!-- CARD IMPORTAR (SUBIR ZIP AL SERVIDOR) -->
+                <div style="background: white; border: 1px solid var(--border); border-radius: 18px; padding: 26px; box-shadow: 0 4px 6px -1px rgba(15,23,42,0.04); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+                            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <div>
+                                <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--primary); margin: 0;">2. Importar Datos al Servidor</h4>
+                                <span style="font-size: 0.78rem; font-weight: 700; color: #059669; text-transform: uppercase;">Subir a Producción</span>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;">
+                            Sube el archivo <code>.zip</code> generado en tu entorno local. El servidor extraerá y actualizará instantáneamente todas las competiciones y presupuestos sin requerir acceso saliente a Foroactivo.
+                        </p>
+                    </div>
+                    <div>
+                        <form id="formImportarDatos" style="display: flex; flex-direction: column; gap: 10px;">
+                            <input type="file" id="inputArchivoZip" accept=".zip" class="form-control" style="font-size: 0.85rem; padding: 8px 12px; border-radius: 8px; border: 1px dashed #cbd5e1; background: #f8fafc;" required>
+                            <button type="submit" id="btnImportarZip" class="btn btn-success fw-bold w-100 d-flex align-items-center justify-content-center gap-2" style="padding: 12px 18px; border-radius: 10px; border: none;">
+                                <i class="fa-solid fa-upload"></i>
+                                Subir e Importar Paquete ZIP
+                            </button>
+                        </form>
+                        <div id="feedbackImportar" style="display: none; margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700;"></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECCIÓN: CREAR NUEVA TEMPORADA Y CIERRE DE PALMARÉS / ASCENSOS -->
+        <section id="nueva-temporada">
+            <div class="section-header">
+                <div class="section-title-group">
+                    <div class="section-badge-icon" style="background: #d97706;">
+                        <i class="fa-solid fa-folder-plus"></i>
+                    </div>
+                    <div>
+                        <h3 class="section-title">Crear Nueva Temporada ({{ propuesta_nueva_temporada.siguiente_nombre }})</h3>
+                        <p class="section-subtitle">
+                            Genera la carpeta <strong>{{ propuesta_nueva_temporada.siguiente_carpeta }}/</strong> con todas las competiciones y presupuestos en blanco, registra el Palmarés y aplica los Ascensos y Descensos
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="new-season-wizard-card">
+                <div class="wizard-header">
+                    <div>
+                        <span style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #fbbf24; letter-spacing: 0.6px;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Asistente Oficial de Cambio de Ciclo
+                        </span>
+                        <h4 style="font-size: 1.35rem; font-weight: 900; margin-top: 2px;">
+                            Cierre de {{ propuesta_nueva_temporada.temporada_actual.nombre }} &rarr; Apertura de {{ propuesta_nueva_temporada.siguiente_nombre }}
+                        </h4>
+                    </div>
+                    <span style="background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;">
+                        Carpeta destino: <strong>{{ propuesta_nueva_temporada.siguiente_carpeta }}/competiciones/*</strong>
+                    </span>
+                </div>
+
+                <div class="wizard-body">
+                    <div class="wizard-grid">
+                        <!-- COLUMNA 1: CAMPEONES DE LA TEMPORADA QUE CIERRA -->
+                        <div class="wizard-box">
+                            <div class="wizard-box-title">
+                                <i class="fa-solid fa-trophy" style="color: #d97706;"></i>
+                                1. Campeones Oficiales de {{ propuesta_nueva_temporada.temporada_actual.nombre }}
+                            </div>
+                            <p class="wizard-box-sub">
+                                Se añadirán automáticamente al <strong>Palmarés Histórico</strong> y al Medallero de Clubes (detectados automáticamente según las tablas y finales actuales).
+                            </p>
+
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label class="form-label">👑 Campeón 1ª División</label>
+                                    <select id="camp_primera" class="form-select">
+                                        <option value="">-- En disputa / Sin asignar --</option>
+                                        {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                        <option value="{{ c.id }}" {% if propuesta_nueva_temporada.campeones.primera == c.id %}selected{% endif %}>
+                                            {{ c.nombre }} ({{ c.id|upper }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">🥈 Campeón 2ª División</label>
+                                    <select id="camp_segunda" class="form-select">
+                                        <option value="">-- En disputa / Sin asignar --</option>
+                                        {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                        <option value="{{ c.id }}" {% if propuesta_nueva_temporada.campeones.segunda == c.id %}selected{% endif %}>
+                                            {{ c.nombre }} ({{ c.id|upper }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">🏆 Campeón Copa del Rey</label>
+                                    <select id="camp_rey" class="form-select">
+                                        <option value="">-- En disputa / Sin asignar --</option>
+                                        {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                        <option value="{{ c.id }}" {% if propuesta_nueva_temporada.campeones.rey == c.id %}selected{% endif %}>
+                                            {{ c.nombre }} ({{ c.id|upper }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">⚡ Campeón Supercopa {{ site_name }}</label>
+                                    <select id="camp_supercopa" class="form-select">
+                                        <option value="">-- En disputa / Sin asignar --</option>
+                                        {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                        <option value="{{ c.id }}" {% if propuesta_nueva_temporada.campeones.supercopa == c.id %}selected{% endif %}>
+                                            {{ c.nombre }} ({{ c.id|upper }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">🛡️ Campeón Copa Federación</label>
+                                    <select id="camp_federacion" class="form-select">
+                                        <option value="">-- En disputa / Sin asignar --</option>
+                                        {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                        <option value="{{ c.id }}" {% if propuesta_nueva_temporada.campeones.federacion == c.id %}selected{% endif %}>
+                                            {{ c.nombre }} ({{ c.id|upper }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">🚩 Campeón Copa Regional</label>
+                                    <select id="camp_regional" class="form-select">
+                                        <option value="">-- En disputa / Sin asignar --</option>
+                                        {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                        <option value="{{ c.id }}" {% if propuesta_nueva_temporada.campeones.regional == c.id %}selected{% endif %}>
+                                            {{ c.nombre }} ({{ c.id|upper }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- COLUMNA 2: ASCENSOS Y DESCENSOS -->
+                        <div class="wizard-box">
+                            <div class="wizard-box-title">
+                                <i class="fa-solid fa-arrows-up-down" style="color: #059669;"></i>
+                                2. Relevo de Categorías (3 Ascensos ↑ y 3 Descensos ↓)
+                            </div>
+                            <p class="wizard-box-sub">
+                                Se registrarán en <strong>Ascensos y Descensos</strong> y cambiarán automáticamente de división en la <strong>{{ propuesta_nueva_temporada.siguiente_nombre }}</strong>.
+                            </p>
+
+                            <div class="form-grid-2">
+                                <div>
+                                    <div class="form-group">
+                                        <label class="form-label" style="color:#047857;">↑ Ascenso 1 (Campeón 2ª)</label>
+                                        <select id="asc_1" class="form-select">
+                                            {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                            <option value="{{ c.id }}" {% if propuesta_nueva_temporada.ascendidos[0] == c.id %}selected{% endif %}>
+                                                {{ c.nombre }} (Div {{ c.division }}ª)
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" style="color:#047857;">↑ Ascenso 2 (Subcampeón 2ª)</label>
+                                        <select id="asc_2" class="form-select">
+                                            {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                            <option value="{{ c.id }}" {% if propuesta_nueva_temporada.ascendidos[1] == c.id %}selected{% endif %}>
+                                                {{ c.nombre }} (Div {{ c.division }}ª)
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" style="color:#047857;">↑ Ascenso 3 (Ganador Playoff)</label>
+                                        <select id="asc_3" class="form-select">
+                                            {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                            <option value="{{ c.id }}" {% if propuesta_nueva_temporada.ascendidos[2] == c.id %}selected{% endif %}>
+                                                {{ c.nombre }} (Div {{ c.division }}ª)
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="form-group">
+                                        <label class="form-label" style="color:#b91c1c;">↓ Descenso 1 (16º de 1ª Div)</label>
+                                        <select id="desc_1" class="form-select">
+                                            {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                            <option value="{{ c.id }}" {% if propuesta_nueva_temporada.descendidos[0] == c.id %}selected{% endif %}>
+                                                {{ c.nombre }} (Div {{ c.division }}ª)
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" style="color:#b91c1c;">↓ Descenso 2 (15º de 1ª Div)</label>
+                                        <select id="desc_2" class="form-select">
+                                            {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                            <option value="{{ c.id }}" {% if propuesta_nueva_temporada.descendidos[1] == c.id %}selected{% endif %}>
+                                                {{ c.nombre }} (Div {{ c.division }}ª)
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" style="color:#b91c1c;">↓ Descenso 3 (Perdedor Playout)</label>
+                                        <select id="desc_3" class="form-select">
+                                            {% for c in propuesta_nueva_temporada.todos_clubes %}
+                                            <option value="{{ c.id }}" {% if propuesta_nueva_temporada.descendidos[2] == c.id %}selected{% endif %}>
+                                                {{ c.nombre }} (Div {{ c.division }}ª)
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wizard-actions-bar">
+                        <button type="button" id="btnSavePalmaresOnly" class="btn-wizard-secondary">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Solo Campeones de {{ propuesta_nueva_temporada.temporada_actual.nombre }}
+                        </button>
+
+                        <button type="button" id="btnCreateNewSeason" class="btn-wizard-primary">
+                            <i class="fa-solid fa-rocket"></i> Crear {{ propuesta_nueva_temporada.siguiente_nombre }} en Blanco y Actualizar Histórico
+                        </button>
+                    </div>
+
+                    <div id="wizardFeedback" class="wizard-feedback"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>{{ site_footer }}</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const feedbackEl = document.getElementById("wizardFeedback");
+            const btnSavePalmares = document.getElementById("btnSavePalmaresOnly");
+            const btnCreateSeason = document.getElementById("btnCreateNewSeason");
+
+            function recogerCampeones() {
+                return {
+                    primera: document.getElementById("camp_primera").value,
+                    segunda: document.getElementById("camp_segunda").value,
+                    rey: document.getElementById("camp_rey").value,
+                    supercopa: document.getElementById("camp_supercopa").value,
+                    federacion: document.getElementById("camp_federacion").value,
+                    regional: document.getElementById("camp_regional").value,
+                };
+            }
+
+            if (btnSavePalmares) {
+                btnSavePalmares.addEventListener("click", async () => {
+                    btnSavePalmares.disabled = true;
+                    feedbackEl.className = "wizard-feedback";
+                    feedbackEl.style.display = "none";
+                    try {
+                        const res = await fetch("/api/admin/actualizar_palmares", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                numero: {{ propuesta_nueva_temporada.temporada_actual.numero }},
+                                campeones: recogerCampeones(),
+                            }),
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.status === "ok") {
+                            feedbackEl.className = "wizard-feedback ok";
+                            feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${data.mensaje} <a href="/palmares" style="margin-left:10px; font-weight:900; color:#047857;">Ver Palmarés &rarr;</a>`;
+                        } else {
+                            feedbackEl.className = "wizard-feedback err";
+                            feedbackEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${data.error || "Error al actualizar el palmarés."}`;
+                        }
+                    } catch (err) {
+                        feedbackEl.className = "wizard-feedback err";
+                        feedbackEl.textContent = "Error de red al guardar el palmarés.";
+                    } finally {
+                        btnSavePalmares.disabled = false;
+                    }
+                });
+            }
+
+            if (btnCreateSeason) {
+                btnCreateSeason.addEventListener("click", async () => {
+                    const asc = [
+                        document.getElementById("asc_1").value,
+                        document.getElementById("asc_2").value,
+                        document.getElementById("asc_3").value,
+                    ];
+                    const desc = [
+                        document.getElementById("desc_1").value,
+                        document.getElementById("desc_2").value,
+                        document.getElementById("desc_3").value,
+                    ];
+
+                    if (!confirm("¿Confirmas crear la {{ propuesta_nueva_temporada.siguiente_nombre }}?\n\n• Se creará la carpeta '{{ propuesta_nueva_temporada.siguiente_carpeta }}' completamente en blanco.\n• Se actualizará el Palmarés Histórico y los Ascensos/Descensos.\n• Se activará la {{ propuesta_nueva_temporada.siguiente_nombre }} como temporada actual.")) {
+                        return;
+                    }
+
+                    btnCreateSeason.disabled = true;
+                    feedbackEl.className = "wizard-feedback";
+                    feedbackEl.style.display = "none";
+
+                    try {
+                        const res = await fetch("/api/admin/crear_temporada", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                campeones: recogerCampeones(),
+                                ascendidos: asc,
+                                descendidos: desc,
+                                activar: true,
+                            }),
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.status === "ok") {
+                            feedbackEl.className = "wizard-feedback ok";
+                            feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${data.mensaje} Redirigiendo al Selector de Temporadas...`;
+                            setTimeout(() => {
+                                window.location.href = "/";
+                            }, 1200);
+                        } else {
+                            feedbackEl.className = "wizard-feedback err";
+                            feedbackEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${data.error || "No se pudo crear la temporada."}`;
+                            btnCreateSeason.disabled = false;
+                        }
+                    } catch (err) {
+                        feedbackEl.className = "wizard-feedback err";
+                        feedbackEl.textContent = "Error de conexión al crear la nueva temporada.";
+                        btnCreateSeason.disabled = false;
+                    }
+                });
+            // Configuración de Identidad / Nombre de la Liga
+            const formSiteConfig = document.getElementById("formSiteConfig");
+            if (formSiteConfig) {
+                formSiteConfig.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    const fb = document.getElementById("feedbackSiteConfig");
+                    const btn = document.getElementById("btnSaveSiteConfig");
+                    btn.disabled = true;
+                    try {
+                        const res = await fetch("/api/admin/site-config", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                site_name: document.getElementById("cfgSiteName").value.trim(),
+                                site_subtitle: document.getElementById("cfgSiteSubtitle").value.trim(),
+                                footer_text: document.getElementById("cfgFooterText").value.trim(),
+                            }),
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.status === "ok") {
+                            fb.className = "wizard-feedback ok";
+                            fb.textContent = data.mensaje;
+                            setTimeout(() => window.location.reload(), 900);
+                        } else {
+                            fb.className = "wizard-feedback err";
+                            fb.textContent = data.error || "Error guardando configuración.";
+                            btn.disabled = false;
+                        }
+                    } catch (err) {
+                        fb.className = "wizard-feedback err";
+                        fb.textContent = "Error de conexión: " + err.message;
+                        btn.disabled = false;
+                    }
+                });
+            }
+
+            // Modo Demo Ficticia (Cargar / Vaciar a Blanco)
+            const btnLoadDemo = document.getElementById("btnLoadDemo");
+            const btnResetBlank = document.getElementById("btnResetBlank");
+            const fbDemo = document.getElementById("feedbackDemo");
+
+            if (btnLoadDemo) {
+                btnLoadDemo.addEventListener("click", async () => {
+                    if (!confirm("Esto reemplazará los datos actuales de la Temporada 1 por una demo ficticia con 8 clubes, 4 jornadas de Liga y 1 Copa completa. ¿Continuar?")) return;
+                    btnLoadDemo.disabled = true;
+                    btnLoadDemo.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generando Liga + Copa...';
+                    try {
+                        const res = await fetch("/api/admin/demo/cargar", { method: "POST" });
+                        const data = await res.json();
+                        if (res.ok && data.status === "ok") {
+                            fbDemo.className = "wizard-feedback ok";
+                            fbDemo.textContent = data.mensaje;
+                            setTimeout(() => window.location.reload(), 1000);
+                        } else {
+                            fbDemo.className = "wizard-feedback err";
+                            fbDemo.textContent = data.error || "Error cargando la demo.";
+                            btnLoadDemo.disabled = false;
+                            btnLoadDemo.innerHTML = '<i class="fa-solid fa-play"></i> Cargar Demo Ficticia';
+                        }
+                    } catch (err) {
+                        fbDemo.className = "wizard-feedback err";
+                        fbDemo.textContent = "Error de conexión: " + err.message;
+                        btnLoadDemo.disabled = false;
+                        btnLoadDemo.innerHTML = '<i class="fa-solid fa-play"></i> Cargar Demo Ficticia';
+                    }
+                });
+            }
+
+            if (btnResetBlank) {
+                btnResetBlank.addEventListener("click", async () => {
+                    if (!confirm("¿Seguro que deseas vaciar todos los clubes, jornadas, copas y presupuestos para dejar la plataforma en blanco?")) return;
+                    btnResetBlank.disabled = true;
+                    try {
+                        const res = await fetch("/api/admin/demo/restablecer", { method: "POST" });
+                        const data = await res.json();
+                        if (res.ok && data.status === "ok") {
+                            fbDemo.className = "wizard-feedback ok";
+                            fbDemo.textContent = data.mensaje;
+                            setTimeout(() => window.location.reload(), 900);
+                        } else {
+                            fbDemo.className = "wizard-feedback err";
+                            fbDemo.textContent = data.error || "Error restableciendo.";
+                            btnResetBlank.disabled = false;
+                        }
+                    } catch (err) {
+                        fbDemo.className = "wizard-feedback err";
+                        fbDemo.textContent = "Error de conexión: " + err.message;
+                        btnResetBlank.disabled = false;
+                    }
+                });
+            }
+
+            // Sincronización Local ⇄ Servidor (Importar ZIP)
+            const formImportar = document.getElementById("formImportarDatos");
+            const btnImportarZip = document.getElementById("btnImportarZip");
+            const inputZip = document.getElementById("inputArchivoZip");
+            const feedbackImportar = document.getElementById("feedbackImportar");
+
+            if (formImportar) {
+                formImportar.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    if (!inputZip.files || inputZip.files.length === 0) {
+                        alert("Por favor selecciona un archivo .ZIP para subir.");
+                        return;
+                    }
+
+                    const file = inputZip.files[0];
+                    if (!file.name.toLowerCase().endsWith(".zip")) {
+                        alert("El archivo debe tener extensión .zip");
+                        return;
+                    }
+
+                    const formData = new FormData();
+                    formData.append("archivo_zip", file);
+
+                    btnImportarZip.disabled = true;
+                    btnImportarZip.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i> Descomprimiendo y actualizando datos...';
+                    feedbackImportar.style.display = "none";
+
+                    try {
+                        const res = await fetch("/api/admin/importar_datos", {
+                            method: "POST",
+                            body: formData
+                        });
+                        const data = await res.json();
+
+                        if (res.ok && data.status === "ok") {
+                            feedbackImportar.style.display = "block";
+                            feedbackImportar.style.backgroundColor = "#dcfce7";
+                            feedbackImportar.style.color = "#166534";
+                            feedbackImportar.innerHTML = `<i class="fa-solid fa-circle-check me-1"></i> ${data.mensaje} Recargando panel...`;
+                            setTimeout(() => window.location.reload(), 1500);
+                        } else {
+                            feedbackImportar.style.display = "block";
+                            feedbackImportar.style.backgroundColor = "#fee2e2";
+                            feedbackImportar.style.color = "#991b1b";
+                            feedbackImportar.innerHTML = `<i class="fa-solid fa-circle-xmark me-1"></i> ${data.error || "Error al importar el paquete."}`;
+                            btnImportarZip.disabled = false;
+                            btnImportarZip.innerHTML = '<i class="fa-solid fa-upload"></i> Subir e Importar Paquete ZIP';
+                        }
+                    } catch (err) {
+                        feedbackImportar.style.display = "block";
+                        feedbackImportar.style.backgroundColor = "#fee2e2";
+                        feedbackImportar.style.color = "#991b1b";
+                        feedbackImportar.innerHTML = `<i class="fa-solid fa-circle-xmark me-1"></i> Error de conexión: ${err.message}`;
+                        btnImportarZip.disabled = false;
+                        btnImportarZip.innerHTML = '<i class="fa-solid fa-upload"></i> Subir e Importar Paquete ZIP';
+                    }
+                });
+            }
+        });
+    </script>
+
+    {% include '_modal_zip_jornada.html' %}
+    {% include '_modal_caras_jugadores.html' %}
+</body>
+</html>

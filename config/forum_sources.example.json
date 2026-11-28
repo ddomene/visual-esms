@@ -1,0 +1,28 @@
+{
+  "forum_base_url": "https://tu-foro.foroactivo.com",
+  "gesliga_urls": {
+    "Primera": "https://gesliga.com/Calendario.aspx?Liga=000000",
+    "Segunda": "https://gesliga.com/Calendario.aspx?Liga=000001"
+  },
+  "resultados_subforos": {
+    "primera": "https://tu-foro.foroactivo.com/f1-resultados-primera",
+    "segunda": "https://tu-foro.foroactivo.com/f2-resultados-segunda",
+    "rey": "https://tu-foro.foroactivo.com/f3-resultados-copa-rey",
+    "federacion": "https://tu-foro.foroactivo.com/f4-resultados-federacion",
+    "regional": "https://tu-foro.foroactivo.com/f5-resultados-regional"
+  },
+  "equipos_foro_hilos": {
+    "aur": "/t101-atletico-aurora-aur",
+    "sol": "/t102-deportivo-solaria-sol"
+  },
+  "equipos_dropbox_urls": {
+    "aur": "https://dl.dropbox.com/s/ejemplo/aur.txt?dl=1",
+    "sol": "https://dl.dropbox.com/s/ejemplo/sol.txt?dl=1"
+  },
+  "presupuestos_foro_hilos": {
+    "aur": "/t201-presupuesto-aur"
+  },
+  "subforos_clubes": {
+    "aur": "/f10-atletico-aurora"
+  }
+}

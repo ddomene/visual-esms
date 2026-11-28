@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gala de Premios {{ site_name }} & Once Ideal | Liga ESMS</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/css/premios.css?v=1">
+</head>
+<body>
+
+    {% include '_header_nav.html' %}
+
+    <!-- HERO GALA BANNER -->
+    <section class="gala-banner" aria-label="Resumen de la Gala de Premios">
+        <div class="premios-container">
+            <div class="gala-hero-layout">
+                <div>
+                    <div class="gala-hero-meta">
+                        <span class="gala-badge-pill">
+                            <i class="fa-solid fa-medal"></i> Temporada Oficial {{ site_name }}
+                        </span>
+                        <span class="gala-badge-pill subtle">
+                            <i class="fa-solid fa-trophy"></i> {{ gala_inicial.competicion|default('Primera') }}
+                        </span>
+                    </div>
+                    <h1 class="gala-title">Gala de Premios &amp; <span>Once Ideal Oficial</span></h1>
+                    <p class="gala-sub">
+                        Reconociendo el talento estelar en cada fecha. Explora el Once Ideal de cada Jornada (TOTW), el Once de Oro de la Temporada (TOTS), los trofeos Zamora, Pichichi, Asistencias, Golden Boy y Veteranazo, y el Radar de subidas inminentes.
+                    </p>
+                </div>
+
+                {% set top_pichichi = gala_inicial.pichichi[0] if gala_inicial.pichichi else none %}
+                {% set top_zamora = gala_inicial.zamora[0] if gala_inicial.zamora else none %}
+                <div class="gala-hero-kpis">
+                    <div class="gala-kpi-card">
+                        <div class="gala-kpi-val">{{ gala_inicial.total_jugadores_analizados|default(0) }}</div>
+                        <div class="gala-kpi-lbl">Jugadores Analizados</div>
+                        <div class="gala-kpi-sub">{{ gala_inicial.competicion|default('Competición') }}</div>
+                    </div>
+                    <div class="gala-kpi-card">
+                        <div class="gala-kpi-val">{{ jornadas_disp|length }} Jornadas</div>
+                        <div class="gala-kpi-lbl">Fechas Disputadas</div>
+                        <div class="gala-kpi-sub">Vista inicial: {{ ronda_titulo }}</div>
+                    </div>
+                    <div class="gala-kpi-card">
+                        <div class="gala-kpi-val">{{ top_pichichi.goles if top_pichichi else 0 }} Goles</div>
+                        <div class="gala-kpi-lbl">Líder Pichichi</div>
+                        <div class="gala-kpi-sub">{{ top_pichichi.nombre_clean if top_pichichi else 'Sin registros' }}</div>
+                    </div>
+                    <div class="gala-kpi-card">
+                        <div class="gala-kpi-val">{{ '%.2f'|format(top_zamora.promedio_encajados) if top_zamora else '-' }}</div>
+                        <div class="gala-kpi-lbl">Líder Zamora (GC/PJ)</div>
+                        <div class="gala-kpi-sub">{{ top_zamora.nombre_clean if top_zamora else 'Mín. 4 PJ' }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑAS ARIA + ACCESO RÁPIDO POR COMPETICIÓN -->
+            <div class="gala-hero-navrow">
+                <div class="gala-tabs-nav" role="tablist" aria-label="Secciones de la Gala de Premios">
+                    <button type="button"
+                            class="gala-tab-btn active"
+                            role="tab"
+                            id="tab-btn-once-ideal"
+                            aria-controls="section-once-ideal"
+                            aria-selected="true"
+                            tabindex="0"
+                            data-section="once-ideal">
+                        <i class="fa-solid fa-users-rectangle"></i> Pizarra 2D: Once Ideal
+                        <span class="gala-tab-pill">4-3-3</span>
+                    </button>
+                    <button type="button"
+                            class="gala-tab-btn"
+                            role="tab"
+                            id="tab-btn-trofeos"
+                            aria-controls="section-trofeos"
+                            aria-selected="false"
+                            tabindex="-1"
+                            data-section="trofeos">
+                        <i class="fa-solid fa-trophy"></i> Trofeos Oficiales
+                        <span class="gala-tab-pill">5</span>
+                    </button>
+                    <button type="button"
+                            class="gala-tab-btn"
+                            role="tab"
+                            id="tab-btn-radar"
+                            aria-controls="section-radar-subidas"
+                            aria-selected="false"
+                            tabindex="-1"
+                            data-section="radar-subidas">
+                        <i class="fa-solid fa-bolt"></i> Radar de Subidas
+                        <span class="gala-tab-pill">{{ gala_inicial.subidas_inminentes|length if gala_inicial.subidas_inminentes else 0 }}</span>
+                    </button>
+                </div>
+
+                <div class="comp-pills-bar" aria-label="Selector rápido de competición">
+                    <a href="/premios?comp=primera" class="comp-pill-link {% if competicion_slug == 'primera' %}active{% endif %}">
+                        <i class="fa-solid fa-star"></i> 1ª División
+                    </a>
+                    <a href="/premios?comp=segunda" class="comp-pill-link {% if competicion_slug == 'segunda' %}active{% endif %}">
+                        <i class="fa-solid fa-shield-halved"></i> 2ª División
+                    </a>
+                    <a href="/premios?comp=federacion" class="comp-pill-link {% if competicion_slug == 'federacion' %}active{% endif %}">
+                        <i class="fa-solid fa-trophy"></i> Copa Federación
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="premios-container">
+
+        <!-- ======================================================== -->
+        <!-- SECCIÓN 1: ONCE IDEAL (CAMPO 2D TÁCTICO + TOP 25)        -->
+        <!-- ======================================================== -->
+        <section id="section-once-ideal" class="premios-section" role="tabpanel" aria-labelledby="tab-btn-once-ideal">
+
+            <div class="totw-controls-card">
+                <div class="scope-selector-group">
+                    <label for="select-competicion" class="scope-label">Competición:</label>
+                    <select id="select-competicion" class="comp-select">
+                        <option value="primera" {% if competicion_slug == 'primera' %}selected{% endif %}>Primera División</option>
+                        <option value="segunda" {% if competicion_slug == 'segunda' %}selected{% endif %}>Segunda División</option>
+                        <option value="federacion" {% if competicion_slug == 'federacion' %}selected{% endif %}>Copa Federación</option>
+                    </select>
+
+                    <label for="select-ambito" class="scope-label ms-md-2">Ámbito:</label>
+                    <div class="round-stepper">
+                        <button type="button" id="btn-prev-round" class="btn-prem-tool btn-prem-step" title="Jornada anterior" aria-label="Jornada anterior">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <select id="select-ambito" class="round-select">
+                            <option value="temporada" {% if es_temporada %}selected{% endif %}>⭐ Once de Oro de la Temporada (TOTS)</option>
+                            {% for j in jornadas_disp %}
+                            <option value="{{ j }}" {% if j == ronda_activa and not es_temporada %}selected{% endif %}>
+                                Jornada {{ j[1:] if j.startswith('J') else j }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" id="btn-next-round" class="btn-prem-tool btn-prem-step" title="Siguiente jornada o TOTS" aria-label="Siguiente jornada">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="totw-badges-right">
+                    <span class="prem-status-pill">
+                        <i class="fa-solid fa-futbol text-warning"></i> Formación: <b>4-3-3</b>
+                    </span>
+                    <span class="prem-status-pill gold" id="badge-fecha-activa">
+                        {{ ronda_titulo }}
+                    </span>
+                    <button type="button" id="btn-export-totw-csv" class="btn-prem-tool" title="Exportar actuaciones visibles a CSV">
+                        <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- WORKSPACE: CAMPO 2D + MVP SPOTLIGHT -->
+            <div class="totw-workspace">
+
+                <div class="pitch-container" id="pitch-field" aria-label="Alineación 4-3-3 sobre el terreno de juego">
+                    <div class="pitch-lines">
+                        <div class="pitch-penalty-area-top"></div>
+                        <div class="pitch-half-line"></div>
+                        <div class="pitch-center-circle">
+                            <div class="pitch-center-dot"></div>
+                        </div>
+                        <div class="pitch-penalty-area-bottom"></div>
+                    </div>
+
+                    <div id="pitch-loading" class="pitch-loading-overlay" hidden>
+                        <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+                        <span>Cargando Once Ideal...</span>
+                    </div>
+
+                    <div id="pitch-players-layer"></div>
+                </div>
+
+                <aside class="totw-sidebar">
+                    <div class="mvp-spotlight-card" id="card-mvp">
+                        <div class="mvp-header-top">
+                            <div class="mvp-tag">
+                                <i class="fa-solid fa-crown"></i> <span id="mvp-tag-label">MVP de la Fecha</span>
+                            </div>
+                            <span class="badge bg-danger" id="mvp-pos-badge" style="font-size:0.75rem;">DC</span>
+                        </div>
+
+                        <div class="mvp-photo-area">
+                            <img src="/static/jugadores/default.png"
+                                 class="mvp-photo"
+                                 id="mvp-photo"
+                                 alt="MVP"
+                                 onerror="this.onerror=null;this.src='/static/jugadores/default.png'">
+                            <div style="min-width:0;">
+                                <a href="#" id="mvp-name" class="mvp-name-link">-</a>
+                                <div>
+                                    <a href="#" id="mvp-club-link" class="mvp-team-link">
+                                        <img src="/static/escudos/default.png"
+                                             id="mvp-crest"
+                                             alt="Escudo"
+                                             onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                                        <span id="mvp-club-name">-</span>
+                                    </a>
+                                </div>
+                                <div id="mvp-match-line" style="font-size:0.72rem; color:#94a3b8; margin-top:3px;">-</div>
+                            </div>
+                        </div>
+
+                        <div class="mvp-rating-strip">
+                            <div>
+                                <div style="font-size:0.65rem; color:#94a3b8; text-transform:uppercase; font-weight:800;">Valoración Oficial</div>
+                                <div class="mvp-rating-val" id="mvp-rating">⭐ 10.0</div>
+                            </div>
+                            <span style="font-size:0.72rem; color:#fde68a; font-weight:700;">Pulsa cualquier ficha</span>
+                        </div>
+
+                        <div class="mvp-stat-grid" id="mvp-stats-grid">
+                            <div class="mvp-stat-cell">
+                                <div class="msc-val" id="mvp-stat-1">0</div>
+                                <div class="msc-lbl" id="mvp-lbl-1">Goles</div>
+                            </div>
+                            <div class="mvp-stat-cell">
+                                <div class="msc-val" id="mvp-stat-2">0</div>
+                                <div class="msc-lbl" id="mvp-lbl-2">Asistencias</div>
+                            </div>
+                            <div class="mvp-stat-cell">
+                                <div class="msc-val" id="mvp-stat-3">0</div>
+                                <div class="msc-lbl" id="mvp-lbl-3">Tiros</div>
+                            </div>
+                            <div class="mvp-stat-cell">
+                                <div class="msc-val" id="mvp-stat-4">0'</div>
+                                <div class="msc-lbl" id="mvp-lbl-4">Minutos</div>
+                            </div>
+                        </div>
+
+                        <div class="mvp-actions-row">
+                            <button type="button" id="btn-mvp-detail" class="btn-prem-tool btn-mvp-detail">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i> Ver ficha de actuación
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bench-card">
+                        <div class="bench-header">
+                            <i class="fa-solid fa-chair text-warning"></i> Banquillo de Honor
+                        </div>
+                        <div class="bench-list" id="bench-list"></div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- TABLA TOP 25 ACTUACIONES DE LA JORNADA / TOTS -->
+            <div class="round-top25-card">
+                <div class="round-top25-head">
+                    <h3 class="round-top25-title">
+                        <i class="fa-solid fa-list-ol text-warning"></i>
+                        <span id="top25-title-text">Top 25 Actuaciones de la Jornada</span>
+                    </h3>
+
+                    <div class="round-top25-tools">
+                        <div class="prem-filter-pills" role="group" aria-label="Filtrar actuaciones por demarcación">
+                            <button type="button" class="prem-filter-pill active" data-top25-pos="all">Todos</button>
+                            <button type="button" class="prem-filter-pill" data-top25-pos="GK">GK</button>
+                            <button type="button" class="prem-filter-pill" data-top25-pos="DF">DF/DM</button>
+                            <button type="button" class="prem-filter-pill" data-top25-pos="MF">MF/AM</button>
+                            <button type="button" class="prem-filter-pill" data-top25-pos="FW">FW</button>
+                        </div>
+                        <input type="search"
+                               id="top25-search"
+                               class="prem-search-input"
+                               aria-label="Buscar jugador, club o rival"
+                               placeholder="Filtrar jugador, club o rival...">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="award-table" id="top25-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Jugador &amp; Club</th>
+                                <th>Pos</th>
+                                <th>Partido / PJ</th>
+                                <th>G</th>
+                                <th>A</th>
+                                <th>Par / Entr</th>
+                                <th>Nota</th>
+                                <th>Detalle</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top25-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div id="top25-empty" class="prem-empty-state" style="margin: 14px;" hidden>
+                    Sin jugadores que coincidan con el filtro aplicado.
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- SECCIÓN 2: TROFEOS OFICIALES                             -->
+        <!-- ======================================================== -->
+        <section id="section-trofeos" class="premios-section" role="tabpanel" aria-labelledby="tab-btn-trofeos" hidden>
+
+            <div class="trophies-toolbar">
+                <div style="font-size:0.84rem; color:#cbd5e1; font-weight:600;">
+                    <i class="fa-solid fa-crown text-warning me-2"></i>
+                    Clasificaciones oficiales de la temporada en <strong>{{ gala_inicial.competicion|default('Primera') }}</strong>. Pulsa cualquier jugador o club para abrir su perfil en el Hub.
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <button type="button"
+                            id="btn-toggle-gala-charts"
+                            class="btn-prem-tool"
+                            aria-expanded="false"
+                            aria-controls="gala-charts-panel">
+                        <i class="fa-solid fa-chart-bar"></i> Gráficos Comparativos
+                    </button>
+                    <button type="button" id="btn-export-gala-csv" class="btn-prem-tool">
+                        <i class="fa-solid fa-file-csv"></i> Exportar Trofeos CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- STRIP DE LÍDERES ACTUALES -->
+            <div class="trophies-leaders-strip" id="trophies-leaders-strip"></div>
+
+            <!-- PANEL COLAPSABLE CHART.JS -->
+            <div id="gala-charts-panel" class="gala-charts-panel" hidden>
+                <div class="gala-charts-grid">
+                    <div class="gala-chart-card">
+                        <h3 class="gala-chart-title">
+                            <i class="fa-solid fa-futbol text-danger"></i> Carrera al Pichichi: Goles + Asistencias (Top 8)
+                        </h3>
+                        <div class="gala-chart-wrap">
+                            <canvas id="chart-pichichi-race" aria-label="Gráfico de goles y asistencias de máximos goleadores"></canvas>
+                        </div>
+                    </div>
+                    <div class="gala-chart-card">
+                        <h3 class="gala-chart-title">
+                            <i class="fa-solid fa-bolt-lightning text-info"></i> Duelo Generacional: Golden Boy vs Veteranazo (G+A)
+                        </h3>
+                        <div class="gala-chart-wrap">
+                            <canvas id="chart-generational-duel" aria-label="Comparativa de contribución entre Golden Boy y Veteranazo"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MALLA SIMÉTRICA 2 + 3 DE TABLAS DE TROFEOS -->
+            <div class="awards-grid">
+
+                <!-- 1. TROFEO ZAMORA -->
+                <div class="award-box award-box--major" style="--award-accent: #f59e0b;">
+                    <div class="award-header">
+                        <div class="award-header-title text-warning">
+                            <i class="fa-solid fa-mitten"></i> Trofeo Zamora
+                        </div>
+                        <span class="badge bg-secondary" style="font-size:0.7rem;">Mín. 4 PJ</span>
+                    </div>
+                    <div class="award-body">
+                        <div class="table-responsive">
+                            <table class="award-table" id="table-zamora">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Portero</th>
+                                        <th>PJ</th>
+                                        <th>GC</th>
+                                        <th>Par.</th>
+                                        <th>Cociente</th>
+                                        <th>Imbat.</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. TROFEO PICHICHI -->
+                <div class="award-box award-box--major" style="--award-accent: #e11d48;">
+                    <div class="award-header">
+                        <div class="award-header-title text-danger">
+                            <i class="fa-solid fa-futbol"></i> Trofeo Pichichi
+                        </div>
+                        <span class="badge bg-secondary" style="font-size:0.7rem;">Goles</span>
+                    </div>
+                    <div class="award-body">
+                        <div class="table-responsive">
+                            <table class="award-table" id="table-pichichi">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Goleador</th>
+                                        <th>PJ</th>
+                                        <th>Goles</th>
+                                        <th>G/90'</th>
+                                        <th>Efect.</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. MÁXIMO ASISTENTE -->
+                <div class="award-box" style="--award-accent: #38bdf8;">
+                    <div class="award-header">
+                        <div class="award-header-title text-info">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Máximo Asistente
+                        </div>
+                        <span class="badge bg-secondary" style="font-size:0.7rem;">Pases de Gol</span>
+                    </div>
+                    <div class="award-body">
+                        <div class="table-responsive">
+                            <table class="award-table" id="table-asistentes">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Pasador</th>
+                                        <th>PJ</th>
+                                        <th>Asist.</th>
+                                        <th>P.Clave</th>
+                                        <th>A/90'</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. GOLDEN BOY (SUB-21) -->
+                <div class="award-box" style="--award-accent: #22d3ee;">
+                    <div class="award-header">
+                        <div class="award-header-title" style="color: #38bdf8;">
+                            <i class="fa-solid fa-star"></i> Golden Boy (Sub-21)
+                        </div>
+                        <span class="badge bg-secondary" style="font-size:0.7rem;">Edad &le; 21</span>
+                    </div>
+                    <div class="award-body">
+                        <div class="table-responsive">
+                            <table class="award-table" id="table-golden-boy">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Promesa</th>
+                                        <th>Edad</th>
+                                        <th>PJ</th>
+                                        <th>G+A</th>
+                                        <th>Nota</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. VETERANAZO DE ORO -->
+                <div class="award-box" style="--award-accent: #a78bfa;">
+                    <div class="award-header">
+                        <div class="award-header-title" style="color: #a78bfa;">
+                            <i class="fa-solid fa-award"></i> Veteranazo de Oro
+                        </div>
+                        <span class="badge bg-secondary" style="font-size:0.7rem;">Edad &ge; 30</span>
+                    </div>
+                    <div class="award-body">
+                        <div class="table-responsive">
+                            <table class="award-table" id="table-veteranazo">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Veterano</th>
+                                        <th>Edad</th>
+                                        <th>PJ</th>
+                                        <th>G+A</th>
+                                        <th>Nota</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- SECCIÓN 3: RADAR DE SUBIDAS INMINENTES (+1 MEDIA)        -->
+        <!-- ======================================================== -->
+        <section id="section-radar-subidas" class="premios-section" role="tabpanel" aria-labelledby="tab-btn-radar" hidden>
+            <div class="radar-card">
+                <div class="radar-header">
+                    <div>
+                        <h2 style="font-size:1.18rem; font-weight:900; color:#fbbf24; margin-bottom:4px;">
+                            <i class="fa-solid fa-bolt me-2"></i>Radar de Subidas de Habilidad Inminentes (+1 Media)
+                        </h2>
+                        <p style="font-size:0.84rem; color:#94a3b8; margin:0;">
+                            Jugadores con 750 puntos o más en su habilidad clave (KAb, TAb, PAb, SAb) a un paso de los 1000 puntos para celebrar su subida oficial.
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span id="radar-match-count" class="prem-status-pill">0 de 0 jugadores</span>
+                        <span class="badge bg-warning text-dark fw-bold" style="padding:7px 11px;">Meta: 1000 Puntos</span>
+                    </div>
+                </div>
+
+                <div class="radar-tools-bar">
+                    <div class="prem-filter-pills" role="group" aria-label="Filtrar radar por habilidad">
+                        <button type="button" class="prem-filter-pill active" data-radar-skill="all">Todas</button>
+                        <button type="button" class="prem-filter-pill" data-radar-skill="GK">GK (KAb)</button>
+                        <button type="button" class="prem-filter-pill" data-radar-skill="DF">DF (TAb)</button>
+                        <button type="button" class="prem-filter-pill" data-radar-skill="MF">MF (PAb)</button>
+                        <button type="button" class="prem-filter-pill" data-radar-skill="FW">FW (SAb)</button>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <input type="search"
+                               id="radar-search"
+                               class="prem-search-input"
+                               aria-label="Buscar jugador o club en el radar"
+                               placeholder="Buscar jugador o club...">
+                        <button type="button" id="btn-export-radar-csv" class="btn-prem-tool">
+                            <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="radar-grid" id="radar-items-container"></div>
+
+                <div id="radar-empty" class="prem-empty-state mt-3" hidden>
+                    Sin jugadores cercanos al salto de nivel para el filtro seleccionado.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL INSPECTOR DE ACTUACIÓN -->
+    <div id="player-detail-modal"
+         class="premios-modal-backdrop"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modal-player-name"
+         hidden>
+        <div class="premios-modal">
+            <div class="premios-modal-top">
+                <div class="mvp-photo-area" style="margin-bottom:0;">
+                    <img id="modal-player-photo"
+                         src="/static/jugadores/default.png"
+                         class="mvp-photo"
+                         alt="Jugador"
+                         onerror="this.onerror=null;this.src='/static/jugadores/default.png'">
+                    <div>
+                        <h3 id="modal-player-name" style="margin:0; font-size:1.2rem; font-weight:900;">-</h3>
+                        <div class="club-mini-row" style="font-size:0.8rem; margin-top:4px;">
+                            <img id="modal-club-crest"
+                                 src="/static/escudos/default.png"
+                                 alt="Escudo"
+                                 onerror="this.onerror=null;this.src='/static/escudos/default.png'">
+                            <span id="modal-club-name">-</span>
+                        </div>
+                        <div id="modal-player-pos" style="font-size:0.74rem; color:#fbbf24; font-weight:700; margin-top:3px;">-</div>
+                    </div>
+                </div>
+                <button type="button" id="modal-close-btn" class="premios-modal-close" aria-label="Cerrar detalle">&times;</button>
+            </div>
+
+            <div class="mvp-rating-strip" style="margin-bottom:0;">
+                <span id="modal-context-line" style="font-size:0.8rem; color:#cbd5e1; font-weight:600;">-</span>
+                <span id="modal-player-rating" class="mvp-rating-val" style="font-size:1.35rem;">⭐ -</span>
+            </div>
+
+            <div id="modal-stats-grid" class="premios-modal-stats"></div>
+
+            <div class="premios-modal-actions">
+                <a href="#" id="modal-link-player" class="btn-prem-tool btn-modal-primary">
+                    <i class="fa-solid fa-user"></i> Ver Perfil del Jugador
+                </a>
+                <a href="#" id="modal-link-club" class="btn-prem-tool btn-modal-secondary">
+                    <i class="fa-solid fa-shield-halved"></i> Ir al Vestuario
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATOS INICIALES DEL SERVIDOR -->
+    <script id="premios-bootstrap-data" type="application/json">
+        {{ {
+            "competicion": competicion_slug,
+            "ambito": ronda_activa,
+            "jornadas": jornadas_disp,
+            "totw": totw_inicial,
+            "gala": gala_inicial
+        }|tojson }}
+    </script>
+    <script src="/static/premios.js?v=1"></script>
+
+    {% include '_footer.html' %}
+</body>
+</html>

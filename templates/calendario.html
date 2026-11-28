@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario Oficial • {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #e11d48;
+            --accent-hover: #be123c;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-dark: #cbd5e1;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* HERO DEL CALENDARIO */
+        .calendar-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            border-radius: var(--radius-lg);
+            padding: 32px 36px;
+            margin: 24px 0 28px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calendar-hero::after {
+            content: '';
+            position: absolute;
+            right: -50px;
+            bottom: -50px;
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle, rgba(225, 29, 72, 0.18) 0%, rgba(225, 29, 72, 0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-left {
+            max-width: 720px;
+            z-index: 2;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(225, 29, 72, 0.2);
+            color: #fb7185;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(225, 29, 72, 0.35);
+        }
+
+        .hero-title {
+            font-size: 2.1rem;
+            font-weight: 900;
+            line-height: 1.15;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-title span {
+            color: #fb7185;
+        }
+
+        .hero-subtitle {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+            z-index: 2;
+        }
+
+        .btn-hero-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-hero-today {
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .btn-hero-today:hover {
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+
+        .btn-hero-admin {
+            background: rgba(225, 29, 72, 0.9);
+            color: white;
+            border: none;
+        }
+
+        .btn-hero-admin:hover {
+            background: #e11d48;
+            transform: translateY(-2px);
+        }
+
+        /* METRICAS KPIS DEL CALENDARIO */
+        .calendar-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.03);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-val {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--text-main);
+            line-height: 1.1;
+        }
+
+        .kpi-lbl {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-top: 3px;
+        }
+
+        /* NAVEGADOR DE MESES (BARRA DE TABS) */
+        .months-nav-strip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px 18px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            overflow-x: auto;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.02);
+        }
+
+        .months-tabs-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            padding: 4px 0;
+        }
+
+        .month-tab-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .month-tab-pill:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .month-tab-pill.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            box-shadow: 0 4px 10px rgba(225, 29, 72, 0.25);
+        }
+
+        .month-tab-pill.current-month {
+            border-color: #3b82f6;
+            color: #2563eb;
+        }
+
+        .month-tab-pill.current-month.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .tab-count-badge {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.08);
+        }
+
+        .month-tab-pill.active .tab-count-badge {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+        }
+
+        /* HEADER PRINCIPAL DEL MES ACTIVO */
+        .month-main-control {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.02);
+        }
+
+        .month-title-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-month-nav {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-month-nav:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .month-current-heading {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .month-badge-events {
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: #fee2e2;
+            color: #be123c;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        /* FILTROS DE COMPETICIÓN */
+        .comp-filters-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--text-muted);
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .filter-chip:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .filter-chip.active {
+            background: #0f172a;
+            color: white;
+            border-color: #0f172a;
+        }
+
+        /* CUADRÍCULA DEL CALENDARIO (MONTH VIEW) */
+        .calendar-grid-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03);
+            margin-bottom: 40px;
+        }
+
+        .calendar-weekdays-row {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: #0f172a;
+            color: white;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .weekday-cell {
+            padding: 12px 6px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .weekday-cell.weekend {
+            color: #fb7185;
+        }
+
+        .calendar-days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            border-top: 1px solid var(--border);
+        }
+
+        .calendar-day-cell {
+            min-height: 140px;
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 8px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: background 0.15s ease;
+        }
+
+        .calendar-day-cell:nth-child(7n) {
+            border-right: none;
+        }
+
+        .calendar-day-cell:hover {
+            background: #f8fafc;
+        }
+
+        .calendar-day-cell.out-of-month {
+            background: #f8fafc;
+            opacity: 0.45;
+        }
+
+        .calendar-day-cell.is-today {
+            background: #eff6ff !important;
+            box-shadow: inset 0 0 0 2px #3b82f6;
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .day-number {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-main);
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+
+        .is-today .day-number {
+            background: #2563eb;
+            color: white;
+            border-radius: 50%;
+        }
+
+        .today-pill-tag {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        /* TARJETAS DE EVENTO DENTRO DEL DÍA */
+        .day-events-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-grow: 1;
+        }
+
+        .event-badge-item {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+            position: relative;
+            text-decoration: none;
+        }
+
+        .event-badge-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px -2px rgba(15, 23, 42, 0.12);
+            border-color: #0f172a;
+        }
+
+        .event-trophy-img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            margin-bottom: 4px;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.15));
+        }
+
+        /* TEXTO DEL EVENTO EN LETRAS NEGRAS - REQUISITO EXPRESO DEL USUARIO */
+        .event-black-label {
+            color: #0f172a !important;
+            font-weight: 900 !important;
+            font-size: 0.88rem !important;
+            line-height: 1.15 !important;
+            margin: 0 !important;
+            text-transform: capitalize;
+            letter-spacing: -0.2px;
+        }
+
+        .event-comp-subtag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .event-status-dot {
+            position: absolute;
+            top: 5px;
+            right: 6px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        .status-planificado { background: #3b82f6; }
+        .status-en-curso { background: #e11d48; animation: pulseDot 1.5s infinite; }
+        .status-finalizado { background: #10b981; }
+
+        @keyframes pulseDot {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.3); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+
+        /* MODAL DE DETALLE DEL EVENTO */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            max-width: 520px;
+            width: 100%;
+            padding: 30px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+            animation: modalPop 0.2s ease-out;
+            position: relative;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.94); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            background: #f1f5f9;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .modal-header-hero {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .modal-trophy-large {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12));
+        }
+
+        .modal-title-main {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+            line-height: 1.2;
+        }
+
+        .modal-subtitle-comp {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-info-grid {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .modal-info-item-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .modal-info-item-val {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        .modal-desc-box {
+            font-size: 0.9rem;
+            color: #334155;
+            line-height: 1.5;
+            background: #ffffff;
+            border-left: 3px solid var(--accent);
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 24px;
+        }
+
+        .modal-btn-row {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-modal-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-modal-primary {
+            background: #0f172a;
+            color: white;
+            border: none;
+        }
+
+        .btn-modal-primary:hover {
+            background: #1e293b;
+        }
+
+        .btn-modal-secondary {
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-modal-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 992px) {
+            .calendar-hero {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            .hero-actions {
+                align-items: flex-start;
+                flex-direction: row;
+            }
+            .calendar-kpis {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .calendar-day-cell {
+                min-height: 110px;
+                padding: 4px;
+            }
+            .event-trophy-img {
+                width: 28px;
+                height: 28px;
+            }
+            .event-black-label {
+                font-size: 0.75rem !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .calendar-kpis {
+                grid-template-columns: 1fr;
+            }
+            .weekday-cell {
+                font-size: 0.7rem;
+                padding: 8px 2px;
+            }
+            .calendar-day-cell {
+                min-height: 90px;
+            }
+            .event-trophy-img {
+                width: 22px;
+                height: 22px;
+            }
+            .event-comp-subtag {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CABECERA Y TICKER GLOBAL Visual ESMS -->
+    {% include '_header_nav.html' %}
+
+    <main class="container">
+
+        <!-- 1. HERO DEL CALENDARIO -->
+        <section class="calendar-hero">
+            <div class="hero-left">
+                <div class="hero-eyebrow">
+                    <i class="fa-solid fa-calendar-check"></i> Temporada Oficial {{ temporada_actual.nombre }} ({{ temporada_actual.id }})
+                </div>
+                <h1 class="hero-title">
+                    Calendario Oficial de <span>Competiciones {{ site_name }}</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Dashboard interactivo mes a mes con todas las jornadas de Liga (1ª y 2ª División simultáneas) y eliminatorias de Copa programadas en la {{ temporada_actual.nombre }}.
+                </p>
+            </div>
+
+            <div class="hero-actions">
+                <a href="/calendario?mes={{ cal.hoy.month }}&anio={{ cal.hoy.year }}" class="btn-hero-action btn-hero-today">
+                    <i class="fa-solid fa-calendar-day"></i> Hoy: {{ cal.hoy.day }} de {{ cal.nombre_mes }}
+                </a>
+                {% if session.get('is_admin') %}
+                <a href="/admin/calendario" class="btn-hero-action btn-hero-admin">
+                    <i class="fa-solid fa-gear"></i> Gestionar Calendario (Admin)
+                </a>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- 2. TARJETAS KPIS RESUMEN -->
+        <section class="calendar-kpis">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(225, 29, 72, 0.12); color: #e11d48;">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </div>
+                <div>
+                    <div class="kpi-val">{{ cal.total_eventos_mes }}</div>
+                    <div class="kpi-lbl">Eventos en {{ cal.nombre_mes }}</div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(2, 132, 199, 0.12); color: #0284c7;">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div>
+                    <div class="kpi-val">
+                        {% if proximo_inmediato %}
+                            {{ proximo_inmediato.fecha_corta }}
+                        {% else %}
+                            Fin de temporada
+                        {% endif %}
+                    </div>
+                    <div class="kpi-lbl">
+                        {% if proximo_inmediato %}
+                            Próximo: {{ proximo_inmediato.evento }}
+                        {% else %}
+                            Próxima Cita
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <div class="kpi-val">{{ total_eventos_temporada }}</div>
+                    <div class="kpi-lbl">Total Temporada ({{ temporada_actual.id }})</div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div>
+                    <div class="kpi-val">6 Torneos</div>
+                    <div class="kpi-lbl">1ª, 2ª y Copas Oficiales</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TABS SELECTORAS DE MESES (AGOSTO - JULIO) -->
+        <section class="months-nav-strip">
+            <div class="months-tabs-wrap">
+                {% for m in cal.meses_nav %}
+                <a href="/calendario?mes={{ m.month }}&anio={{ m.year }}{% if filtro_competicion %}&competicion={{ filtro_competicion }}{% endif %}"
+                   class="month-tab-pill {% if m.is_selected %}active{% endif %} {% if m.is_current %}current-month{% endif %}"
+                   title="{{ m.nombre }} {{ m.year }}">
+                    <span>{{ m.etiqueta }}</span>
+                    {% if m.eventos_count > 0 %}
+                    <span class="tab-count-badge">{{ m.eventos_count }}</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- 4. BARRA DE CONTROL DEL MES Y FILTROS -->
+        <section class="month-main-control">
+            <div class="month-title-group">
+                <a href="/calendario?mes={{ cal.prev_month.month }}&anio={{ cal.prev_month.year }}{% if filtro_competicion %}&competicion={{ filtro_competicion }}{% endif %}"
+                   class="btn-month-nav" title="Mes Anterior ({{ cal.prev_month.nombre }})">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </a>
+
+                <h2 class="month-current-heading">
+                    <i class="fa-regular fa-calendar" style="color: var(--accent);"></i>
+                    {{ cal.titulo_mes }}
+                    <span class="month-badge-events">{{ cal.total_eventos_mes }} citas oficiales</span>
+                </h2>
+
+                <a href="/calendario?mes={{ cal.next_month.month }}&anio={{ cal.next_month.year }}{% if filtro_competicion %}&competicion={{ filtro_competicion }}{% endif %}"
+                   class="btn-month-nav" title="Mes Siguiente ({{ cal.next_month.nombre }})">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </a>
+            </div>
+
+            <!-- FILTRO DE COMPETICIONES -->
+            <div class="comp-filters-bar">
+                <a href="/calendario?mes={{ cal.month }}&anio={{ cal.year }}"
+                   class="filter-chip {% if not filtro_competicion %}active{% endif %}">
+                    <i class="fa-solid fa-border-all"></i> Todas
+                </a>
+                <a href="/calendario?mes={{ cal.month }}&anio={{ cal.year }}&competicion=liga"
+                   class="filter-chip {% if filtro_competicion == 'liga' %}active{% endif %}">
+                    <i class="fa-solid fa-medal" style="color: #e11d48;"></i> Liga (1ª y 2ª)
+                </a>
+                <a href="/calendario?mes={{ cal.month }}&anio={{ cal.year }}&competicion=rey"
+                   class="filter-chip {% if filtro_competicion == 'rey' %}active{% endif %}">
+                    <i class="fa-solid fa-crown" style="color: #d97706;"></i> Copa del Rey
+                </a>
+                <a href="/calendario?mes={{ cal.month }}&anio={{ cal.year }}&competicion=federacion"
+                   class="filter-chip {% if filtro_competicion == 'federacion' %}active{% endif %}">
+                    <i class="fa-solid fa-shield-halved" style="color: #0d9488;"></i> Copa Federación
+                </a>
+                <a href="/calendario?mes={{ cal.month }}&anio={{ cal.year }}&competicion=regional"
+                   class="filter-chip {% if filtro_competicion == 'regional' %}active{% endif %}">
+                    <i class="fa-solid fa-flag" style="color: #ea580c;"></i> Copa Regional
+                </a>
+                <a href="/calendario?mes={{ cal.month }}&anio={{ cal.year }}&competicion=supercopa"
+                   class="filter-chip {% if filtro_competicion == 'supercopa' %}active{% endif %}">
+                    <i class="fa-solid fa-bolt" style="color: #4f46e5;"></i> Supercopa
+                </a>
+            </div>
+        </section>
+
+        <!-- 5. CUADRÍCULA CALENDARIO DASHBOARD (7 COLUMNAS) -->
+        <section class="calendar-grid-card">
+            <!-- NOMBRES DE LOS DÍAS -->
+            <div class="calendar-weekdays-row">
+                <div class="weekday-cell">Lunes</div>
+                <div class="weekday-cell">Martes</div>
+                <div class="weekday-cell">Miércoles</div>
+                <div class="weekday-cell">Jueves</div>
+                <div class="weekday-cell">Viernes</div>
+                <div class="weekday-cell weekend">Sábado</div>
+                <div class="weekday-cell weekend">Domingo</div>
+            </div>
+
+            <!-- CELDAS DE CADA SEMANA Y DÍA -->
+            <div class="calendar-days-grid">
+                {% for semana in cal.semanas %}
+                    {% for dia in semana %}
+                    <div class="calendar-day-cell {% if not dia.en_mes %}out-of-month{% endif %} {% if dia.es_hoy %}is-today{% endif %}">
+                        <div class="day-header">
+                            <span class="day-number">{{ dia.dia }}</span>
+                            {% if dia.es_hoy %}
+                            <span class="today-pill-tag">Hoy</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- EVENTOS PLANIFICADOS DEL DÍA -->
+                        <div class="day-events-stack">
+                            {% for ev in dia.eventos %}
+                            <div class="event-badge-item"
+                                 onclick="abrirModalEvento({{ ev | tojson | forceescape }})"
+                                 title="{{ ev.competicion_nombre }} • {{ ev.evento }}">
+                                
+                                <span class="event-status-dot status-{{ ev.estado|lower|replace(' ', '-') }}"></span>
+
+                                <!-- IMAGEN DE LA COMPETICIÓN -->
+                                <img src="{{ ev.icono }}" alt="{{ ev.competicion_nombre }}" class="event-trophy-img" onerror="this.src='/static/trofeos/liga.png'">
+
+                                <!-- NOMBRE DEL EVENTO EN LETRAS NEGRAS (REQUISITO EXPRESO) -->
+                                <h4 class="event-black-label">{{ ev.evento }}</h4>
+
+                                <!-- SUBTÍTULO CON LA COMPETICIÓN -->
+                                <span class="event-comp-subtag">{{ ev.competicion_nombre }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL INTERACTIVO DE DETALLE DE EVENTO -->
+    <div id="modalEvento" class="modal-backdrop" onclick="cerrarModalSiFondo(event)">
+        <div class="modal-box">
+            <button class="modal-close-btn" onclick="cerrarModalEvento()"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="modal-header-hero">
+                <img id="mIcono" src="/static/trofeos/liga.png" alt="Trofeo" class="modal-trophy-large">
+                <div>
+                    <h3 id="mEvento" class="modal-title-main">Jornada 20</h3>
+                    <div id="mCompeticion" class="modal-subtitle-comp">1ª y 2ª División</div>
+                </div>
+            </div>
+
+            <div class="modal-info-grid">
+                <div>
+                    <div class="modal-info-item-label">Fecha Programada</div>
+                    <div id="mFecha" class="modal-info-item-val">Jueves, 5 Nov 2026</div>
+                </div>
+                <div>
+                    <div class="modal-info-item-label">Hora Estimada</div>
+                    <div id="mHora" class="modal-info-item-val">20:00h ESMS</div>
+                </div>
+                <div>
+                    <div class="modal-info-item-label">Estado</div>
+                    <div id="mEstado" class="modal-info-item-val">Planificado</div>
+                </div>
+                <div>
+                    <div class="modal-info-item-label">Temporada</div>
+                    <div class="modal-info-item-val">{{ temporada_actual.nombre }}</div>
+                </div>
+            </div>
+
+            <div id="mDescripcion" class="modal-desc-box">
+                Disputa simultánea de Primera y Segunda División.
+            </div>
+
+            <div class="modal-btn-row">
+                <button type="button" class="btn-modal-action btn-modal-secondary" onclick="cerrarModalEvento()">Cerrar</button>
+                <a id="mEnlaceComp" href="/competiciones" class="btn-modal-action btn-modal-primary">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Ver Competición
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA GLOBAL -->
+    {% include '_footer.html' %}
+
+    <script>
+        function abrirModalEvento(evento) {
+            if (!evento) return;
+            document.getElementById('mIcono').src = evento.icono || '/static/trofeos/liga.png';
+            document.getElementById('mEvento').textContent = evento.evento || 'Evento Oficial';
+            document.getElementById('mCompeticion').textContent = evento.competicion_nombre || 'Competición {{ site_name }}';
+            document.getElementById('mFecha').textContent = evento.fecha_texto || evento.fecha || '';
+            document.getElementById('mHora').textContent = (evento.hora || '20:00') + 'h ESMS';
+            document.getElementById('mEstado').textContent = evento.estado || 'Planificado';
+            document.getElementById('mDescripcion').textContent = evento.descripcion || 'Sin observaciones adicionales.';
+            
+            const btnComp = document.getElementById('mEnlaceComp');
+            if (btnComp && evento.url) {
+                btnComp.href = evento.url;
+            }
+
+            document.getElementById('modalEvento').classList.add('open');
+        }
+
+        function cerrarModalEvento() {
+            document.getElementById('modalEvento').classList.remove('open');
+        }
+
+        function cerrarModalSiFondo(event) {
+            if (event.target === document.getElementById('modalEvento')) {
+                cerrarModalEvento();
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                cerrarModalEvento();
+            }
+        });
+    </script>
+</body>
+</html>
+

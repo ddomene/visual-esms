@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Financiero &amp; Fair Play · {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/fair_play.css') }}">
+    <script src="{{ url_for('static', filename='fair_play.js') }}" defer></script>
+</head>
+<body>
+
+{% include '_header_nav.html' %}
+
+<main class="ffp-workspace">
+
+    <section class="ffp-hero">
+        <div class="ffp-hero-copy">
+            <div class="hero-tag">
+                <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+                Comité de Control Económico · {{ site_name }}
+            </div>
+            <h1 class="hero-title">Auditoría de Fair Play Financiero</h1>
+            <p class="hero-desc">
+                Fiscalización integral de solvencia, compromisos salariales e ingresos deportivos proyectados al cierre del ejercicio. Analiza el estado oficial de cada club, detecta riesgos de déficit y simula escenarios de mercado antes de fichar.
+            </p>
+            <div class="ffp-hero-telemetry">
+                <div class="ffp-tele-pill">
+                    <i class="fa-solid fa-building-columns ffp-tele-ic-sky" aria-hidden="true"></i>
+                    Clubes auditados: <strong>{{ datos_globales.total_clubes }}</strong>
+                </div>
+                <div class="ffp-tele-pill">
+                    <i class="fa-solid fa-vault ffp-tele-ic-emerald" aria-hidden="true"></i>
+                    Cierre agregado: <strong>{{ "{:+,.2f} M€".format(datos_globales.total_proyectado) }}</strong>
+                </div>
+                {%- if datos_globales.top_solvente -%}
+                <div class="ffp-tele-pill">
+                    <i class="fa-solid fa-shield-halved ffp-tele-ic-emerald" aria-hidden="true"></i>
+                    Líder solvencia: <strong>{{ datos_globales.top_solvente.nombre }} ({{ "{:+,.2f} M€".format(datos_globales.top_solvente.saldo_proyectado_anual) }})</strong>
+                </div>
+                {%- endif -%}
+                {%- if datos_globales.top_eficiente -%}
+                <div class="ffp-tele-pill">
+                    <i class="fa-solid fa-bolt ffp-tele-ic-amber" aria-hidden="true"></i>
+                    Top Moneyball: <strong>{{ datos_globales.top_eficiente.nombre }} ({{ "%.2f"|format(datos_globales.top_eficiente.coste_por_punto) }} M€/pto)</strong>
+                </div>
+                {%- endif -%}
+            </div>
+        </div>
+
+        <div class="ffp-hero-controls">
+            <div class="ffp-div-box">
+                <div class="ffp-div-box-lbl">Ámbito de competición</div>
+                <div class="division-switcher-row">
+                    <a href="{{ request.path }}" class="div-pill-btn {% if not division_filtro %}active{% endif %}">
+                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Todas las Ligas
+                    </a>
+                    <a href="{{ request.path }}?div=1" class="div-pill-btn {% if division_filtro == 1 %}active{% endif %}">
+                        <i class="fa-solid fa-trophy" aria-hidden="true"></i> 1ª División
+                    </a>
+                    <a href="{{ request.path }}?div=2" class="div-pill-btn {% if division_filtro == 2 %}active{% endif %}">
+                        <i class="fa-solid fa-medal" aria-hidden="true"></i> 2ª División
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Resumen económico agregado">
+        <article class="kpi-card tone-sky">
+            <div class="kpi-icon tone-sky"><i class="fa-solid fa-landmark" aria-hidden="true"></i></div>
+            <div>
+                <div class="kpi-val">{{ "{:,.2f} M€".format(datos_globales.total_tesoreria) }}</div>
+                <div class="kpi-lbl">Tesorería total en caja</div>
+            </div>
+        </article>
+        <article class="kpi-card tone-crimson">
+            <div class="kpi-icon tone-crimson"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i></div>
+            <div>
+                <div class="kpi-val">{{ "{:,.2f} M€".format(datos_globales.total_masa_anual) }}</div>
+                <div class="kpi-lbl">Masa salarial comprometida</div>
+            </div>
+        </article>
+        <article class="kpi-card tone-amber">
+            <div class="kpi-icon tone-amber"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></div>
+            <div>
+                <div class="kpi-val">{{ "%.1f"|format(datos_globales.promedio_ratio) }}%</div>
+                <div class="kpi-lbl">Ratio FFP medio de la liga</div>
+            </div>
+        </article>
+        <article class="kpi-card tone-emerald">
+            <div class="kpi-icon tone-emerald"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></div>
+            <div>
+                <div class="kpi-val">
+                    <span class="kpi-split-ok">{{ datos_globales.num_superavit }}</span>
+                    <span class="kpi-split-sep">/</span>
+                    <span class="kpi-split-risk">{{ datos_globales.num_deficit }}</span>
+                </div>
+                <div class="kpi-lbl">Clubes superávit vs déficit</div>
+            </div>
+        </article>
+    </section>
+
+    <nav class="ffp-tabs" role="tablist" aria-label="Módulos de control financiero">
+        <button type="button" class="ffp-tab-btn active" id="btn-tab-general" role="tab" data-tab="tab-general" aria-controls="tab-general" aria-selected="true" tabindex="0">
+            <i class="fa-solid fa-traffic-light" aria-hidden="true"></i> Semáforo General FFP
+        </button>
+        <button type="button" class="ffp-tab-btn" id="btn-tab-dossier" role="tab" data-tab="tab-dossier" aria-controls="tab-dossier" aria-selected="false" tabindex="-1">
+            <i class="fa-solid fa-magnifying-glass-dollar" aria-hidden="true"></i> Dossier &amp; Simulador What-If
+        </button>
+        <button type="button" class="ffp-tab-btn" id="btn-tab-moneyball" role="tab" data-tab="tab-moneyball" aria-controls="tab-moneyball" aria-selected="false" tabindex="-1">
+            <i class="fa-solid fa-bullseye" aria-hidden="true"></i> Eficiencia Deportiva (Moneyball)
+        </button>
+    </nav>
+
+    <!-- =======================================================
+         PESTAÑA 1: SEMÁFORO GENERAL FFP
+         ======================================================= -->
+    <section id="tab-general" class="tab-content active ffp-anchor" role="tabpanel" aria-labelledby="btn-tab-general">
+        <div class="table-filter-card">
+            <div class="ffp-filter-top-row">
+                <div class="ffp-filter-left">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="filter-team-search" placeholder="Buscar club por nombre o siglas..." aria-label="Buscar club por nombre o siglas">
+                    </div>
+                    <div class="status-chips-strip" role="group" aria-label="Filtrar por estado financiero">
+                        <button type="button" class="status-chip active" data-status="ALL" aria-pressed="true">Todos ({{ datos_globales.total_clubes }})</button>
+                        <button type="button" class="status-chip" data-status="SOLVENTE" aria-pressed="false">Solventes</button>
+                        <button type="button" class="status-chip" data-status="VIGILANCIA" aria-pressed="false">En vigilancia</button>
+                        <button type="button" class="status-chip" data-status="DEFICIT" aria-pressed="false">En déficit</button>
+                    </div>
+                </div>
+                <div class="ffp-filter-actions">
+                    <span class="ffp-count-pill">Mostrando <strong id="ffp-visible-count">{{ datos_globales.total_clubes }} clubes</strong></span>
+                    <button type="button" class="ffp-btn ffp-btn-ghost" id="btn-ffp-reset-filters">
+                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Limpiar
+                    </button>
+                    <button type="button" class="ffp-btn ffp-btn-export" id="btn-ffp-export-csv">
+                        <i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exportar CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="ffp-rating-strip">
+                <span class="ffp-rating-strip-label">
+                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Filtrar por Rating FFP:
+                </span>
+                <div class="ffp-rating-pills" id="rating-filter-ribbon" role="group" aria-label="Filtrar por Rating crediticio">
+                    <button type="button" class="ffp-rating-filter-btn is-active" data-rating="ALL" aria-pressed="true">
+                        <span class="rating-badge badge-a">TODOS</span>
+                        <span class="rating-qty">{{ datos_globales.total_clubes }}</span>
+                    </button>
+                    {%- for r_code in ['AAA', 'AA', 'A', 'BBB', 'BB', 'B', 'D'] -%}
+                    <button type="button" class="ffp-rating-filter-btn" data-rating="{{ r_code }}" aria-pressed="false">
+                        <span class="rating-badge badge-{{ r_code|lower }}">{{ r_code }}</span>
+                        <span class="rating-qty">{{ datos_globales.conteo_ratings.get(r_code, 0) }}</span>
+                    </button>
+                    {%- endfor -%}
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="ffp-table" id="tabla-fair-play-general">
+                    <thead>
+                        <tr>
+                            <th class="ffp-th-rank sortable" data-sort-type="num" data-default-dir="asc">Rank <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="col-left sortable" data-sort-type="text" data-default-dir="asc">Club <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="ffp-th-div sortable" data-sort-type="num" data-default-dir="asc">Div. <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="sortable" data-sort-type="num" data-default-dir="desc">Saldo Caja <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="sortable" data-sort-type="num" data-default-dir="desc">Ingresos Dep. <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="sortable" data-sort-type="num" data-default-dir="desc">Masa Anual <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="sortable" data-sort-type="num" data-default-dir="desc">Cierre Est. <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="sortable" data-sort-type="num" data-default-dir="asc">Ratio FFP <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="sortable" data-sort-type="num" data-default-dir="asc">Rating <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="ffp-th-action">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {%- set rating_order_map = {'AAA': 1, 'AA': 2, 'A': 3, 'BBB': 4, 'BB': 5, 'B': 6, 'D': 7} -%}
+                        {%- for c in datos_globales.clubes -%}
+                            {%- set st_cat = 'SOLVENTE' -%}
+                            {%- if c.saldo_proyectado_anual < 0 -%}
+                                {%- set st_cat = 'DEFICIT' -%}
+                            {%- elif c.ratio_ffp >= 65 -%}
+                                {%- set st_cat = 'VIGILANCIA' -%}
+                            {%- endif -%}
+                            {%- set bar_pct = [100, [0, c.ratio_ffp]|max]|min -%}
+                        <tr data-id="{{ c.club_id }}" data-name="{{ c.nombre|lower }}" data-club-nombre="{{ c.nombre }}" data-status="{{ st_cat }}" data-rating="{{ c.rating }}">
+                            <td class="num-font val-muted" data-sort-val="{{ c.ranking_solvencia }}">#{{ c.ranking_solvencia }}</td>
+                            <td data-sort-val="{{ c.nombre }}" data-export-val="{{ c.nombre }}">
+                                <div class="team-cell">
+                                    <img src="{{ c.escudo }}" alt="Escudo {{ c.nombre }}" loading="lazy">
+                                    <div>
+                                        <a href="/presupuesto/{{ c.club_id }}" class="team-name-link">{{ c.nombre }}</a>
+                                        <div class="ffp-team-submeta">Pos. {{ c.posicion_actual }}ª · {{ c.puntos_liga }} pts · {{ c.num_jugadores }} fichas</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-sort-val="{{ c.division }}">
+                                <span class="div-badge div-{{ c.division }}">{{ '1ª Div' if c.division == 1 else '2ª Div' }}</span>
+                            </td>
+                            <td class="num-font {{ 'val-sky' if c.saldo_actual >= 0 else 'val-danger' }}" data-sort-val="{{ c.saldo_actual }}">{{ "{:,.2f} M€".format(c.saldo_actual) }}</td>
+                            <td class="num-font val-primary" data-sort-val="{{ c.ingresos_deportivos }}">{{ "{:,.2f} M€".format(c.ingresos_deportivos) }}</td>
+                            <td class="num-font val-danger" data-sort-val="{{ c.masa_anual }}">-{{ "{:,.2f} M€".format(c.masa_anual) }}</td>
+                            <td class="num-font" data-sort-val="{{ c.saldo_proyectado_anual }}">
+                                <span class="{{ 'surplus-tag' if c.saldo_proyectado_anual >= 0 else 'deficit-tag' }}">{{ "{:+,.2f} M€".format(c.saldo_proyectado_anual) }}</span>
+                            </td>
+                            <td data-sort-val="{{ c.ratio_ffp }}" data-export-val="{{ '%.1f'|format(c.ratio_ffp) }}%">
+                                <div class="ffp-ratio-cell">
+                                    <span class="ffp-ratio-num">{{ "%.1f"|format(c.ratio_ffp) }}%</span>
+                                    <span class="ffp-ratio-track" aria-hidden="true">
+                                        <span class="ffp-ratio-fill {% if c.ratio_ffp >= 95 or c.saldo_proyectado_anual < 0 %}critical{% elif c.ratio_ffp >= 65 %}warn{% endif %}" style="width: {{ bar_pct }}%;"></span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td data-sort-val="{{ rating_order_map.get(c.rating, 8) }}" data-export-val="{{ c.rating }}">
+                                <span class="rating-badge badge-{{ c.rating|lower }}" title="{{ c.etiqueta_rating }}">{{ c.rating }}</span>
+                            </td>
+                            <td>
+                                <button type="button" class="btn-audit" data-audit-club="{{ c.club_id }}">
+                                    <i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i> Auditar
+                                </button>
+                            </td>
+                        </tr>
+                        {%- endfor -%}
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="ffp-empty-state" class="ffp-empty-state" hidden>
+                <div class="ffp-empty-icon"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i></div>
+                <h2 class="ffp-empty-title">Ningún club coincide con los filtros</h2>
+                <p class="ffp-empty-desc">Prueba a ampliar la búsqueda o restablecer los filtros de estado financiero y Rating FFP.</p>
+                <button type="button" class="ffp-btn ffp-btn-primary" id="btn-ffp-empty-reset">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Mostrar todos los clubes
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         PESTAÑA 2: DOSSIER INDIVIDUAL + SIMULADOR WHAT-IF
+         ======================================================= -->
+    <section id="tab-dossier" class="tab-content ffp-anchor" role="tabpanel" aria-labelledby="btn-tab-dossier" hidden>
+        <div class="ffp-dossier-toolbar">
+            <div class="ffp-dossier-select-wrap">
+                <label for="select-audit-club" class="ffp-dossier-label">
+                    <i class="fa-solid fa-building-columns" aria-hidden="true"></i> Club Auditado:
+                </label>
+                <select id="select-audit-club" class="form-select-ctrl ffp-select-audit">
+                    {%- for c in datos_globales.clubes -%}
+                    <option value="{{ c.club_id }}" {% if c.club_id == club_audit.club_id %}selected{% endif %}>
+                        {{ c.nombre }} ({{ c.division_str }}) — Rating {{ c.rating }}
+                    </option>
+                    {%- endfor -%}
+                </select>
+            </div>
+            <div class="ffp-dossier-hint">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i> Selecciona un club para cargar su balance o simula fichajes y rondas coperas.
+            </div>
+        </div>
+
+        <div class="dossier-layout-grid">
+            <article class="dossier-card" id="card-dossier-real">
+                <div class="dossier-header">
+                    <div class="dossier-team-info">
+                        <img id="dossier-crest" src="{{ club_audit.escudo }}" alt="Escudo de {{ club_audit.nombre }}">
+                        <div>
+                            <h2 class="dossier-team-title" id="dossier-nombre">{{ club_audit.nombre }}</h2>
+                            <div class="dossier-team-sub" id="dossier-meta">{{ club_audit.division_str }} · Pos. {{ club_audit.posicion_actual }}ª ({{ club_audit.puntos_liga }} pts)</div>
+                            <div class="ffp-dossier-quicklinks">
+                                <a id="dossier-link-equipo" href="/equipo/{{ club_audit.club_id }}" class="ffp-mini-link">
+                                    <i class="fa-solid fa-shirt" aria-hidden="true"></i> Plantilla
+                                </a>
+                                <a id="dossier-link-presupuesto" href="/presupuesto/{{ club_audit.club_id }}" class="ffp-mini-link">
+                                    <i class="fa-solid fa-receipt" aria-hidden="true"></i> Presupuesto
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <span id="dossier-rating-badge" class="rating-badge badge-lg badge-{{ club_audit.rating|lower }}" title="{{ club_audit.etiqueta_rating }}">{{ club_audit.rating }}</span>
+                </div>
+
+                <div class="dictamen-box" id="dossier-dictamen-box" style="--dictamen-color: {{ club_audit.color_rating }};">
+                    <div class="dictamen-title">
+                        <i class="fa-solid fa-gavel" aria-hidden="true"></i> Dictamen del Auditor
+                    </div>
+                    <p id="dossier-dictamen-text" class="ffp-dictamen-text">{{ club_audit.dictamen }}</p>
+                </div>
+
+                <div class="dossier-stats-grid">
+                    <div class="mini-stat-box">
+                        <div class="mini-stat-lbl">Tesorería actual</div>
+                        <div class="mini-stat-val" id="dossier-saldo-actual">{{ "{:,.2f} M€".format(club_audit.saldo_actual) }}</div>
+                        <div class="mini-stat-sub">Liquidez disponible en caja</div>
+                    </div>
+                    <div class="mini-stat-box">
+                        <div class="mini-stat-lbl">Ingresos deportivos est.</div>
+                        <div class="mini-stat-val is-sky" id="dossier-ingresos">{{ "{:,.2f} M€".format(club_audit.ingresos_deportivos) }}</div>
+                        <div class="mini-stat-sub" id="dossier-ing-sub">Liga: {{ "{:,.2f} M€".format(club_audit.ingreso_liga) }} · Copas: {{ "{:,.2f} M€".format(club_audit.ingreso_copa + club_audit.ingreso_fede) }}</div>
+                    </div>
+                    <div class="mini-stat-box">
+                        <div class="mini-stat-lbl">Masa salarial anual</div>
+                        <div class="mini-stat-val is-crimson" id="dossier-masa">{{ "{:,.2f} M€".format(club_audit.masa_anual) }}</div>
+                        <div class="mini-stat-sub" id="dossier-masa-sub">{{ club_audit.num_jugadores }} fichas · Media: {{ "{:,.2f} M€".format(club_audit.salario_medio) }}</div>
+                    </div>
+                    <div class="mini-stat-box">
+                        <div class="mini-stat-lbl">Saldo neto al cierre</div>
+                        <div class="mini-stat-val {{ 'surplus-tag' if club_audit.saldo_proyectado_anual >= 0 else 'deficit-tag' }}" id="dossier-saldo-cierre">{{ "{:+,.2f} M€".format(club_audit.saldo_proyectado_anual) }}</div>
+                        <div class="mini-stat-sub">Ratio FFP: <strong id="dossier-ratio">{{ "%.1f"|format(club_audit.ratio_ffp) }}%</strong></div>
+                    </div>
+                </div>
+
+                <div class="top-earners-list">
+                    <div class="top-earners-title">
+                        <i class="fa-solid fa-crown ic-crown" aria-hidden="true"></i> Fichas más altas de la plantilla (Top 3)
+                    </div>
+                    <div id="dossier-top3-list">
+                        {%- if club_audit.top_3 -%}
+                            {%- for j in club_audit.top_3 -%}
+                        <div class="earner-row">
+                            <span class="earner-name">{{ j.nombre }} <small>({{ j.edad }} años)</small></span>
+                            <span class="earner-pct">{{ "%.1f"|format(j.pct_masa) }}% masa</span>
+                            <span class="earner-val">{{ "{:,.2f} M€".format(j.sueldo_anual) }}</span>
+                        </div>
+                            {%- endfor -%}
+                        {%- else -%}
+                        <div class="mov-empty">Sin jugadores con ficha registrada en la plantilla.</div>
+                        {%- endif -%}
+                    </div>
+                </div>
+
+                <div class="ffp-movements-block">
+                    <div class="top-earners-title">
+                        <i class="fa-solid fa-clock-rotate-left ic-clock" aria-hidden="true"></i> Últimos movimientos de caja
+                    </div>
+                    <div id="dossier-movimientos-list">
+                        {%- if club_audit.ultimos_movimientos -%}
+                            {%- for m in club_audit.ultimos_movimientos -%}
+                        <div class="mov-row">
+                            <span class="mov-concept">{{ m.concepto }}</span>
+                            <span class="mov-amount {{ 'is-pos' if m.cantidad >= 0 else 'is-neg' }}">{{ "{:+,.2f} M€".format(m.cantidad) }}</span>
+                        </div>
+                            {%- endfor -%}
+                        {%- else -%}
+                        <div class="mov-empty">Sin movimientos recientes registrados esta temporada.</div>
+                        {%- endif -%}
+                    </div>
+                </div>
+            </article>
+
+            <article class="dossier-card">
+                <div class="ffp-sim-intro">
+                    <span class="ffp-sim-badge"><i class="fa-solid fa-flask" aria-hidden="true"></i> Laboratorio Financiero</span>
+                    <h3 class="ffp-sim-heading">Simulador de Escenarios «What-If»</h3>
+                    <p class="ffp-sim-sub">Ajusta la clasificación final, las rondas en Copa o una variación en fichas para proyectar la salud económica del cierre.</p>
+                </div>
+
+                <form id="form-what-if" class="simulator-form">
+                    <div class="form-group-item">
+                        <div class="form-label-row">
+                            <label for="input-sim-pos"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> Posición final estimada en Liga</label>
+                            <span id="label-sim-pos" class="val-sky num-font">{{ club_audit.posicion_actual }}ª</span>
+                        </div>
+                        <input type="range" class="range-slider" id="input-sim-pos" min="1" max="16" value="{{ club_audit.posicion_actual }}">
+                        <div class="ffp-range-scale">
+                            <span>1º Campeón</span>
+                            <span>Zona media</span>
+                            <span>16º Descenso</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group-item">
+                        <div class="form-label-row">
+                            <label for="input-sim-copa"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Ronda proyectada — <span id="label-copa-nombre">{{ club_audit.nombre_copa }}</span></label>
+                        </div>
+                        <select id="input-sim-copa" class="form-select-ctrl">
+                            <option value="Octavos" {% if club_audit.ronda_copa == 'Octavos' %}selected{% endif %}>Octavos de Final</option>
+                            <option value="Cuartos" {% if club_audit.ronda_copa == 'Cuartos' %}selected{% endif %}>Cuartos de Final</option>
+                            <option value="Semifinales" {% if club_audit.ronda_copa == 'Semifinales' %}selected{% endif %}>Semifinales</option>
+                            <option value="Finalista" {% if club_audit.ronda_copa == 'Finalista' %}selected{% endif %}>Subcampeón / Finalista</option>
+                            <option value="Campeon" {% if club_audit.ronda_copa == 'Campeon' %}selected{% endif %}>¡Campeón!</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group-item">
+                        <div class="form-label-row">
+                            <label for="input-sim-fede"><i class="fa-solid fa-award" aria-hidden="true"></i> Ronda proyectada — Copa Federación</label>
+                        </div>
+                        <select id="input-sim-fede" class="form-select-ctrl">
+                            <option value="1ª ronda" {% if club_audit.ronda_fede == '1ª ronda' %}selected{% endif %}>1ª Ronda / Previa</option>
+                            <option value="Playoff" {% if club_audit.ronda_fede == 'Playoff' %}selected{% endif %}>Playoff</option>
+                            <option value="Octavos" {% if club_audit.ronda_fede == 'Octavos' %}selected{% endif %}>Octavos de Final</option>
+                            <option value="Cuartos" {% if club_audit.ronda_fede == 'Cuartos' %}selected{% endif %}>Cuartos de Final</option>
+                            <option value="Semifinales" {% if club_audit.ronda_fede == 'Semifinales' %}selected{% endif %}>Semifinales</option>
+                            <option value="Finalista" {% if club_audit.ronda_fede == 'Finalista' %}selected{% endif %}>Subcampeón</option>
+                            <option value="Campeon" {% if club_audit.ronda_fede == 'Campeon' %}selected{% endif %}>¡Campeón de Federación!</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group-item">
+                        <div class="form-label-row">
+                            <label for="input-sim-fichas"><i class="fa-solid fa-users-gear" aria-hidden="true"></i> Ajuste de masa salarial (mercado)</label>
+                            <span id="label-sim-fichas" class="val-sky num-font">0.0 M€ (Sin cambios)</span>
+                        </div>
+                        <input type="range" class="range-slider" id="input-sim-fichas" min="-25" max="25" step="0.5" value="0">
+                        <div class="ffp-range-scale">
+                            <span>-25.0 M€ (Recorte)</span>
+                            <span>0.0 M€</span>
+                            <span>+25.0 M€ (Fichajes)</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-simulate" id="btn-ejecutar-simulacion">
+                        <i class="fa-solid fa-calculator" aria-hidden="true"></i> Simular Impacto Financiero
+                    </button>
+                </form>
+
+                <div class="ffp-comparison-panel">
+                    <h4 class="ffp-comparison-heading">
+                        <i class="fa-solid fa-code-compare" aria-hidden="true"></i> Comparativa Real vs Escenario Simulado
+                    </h4>
+                    <div class="comparison-deck">
+                        <div class="comparison-col">
+                            <div class="comparison-title">Escenario Real</div>
+                            <div id="comp-real-saldo" class="comparison-val {{ 'surplus-tag' if club_audit.saldo_proyectado_anual >= 0 else 'deficit-tag' }}">{{ "{:+,.2f} M€".format(club_audit.saldo_proyectado_anual) }}</div>
+                            <div id="comp-real-ratio" class="comparison-subratio">Ratio FFP: <b>{{ "%.1f"|format(club_audit.ratio_ffp) }}%</b></div>
+                            <div class="comparison-rating-wrap">
+                                <span id="comp-real-rating" class="rating-badge badge-{{ club_audit.rating|lower }}">{{ club_audit.rating }}</span>
+                            </div>
+                        </div>
+                        <div class="comparison-col highlight">
+                            <div class="comparison-title">Proyección Simulada</div>
+                            <div id="comp-sim-saldo" class="comparison-val {{ 'surplus-tag' if club_audit.saldo_proyectado_anual >= 0 else 'deficit-tag' }}">{{ "{:+,.2f} M€".format(club_audit.saldo_proyectado_anual) }}</div>
+                            <div id="comp-sim-ratio" class="comparison-subratio">Ratio FFP: <b>{{ "%.1f"|format(club_audit.ratio_ffp) }}%</b></div>
+                            <div class="comparison-rating-wrap">
+                                <span id="comp-sim-rating" class="rating-badge badge-{{ club_audit.rating|lower }}">{{ club_audit.rating }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="comparison-delta-row">
+                        <span id="comp-delta-tag" class="comparison-delta">Ajusta los parámetros y pulsa Simular</span>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         PESTAÑA 3: EFICIENCIA DEPORTIVA (MONEYBALL)
+         ======================================================= -->
+    {%- set clubes_con_puntos = datos_globales.clubes | selectattr('puntos_liga', 'gt', 0) | sort(attribute='coste_por_punto') | list -%}
+    <section id="tab-moneyball" class="tab-content ffp-anchor" role="tabpanel" aria-labelledby="btn-tab-moneyball" hidden>
+        <div class="ffp-moneyball-banner">
+            <div>
+                <h2 class="ffp-moneyball-title">
+                    <i class="fa-solid fa-bullseye" aria-hidden="true"></i> Índice de Eficiencia Económica (Moneyball)
+                </h2>
+                <p class="ffp-moneyball-desc">
+                    Mide el retorno deportivo de la inversión salarial: cuántos <strong>millones anuales en salarios cuesta cada punto obtenido en Liga</strong>. Un índice más bajo indica máxima rentabilidad por punto sumado.
+                </p>
+            </div>
+            <button type="button" class="ffp-btn ffp-btn-export" id="btn-moneyball-export-csv">
+                <i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exportar Moneyball CSV
+            </button>
+        </div>
+
+        <div class="moneyball-podium">
+            {%- for c in clubes_con_puntos[:3] -%}
+            <article class="podium-card podium-{{ loop.index }}">
+                <span class="podium-rank-ribbon">
+                    <i class="fa-solid fa-medal" aria-hidden="true"></i> #{{ loop.index }} Eficiencia
+                </span>
+                <img src="{{ c.escudo }}" alt="Escudo {{ c.nombre }}" class="podium-crest" loading="lazy">
+                <h3 class="podium-club-name">{{ c.nombre }}</h3>
+                <div class="podium-club-meta">{{ c.division_str }} · {{ c.puntos_liga }} pts en Liga</div>
+                <div class="podium-cost">{{ "%.2f"|format(c.coste_por_punto) }} M€ <span class="podium-cost-unit">/ pto</span></div>
+                <div class="podium-footnote">Masa salarial anual: {{ "{:,.2f} M€".format(c.masa_anual) }}</div>
+            </article>
+            {%- endfor -%}
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="ffp-table" id="tabla-moneyball">
+                    <thead>
+                        <tr>
+                            <th class="ffp-th-rank sortable" data-sort-type="num" data-default-dir="asc">Rank <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="col-left sortable" data-sort-type="text" data-default-dir="asc">Club <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="ffp-th-div sortable" data-sort-type="num" data-default-dir="asc">División <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="sortable" data-sort-type="num" data-default-dir="desc">Masa Anual <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="sortable" data-sort-type="num" data-default-dir="desc">Puntos Liga <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="sortable" data-sort-type="num" data-default-dir="asc">Coste / Punto <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                            <th class="sortable" data-sort-type="num" data-default-dir="asc">Diagnóstico <i class="fa-solid fa-sort sort-indicator" aria-hidden="true"></i></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {%- for c in clubes_con_puntos -%}
+                            {%- set eff_tier = 1 if loop.index <= 5 else (2 if loop.index <= 16 else 3) -%}
+                        <tr data-club-nombre="{{ c.nombre }}">
+                            <td class="num-font val-muted" data-sort-val="{{ loop.index }}">#{{ loop.index }}</td>
+                            <td data-sort-val="{{ c.nombre }}" data-export-val="{{ c.nombre }}">
+                                <div class="team-cell">
+                                    <img src="{{ c.escudo }}" alt="Escudo {{ c.nombre }}" loading="lazy">
+                                    <div>
+                                        <a href="/presupuesto/{{ c.club_id }}" class="team-name-link">{{ c.nombre }}</a>
+                                        <div class="ffp-team-submeta">Pos. {{ c.posicion_actual }}ª · Rating {{ c.rating }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-sort-val="{{ c.division }}">
+                                <span class="div-badge div-{{ c.division }}">{{ c.division_str }}</span>
+                            </td>
+                            <td class="num-font val-danger" data-sort-val="{{ c.masa_anual }}">{{ "{:,.2f} M€".format(c.masa_anual) }}</td>
+                            <td class="num-font val-primary" data-sort-val="{{ c.puntos_liga }}">{{ c.puntos_liga }} pts</td>
+                            <td class="num-font moneyball-cost-cell" data-sort-val="{{ c.coste_por_punto }}">{{ "%.2f"|format(c.coste_por_punto) }} M€</td>
+                            <td data-sort-val="{{ eff_tier }}">
+                                {%- if loop.index <= 5 -%}
+                                <span class="ffp-eff-badge top"><i class="fa-solid fa-star" aria-hidden="true"></i> Élite Moneyball</span>
+                                {%- elif loop.index <= 16 -%}
+                                <span class="ffp-eff-badge good"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Rentable</span>
+                                {%- else -%}
+                                <span class="ffp-eff-badge high"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Sobreprecio / Alto coste</span>
+                                {%- endif -%}
+                            </td>
+                        </tr>
+                        {%- endfor -%}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <div id="ffp-toast-container" aria-live="polite"></div>
+</main>
+
+{% include '_footer.html' %}
+
+</body>
+</html>

@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de Control de Managers | {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/managers.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <script src="{{ url_for('static', filename='managers.js') }}" defer></script>
+</head>
+<body>
+    {% include '_header_nav.html' %}
+
+    <main class="page-wrap mgr-workspace">
+        <!-- 1. HERO EJECUTIVO -->
+        <section class="hero">
+            <div class="hero-copy">
+                <div class="eyebrow">
+                    <i class="fa-solid fa-chess-knight"></i> Dirección Deportiva &amp; Banquillos · {{ temporada_id }}
+                </div>
+                <h1>Centro de Control de Managers</h1>
+                <p>
+                    Seguimiento en tiempo real de la estabilidad en los banquillos, eficacia por entrenador, rachas competitivas y plazas libres según las actas oficiales de la temporada.
+                </p>
+                <div class="hero-meta-strip">
+                    <span class="hero-meta-pill"><i class="fa-solid fa-file-waveform"></i> <strong>{{ dashboard.kpis.partidos }}</strong> Actas</span>
+                    <span class="hero-meta-pill"><i class="fa-solid fa-user-tie"></i> <strong>{{ dashboard.kpis.managers }}</strong> Managers</span>
+                    <span class="hero-meta-pill"><i class="fa-solid fa-shield-halved"></i> <strong>{{ dashboard.kpis.clubes_con_manager }}</strong> Banquillos Ocupados</span>
+                    <span class="hero-meta-pill"><i class="fa-solid fa-door-open"></i> <strong>{{ dashboard.kpis.clubes_libres }}</strong> Libres</span>
+                </div>
+            </div>
+            <form class="filters" id="managers-filter-form" method="get" action="/managers">
+                <div class="filter-field">
+                    <label for="season-filter">Temporada</label>
+                    <select id="season-filter" name="temporada">
+                        {%- for temporada in temporadas %}
+                        <option value="{{ temporada.id }}" {{ 'selected' if temporada.id == temporada_id else '' }}>{{ temporada.nombre }}</option>
+                        {%- endfor %}
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="division-filter">División</label>
+                    <select id="division-filter" name="division">
+                        <option value="todas" {{ 'selected' if division == 'todas' else '' }}>Todas las divisiones</option>
+                        <option value="1" {{ 'selected' if division == '1' else '' }}>1.ª División</option>
+                        <option value="2" {{ 'selected' if division == '2' else '' }}>2.ª División</option>
+                    </select>
+                </div>
+                <button class="filter-submit" type="submit"><i class="fa-solid fa-sliders"></i> Actualizar</button>
+            </form>
+        </section>
+
+        <!-- 1B. NAVEGACIÓN RÁPIDA ENTRE MÓDULOS -->
+        <nav class="mgr-quicknav" aria-label="Navegación rápida de secciones">
+            <div class="mgr-quicknav-links">
+                {%- if dashboard.ranking_managers|length >= 3 %}
+                <a class="mgr-nav-pill is-active" href="#mgr-podium"><i class="fa-solid fa-trophy"></i> Podio Élite <span class="mgr-nav-count">Top 3</span></a>
+                {%- endif %}
+                {%- if dashboard.ranking_managers|length >= 2 %}
+                <a class="mgr-nav-pill {{ 'is-active' if dashboard.ranking_managers|length < 3 else '' }}" href="#h2h-comparator-section"><i class="fa-solid fa-people-arrows"></i> Cara a Cara</a>
+                {%- endif %}
+                <a class="mgr-nav-pill" href="#mgr-ranking-section"><i class="fa-solid fa-ranking-star"></i> Clasificación <span class="mgr-nav-count">{{ dashboard.ranking_managers|length }}</span></a>
+                <a class="mgr-nav-pill" href="#mgr-movements-section"><i class="fa-solid fa-bolt"></i> Movimientos <span class="mgr-nav-count">{{ dashboard.cambios|length }}</span></a>
+                <a class="mgr-nav-pill" href="#mgr-clubs-section"><i class="fa-solid fa-shield-halved"></i> Mapa de Clubes <span class="mgr-nav-count">{{ dashboard.clubes|length }}</span></a>
+            </div>
+        </nav>
+
+        <!-- 2. ALERTA PRIORITARIA DE BANQUILLOS LIBRES -->
+        {%- if dashboard.clubes_libres %}
+        <section class="vacancy-alert-banner" aria-label="Equipos actualmente sin manager">
+            <div class="vacancy-alert-left">
+                <div class="vacancy-pulse-icon"><i class="fa-solid fa-door-open"></i></div>
+                <div>
+                    <div class="vacancy-alert-title">
+                        Atención: {{ dashboard.clubes_libres|length }} {{ 'banquillo disponible' if dashboard.clubes_libres|length == 1 else 'banquillos disponibles' }} actualmente
+                    </div>
+                    <div class="vacancy-alert-sub">
+                        Clubes cuya última acta registrada figura sin entrenador titular (LIBRE).
+                    </div>
+                </div>
+            </div>
+            <div class="vacancy-chips-row">
+                {%- for club in dashboard.clubes_libres %}
+                <button type="button" class="vacancy-club-pill" data-jump-free-club title="Ver banquillos disponibles en el Mapa de Clubes">
+                    <img src="/static/escudos/{{ club.id }}.png" alt="" loading="lazy">
+                    <span>{{ club.nombre }}</span>
+                    <small>{{ club.division }}.ª Div · {{ club.puntos }} pts</small>
+                </button>
+                {%- endfor %}
+            </div>
+        </section>
+        {%- endif %}
+
+        <!-- 3. KPIs CON CONTEXTO EJECUTIVO -->
+        {%- set total_clubes_eval = (dashboard.kpis.clubes_con_manager + dashboard.kpis.clubes_libres) or 1 %}
+        {%- set pct_ocupacion = ((dashboard.kpis.clubes_con_manager / total_clubes_eval) * 100)|round(0)|int %}
+        <section class="kpi-grid" aria-label="Indicadores clave de banquillos">
+            <article class="kpi-card tone-blue">
+                <div class="kpi-top">
+                    <div>
+                        <div class="kpi-value">{{ dashboard.kpis.partidos }}</div>
+                        <div class="kpi-label">Actas Analizadas</div>
+                    </div>
+                    <div class="kpi-icon blue"><i class="fa-solid fa-file-waveform"></i></div>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Cobertura oficial</span>
+                    <strong>Temporada {{ temporada_id }}</strong>
+                </div>
+            </article>
+
+            <article class="kpi-card tone-violet">
+                <div class="kpi-top">
+                    <div>
+                        <div class="kpi-value">{{ dashboard.kpis.managers }}</div>
+                        <div class="kpi-label">Managers Registrados</div>
+                    </div>
+                    <div class="kpi-icon violet"><i class="fa-solid fa-user-tie"></i></div>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Con banquillo actual</span>
+                    <strong>{{ dashboard.kpis.clubes_con_manager }} activos</strong>
+                </div>
+            </article>
+
+            <article class="kpi-card tone-amber">
+                <div class="kpi-top">
+                    <div>
+                        <div class="kpi-value">{{ dashboard.kpis.cambios }}</div>
+                        <div class="kpi-label">Movimientos de Banquillo</div>
+                    </div>
+                    <div class="kpi-icon amber"><i class="fa-solid fa-arrows-rotate"></i></div>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Rotación media</span>
+                    <strong>{{ '%.2f'|format(dashboard.kpis.cambios / total_clubes_eval) }} por club</strong>
+                </div>
+            </article>
+
+            <article class="kpi-card tone-red">
+                <div class="kpi-top">
+                    <div>
+                        <div class="kpi-value">{{ dashboard.kpis.clubes_libres }}</div>
+                        <div class="kpi-label">Banquillos Libres</div>
+                    </div>
+                    <div class="kpi-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Ocupación actual</span>
+                    <strong>{{ pct_ocupacion }}% cubiertos</strong>
+                </div>
+            </article>
+
+            <article class="kpi-card tone-green">
+                <div class="kpi-top">
+                    <div>
+                        <div class="kpi-value">{{ dashboard.kpis.retornos }}</div>
+                        <div class="kpi-label">Plazas Cubiertas</div>
+                    </div>
+                    <div class="kpi-icon green"><i class="fa-solid fa-user-check"></i></div>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Clubes que ficharon DT</span>
+                    <strong>Tras vacante previa</strong>
+                </div>
+            </article>
+        </section>
+
+        <!-- 4. PODIO DE ÉLITE: TOP 3 MANAGERS DE LA TEMPORADA -->
+        {%- if dashboard.ranking_managers|length >= 3 %}
+        <div id="mgr-podium" class="mgr-anchor">
+            <div class="section-kicker-bar">
+                <div class="section-kicker-title">
+                    <i class="fa-solid fa-trophy"></i> Podio de Rendimiento · Mejores Técnicos de la Temporada
+                </div>
+                <span class="section-kicker-hint">Haz clic en cualquier tarjeta para abrir su dossier táctico</span>
+            </div>
+            <section class="podium-grid" aria-label="Top 3 Managers">
+                {%- for m in dashboard.ranking_managers[:3] %}
+                <article class="podium-card rank-{{ loop.index }}" tabindex="0" role="button" data-open-manager="{{ m.id }}" aria-label="Abrir dossier táctico de {{ m.nombre|replace('_', ' ') }}">
+                    <div class="podium-header">
+                        <div class="podium-identity">
+                            <div class="podium-crest-wrap">
+                                <img src="{{ m.escudo_principal }}" alt="">
+                            </div>
+                            <div class="podium-identity-text">
+                                <div class="podium-name">{{ m.nombre|replace('_', ' ') }}</div>
+                                <div class="podium-club">
+                                    {%- if m.activo %}
+                                    <span class="podium-club-active"><i class="fa-solid fa-circle-check"></i> {{ m.nombres_equipos|join(', ') }}</span>
+                                    {%- else %}
+                                    <span>Ex: {{ m.nombres_equipos|join(', ') }}</span>
+                                    {%- endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="podium-medal"><i class="fa-solid fa-medal"></i> #{{ loop.index }} {{ 'Oro' if loop.index == 1 else ('Plata' if loop.index == 2 else 'Bronce') }}</span>
+                    </div>
+
+                    <div class="podium-metrics">
+                        <div>
+                            <div class="podium-metric-val">{{ m.puntos }}</div>
+                            <div class="podium-metric-lbl">Puntos</div>
+                        </div>
+                        <div>
+                            <div class="podium-metric-val">{{ '%.2f'|format(m.puntos_partido) }}</div>
+                            <div class="podium-metric-lbl">Pts / PJ</div>
+                        </div>
+                        <div>
+                            <div class="podium-metric-val">{{ '%.1f'|format(m.porcentaje_victorias) }}%</div>
+                            <div class="podium-metric-lbl">% Vict.</div>
+                        </div>
+                        <div>
+                            <div class="podium-metric-val {{ 'val-pos' if m.diferencia_goles > 0 else ('val-neg' if m.diferencia_goles < 0 else '') }}">
+                                {{ '+' ~ m.diferencia_goles if m.diferencia_goles > 0 else m.diferencia_goles }}
+                            </div>
+                            <div class="podium-metric-lbl">Dif. Goles</div>
+                        </div>
+                    </div>
+
+                    <div class="podium-footer">
+                        <div class="wdl-bar-stack" title="{{ m.victorias }}V - {{ m.empates }}E - {{ m.derrotas }}D">
+                            <div class="wdl-seg-w" style="width: {{ m.pct_v }}%;"></div>
+                            <div class="wdl-seg-d" style="width: {{ m.pct_e }}%;"></div>
+                            <div class="wdl-seg-l" style="width: {{ m.pct_d }}%;"></div>
+                        </div>
+                        <div class="wdl-legend-inline">
+                            <div class="wdl-counts">
+                                <span class="wdl-w">{{ m.victorias }}V</span>·
+                                <span class="wdl-d">{{ m.empates }}E</span>·
+                                <span class="wdl-l">{{ m.derrotas }}D</span>
+                                <span class="wdl-pj-muted">({{ m.partidos }} PJ)</span>
+                            </div>
+                            <div class="podium-tags-row">
+                                {%- if m.adn_tactico %}
+                                <span class="adn-badge-pill" title="{{ m.adn_tactico.estilo_principal.nombre }}">
+                                    {{ m.adn_tactico.formacion_principal.esquema }}
+                                    <span class="adn-style-tag st-{{ m.adn_tactico.estilo_principal.codigo }}">{{ m.adn_tactico.estilo_principal.codigo }}</span>
+                                </span>
+                                {%- endif %}
+                                {%- if m.racha %}
+                                <div class="racha-strip" title="Últimos resultados registrados">
+                                    {%- for r in m.racha %}
+                                    <span class="racha-dot res-{{ r }}">{{ r }}</span>
+                                    {%- endfor %}
+                                </div>
+                                {%- endif %}
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                {%- endfor %}
+            </section>
+        </div>
+        {%- endif %}
+
+        <!-- 4B. LABORATORIO CARA A CARA (HEAD-TO-HEAD ENTRE 2 MANAGERS) -->
+        {%- if dashboard.ranking_managers|length >= 2 %}
+        <section class="h2h-panel mgr-anchor" id="h2h-comparator-section" aria-label="Comparador Cara a Cara de Managers">
+            <header class="panel-head">
+                <div>
+                    <h2 class="panel-title">
+                        <i class="fa-solid fa-people-arrows" style="color:var(--indigo);"></i>
+                        Comparador Directo "Cara a Cara" (Head-to-Head)
+                    </h2>
+                    <p class="panel-subtitle">
+                        Enfrenta a dos técnicos cualesquiera para comparar su radar táctico en 6 ejes, sus barras espejo de eficacia y el historial de duelos directos.
+                    </p>
+                </div>
+            </header>
+
+            <div class="h2h-selector-bar">
+                <!-- ESQUINA A -->
+                <div class="h2h-fighter-card side-a">
+                    <div class="h2h-fighter-crest">
+                        <img id="h2h-crest-a" src="{{ dashboard.ranking_managers[0].escudo_principal }}" alt="">
+                    </div>
+                    <div class="h2h-fighter-body">
+                        <div class="h2h-fighter-top">
+                            <span class="h2h-fighter-kicker">Esquina Azul · Manager A</span>
+                            <input type="search" id="h2h-filter-a" class="h2h-filter-input" placeholder="Buscar A..." aria-label="Filtrar primer manager">
+                        </div>
+                        <select id="h2h-select-a" class="h2h-select" aria-label="Seleccionar primer manager"></select>
+                        <div class="h2h-fighter-sub" id="h2h-sub-a"></div>
+                    </div>
+                </div>
+
+                <!-- CENTRO VS -->
+                <div class="h2h-vs-center">
+                    <div class="h2h-vs-badge">VS</div>
+                    <button type="button" class="h2h-swap-btn" id="h2h-swap-btn" title="Intercambiar managers">
+                        <i class="fa-solid fa-right-left"></i> Invertir
+                    </button>
+                </div>
+
+                <!-- ESQUINA B -->
+                <div class="h2h-fighter-card side-b">
+                    <div class="h2h-fighter-crest">
+                        <img id="h2h-crest-b" src="{{ dashboard.ranking_managers[1].escudo_principal }}" alt="">
+                    </div>
+                    <div class="h2h-fighter-body">
+                        <div class="h2h-fighter-top">
+                            <span class="h2h-fighter-kicker">Esquina Ámbar · Manager B</span>
+                            <input type="search" id="h2h-filter-b" class="h2h-filter-input" placeholder="Buscar B..." aria-label="Filtrar segundo manager">
+                        </div>
+                        <select id="h2h-select-b" class="h2h-select" aria-label="Seleccionar segundo manager"></select>
+                        <div class="h2h-fighter-sub" id="h2h-sub-b"></div>
+                    </div>
+                </div>
+            </div>
+
+            {%- if dashboard.rivalidades_destacadas %}
+            <div class="h2h-rivalries-strip">
+                <span class="h2h-rivalry-label"><i class="fa-solid fa-fire-flame-curved" style="color:var(--amber);"></i> Duelos más repetidos:</span>
+                {%- for riv in dashboard.rivalidades_destacadas %}
+                <button type="button" class="h2h-rivalry-chip" data-rivalry-a="{{ riv.mgr_a_id }}" data-rivalry-b="{{ riv.mgr_b_id }}">
+                    <span>{{ riv.mgr_a_nombre|replace('_', ' ') }} vs {{ riv.mgr_b_nombre|replace('_', ' ') }}</span>
+                    <strong>({{ riv.partidos }})</strong>
+                </button>
+                {%- endfor %}
+            </div>
+            {%- endif %}
+
+            <div class="h2h-body-grid">
+                <!-- ZONA 1: BARRAS ESPEJO -->
+                <div class="h2h-zone-card">
+                    <h3 class="h2h-zone-title">
+                        <span><i class="fa-solid fa-scale-unbalanced" style="color:var(--sky);"></i> Cara a Cara Estadístico</span>
+                        <span class="h2h-zone-subtag">Barras Espejo</span>
+                    </h3>
+                    <div class="h2h-mirror-list" id="h2h-mirror-container"></div>
+                </div>
+
+                <!-- ZONA 2: GRÁFICO RADAR DE 6 EJES + VEREDICTO -->
+                <div class="h2h-zone-card">
+                    <h3 class="h2h-zone-title">
+                        <span><i class="fa-solid fa-compass-drafting" style="color:var(--indigo);"></i> Radar Táctico (6 Ejes)</span>
+                        <span class="h2h-zone-subtag">Escala 0-100</span>
+                    </h3>
+                    <div class="h2h-radar-wrap">
+                        <canvas id="h2hRadarChart" aria-label="Radar comparativo entre los dos managers"></canvas>
+                    </div>
+                    <div class="h2h-verdict-box" id="h2h-verdict-box"></div>
+                </div>
+
+                <!-- ZONA 3: HISTORIAL DE ENFRENTAMIENTOS DIRECTOS -->
+                <div class="h2h-zone-card">
+                    <h3 class="h2h-zone-title">
+                        <span><i class="fa-solid fa-bolt" style="color:var(--amber);"></i> Historial Directo en Temporada</span>
+                        <span class="h2h-zone-subtag" id="h2h-clashes-badge">Actas Oficiales</span>
+                    </h3>
+                    <div class="h2h-scoreboard" id="h2h-scoreboard"></div>
+                    <div class="h2h-clashes-list" id="h2h-clashes-list"></div>
+                </div>
+            </div>
+        </section>
+        {%- endif %}
+
+        <!-- 5. GRID CENTRAL: CLASIFICACIÓN DE MANAGERS + RADAR DE MOVIMIENTOS -->
+        <section class="content-grid">
+            <!-- PANEL PRINCIPAL: RENDIMIENTO POR MANAGER -->
+            <article class="panel mgr-anchor" id="mgr-ranking-section">
+                <header class="panel-head">
+                    <div>
+                        <h2 class="panel-title">
+                            <i class="fa-solid fa-ranking-star" style="color:var(--sky);"></i>
+                            Clasificación General de Managers
+                        </h2>
+                        <p class="panel-subtitle">
+                            Explora el balance de puntos, eficacia por partido, diferencia de goles y racha de los {{ dashboard.ranking_managers|length }} entrenadores.
+                        </p>
+                    </div>
+                    <button type="button" class="btn-toggle-chart" id="btn-toggle-chart" aria-expanded="true" aria-controls="manager-chart-box">
+                        <i class="fa-solid fa-chart-bar"></i>
+                        <span>Gráfico Top 10</span>
+                    </button>
+                </header>
+
+                {%- if dashboard.ranking_managers %}
+                <!-- GRÁFICO COMPARATIVO ÉLITE (DOBLE ZONA INTERACTIVA) -->
+                <div class="chart-collapsible" id="manager-chart-box">
+                    <div class="chart-top-bar">
+                        <div class="chart-header-meta">
+                            <span class="chart-kicker-pill">
+                                <i class="fa-solid fa-chart-column"></i> Telemetría de Rendimiento · Top 10
+                            </span>
+                            <h3 class="chart-caption">Comparativa de los 10 Managers con Mayor Puntuación</h3>
+                            <p class="chart-subcaption">
+                                Analiza el desglose competitivo, la eficacia frente a la media del Top 10 y el caudal goleador. Pasa el cursor sobre un manager para inspeccionar su ficha.
+                            </p>
+                        </div>
+                        <div class="chart-mode-tabs-pro" id="chart-mode-tabs">
+                            <button type="button" class="pill-tab active" data-chart-mode="wdl">
+                                <i class="fa-solid fa-layer-group"></i> Balance V · E · D
+                            </button>
+                            <button type="button" class="pill-tab" data-chart-mode="ppg">
+                                <i class="fa-solid fa-gauge-high"></i> Eficacia (Pts/PJ)
+                            </button>
+                            <button type="button" class="pill-tab" data-chart-mode="goals">
+                                <i class="fa-solid fa-futbol"></i> Caudal Goleador
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="t10-kpi-ribbon" id="t10-kpi-ribbon"></div>
+
+                    <div class="t10-studio-grid">
+                        <div class="t10-bars-card">
+                            <div class="t10-subcard-head">
+                                <span class="t10-subcard-title" id="t10-left-title">
+                                    <i class="fa-solid fa-bars-progress" style="color:var(--sky);"></i>
+                                    Desglose de Resultados y Puntuación
+                                </span>
+                                <div class="t10-legend-pills" id="t10-left-legend"></div>
+                            </div>
+                            <div class="t10-rows-list" id="t10-rows-container"></div>
+                        </div>
+
+                        <div class="t10-canvas-card">
+                            <div class="t10-subcard-head">
+                                <span class="t10-subcard-title" id="t10-right-title">
+                                    <i class="fa-solid fa-chart-line" style="color:var(--indigo);"></i>
+                                    Curva de Volumen vs % de Victorias
+                                </span>
+                                <span class="t10-sub-pill sky" id="t10-right-badge">Interactivo</span>
+                            </div>
+                            <div class="chart-wrap">
+                                <canvas id="managerChart" aria-label="Balance de resultados de los principales managers"></canvas>
+                            </div>
+                            <div class="t10-spotlight-box" id="t10-spotlight-box"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BARRA DE BÚSQUEDA, CONTEXTO, ORDENACIÓN Y CSV -->
+                <div class="table-toolbar">
+                    <div class="toolbar-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="manager-search-input" class="toolbar-search-input" placeholder="Buscar manager o club..." aria-label="Buscar manager o club">
+                    </div>
+                    <div class="toolbar-controls">
+                        <div class="pill-tabs context-tabs" id="manager-context-tabs" title="Aislar rendimiento por competición o localía">
+                            <button type="button" class="pill-tab active" data-ctx-filter="all">Todas las Actas</button>
+                            <button type="button" class="pill-tab" data-ctx-filter="liga">Solo Liga</button>
+                            <button type="button" class="pill-tab" data-ctx-filter="copas">Solo Copas</button>
+                            <button type="button" class="pill-tab" data-ctx-filter="local"><i class="fa-solid fa-house"></i> Casa</button>
+                            <button type="button" class="pill-tab" data-ctx-filter="visitante"><i class="fa-solid fa-plane"></i> Fuera</button>
+                        </div>
+                        <div class="pill-tabs" id="manager-status-tabs">
+                            <button type="button" class="pill-tab active" data-mgr-filter="all">Todos ({{ dashboard.ranking_managers|length }})</button>
+                            <button type="button" class="pill-tab" data-mgr-filter="active">En el cargo</button>
+                            <button type="button" class="pill-tab" data-mgr-filter="inactive">Sin club</button>
+                            <button type="button" class="pill-tab" data-mgr-filter="multi">Multiclub</button>
+                        </div>
+                        <select id="manager-sort-select" class="toolbar-select" aria-label="Ordenar managers por">
+                            <option value="puntos">Ordenar: Puntos Totales</option>
+                            <option value="ppg">Ordenar: Media Pts / PJ</option>
+                            <option value="winrate">Ordenar: % Victorias</option>
+                            <option value="dg">Ordenar: Dif. de Goles</option>
+                            <option value="pj">Ordenar: Partidos (PJ)</option>
+                        </select>
+                        <span class="toolbar-counter-pill" id="mgr-visible-count" title="Mánagers visibles en tabla">{{ dashboard.ranking_managers|length }} / {{ dashboard.ranking_managers|length }}</span>
+                        <button type="button" class="btn-export-csv" id="btn-export-managers-csv" title="Exportar tabla visible a CSV">
+                            <i class="fa-solid fa-download"></i> CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TABLA DE MANAGERS (DETALLES EN LÍNEA RENDERIZADOS BAJO DEMANDA) -->
+                <div class="ranking-wrap">
+                    <table class="ranking-table" id="managers-ranking-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Manager</th>
+                                <th>Equipos y Desglose</th>
+                                <th>ADN Táctico &amp; Casa/Fuera</th>
+                                <th>PJ</th>
+                                <th>Balance V-E-D</th>
+                                <th>GF:GC (DG)</th>
+                                <th>Pts</th>
+                                <th>Eficacia</th>
+                                <th>Últ. 5</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="managers-tbody">
+                            {%- for manager in dashboard.ranking_managers %}
+                            <tr class="manager-row"
+                                data-mgr-id="{{ manager.id }}"
+                                data-toggle-inline="{{ manager.id }}"
+                                data-name="{{ manager.nombre|replace('_', ' ')|lower }}"
+                                data-clubs="{{ manager.nombres_equipos|join(' ')|lower }}"
+                                data-active="{{ '1' if manager.activo else '0' }}"
+                                data-multi="{{ '1' if manager.total_equipos > 1 else '0' }}"
+                                data-puntos="{{ manager.puntos }}"
+                                data-ppg="{{ manager.puntos_partido }}"
+                                data-winrate="{{ manager.porcentaje_victorias }}"
+                                data-dg="{{ manager.diferencia_goles }}"
+                                data-pj="{{ manager.partidos }}">
+                                <td>
+                                    <span class="rank-badge {{ 'top-' ~ loop.index if loop.index <= 3 else '' }} js-rank-num">
+                                        {{ '%02d'|format(loop.index) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="manager-cell">
+                                        <span class="manager-avatar" title="{{ manager.nombres_equipos|join(', ') }}">
+                                            <img src="{{ manager.escudo_principal }}" alt="" loading="lazy">
+                                            <span class="manager-status-dot {{ 'is-active' if manager.activo else 'is-inactive' }}"></span>
+                                        </span>
+                                        <div class="manager-info-stack">
+                                            <span class="manager-name">{{ manager.nombre|replace('_', ' ') }}</span>
+                                            {%- if manager.activo %}
+                                            <span class="manager-substatus active-label"><i class="fa-solid fa-check"></i> En activo</span>
+                                            {%- else %}
+                                            <span class="manager-substatus">Sin banquillo actual</span>
+                                            {%- endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="manager-clubs-list">
+                                        {%- for equipo in manager.rendimiento_equipos %}
+                                        <div class="club-stint-pill">
+                                            <span class="club-stint-left">
+                                                <img src="/static/escudos/{{ equipo.id }}.png" alt="" loading="lazy">
+                                                <span>{{ equipo.nombre }}</span>
+                                                {%- if equipo.es_actual %}
+                                                <span class="stint-current-tag">Actual</span>
+                                                {%- endif %}
+                                            </span>
+                                            <span class="club-stint-meta">
+                                                {{ equipo.victorias }}-{{ equipo.empates }}-{{ equipo.derrotas }} · {{ equipo.puntos }} pts ({{ '%.2f'|format(equipo.puntos_partido) }})
+                                            </span>
+                                        </div>
+                                        {%- endfor %}
+                                    </div>
+                                </td>
+                                <td>
+                                    {%- if manager.adn_tactico %}
+                                    <div class="adn-cell-stack">
+                                        <div class="adn-cell-top">
+                                            <span class="adn-badge-pill" title="{{ manager.adn_tactico.estilo_principal.nombre }}">
+                                                {{ manager.adn_tactico.formacion_principal.esquema }}
+                                                <span class="adn-style-tag st-{{ manager.adn_tactico.estilo_principal.codigo }}">{{ manager.adn_tactico.estilo_principal.codigo }}</span>
+                                            </span>
+                                            <span class="adn-sub-meta">
+                                                <span>{{ '%.0f'|format(manager.metricas_avanzadas.posesion_media) }}% pos.</span>
+                                                <span>· <i class="fa-solid fa-shield-halved is-emerald"></i> {{ manager.porterias_cero }}</span>
+                                            </span>
+                                        </div>
+                                        <span class="adn-sub-meta" title="Media de puntos por partido en Casa vs Visitante">
+                                            <span><i class="fa-solid fa-house is-sky"></i> <strong>{{ '%.2f'|format(manager.desglose_contexto.local.ppg) }}</strong> ({{ manager.desglose_contexto.local.pts }}p)</span>
+                                            <span>· <i class="fa-solid fa-plane is-indigo"></i> <strong>{{ '%.2f'|format(manager.desglose_contexto.visitante.ppg) }}</strong> ({{ manager.desglose_contexto.visitante.pts }}p)</span>
+                                        </span>
+                                    </div>
+                                    {%- else %}
+                                    <span class="muted-dash">—</span>
+                                    {%- endif %}
+                                </td>
+                                <td class="mono js-cell-pj">{{ manager.partidos }}</td>
+                                <td>
+                                    <div class="wdl-cell-wrap">
+                                        <div class="wdl-counts">
+                                            <span class="wdl-w js-cell-w">{{ manager.victorias }}V</span>
+                                            <span class="wdl-d js-cell-d">{{ manager.empates }}E</span>
+                                            <span class="wdl-l js-cell-l">{{ manager.derrotas }}D</span>
+                                        </div>
+                                        <div class="wdl-bar-stack">
+                                            <div class="wdl-seg-w js-bar-w" style="width: {{ manager.pct_v }}%;"></div>
+                                            <div class="wdl-seg-d js-bar-d" style="width: {{ manager.pct_e }}%;"></div>
+                                            <div class="wdl-seg-l js-bar-l" style="width: {{ manager.pct_d }}%;"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="gfgc-cell-flex">
+                                        <span class="gfgc-text js-cell-gfgc">{{ manager.goles_favor }}:{{ manager.goles_contra }}</span>
+                                        <span class="dg-pill {{ 'pos' if manager.diferencia_goles > 0 else ('neg' if manager.diferencia_goles < 0 else 'neu') }} js-cell-dg">
+                                            {{ '+' ~ manager.diferencia_goles if manager.diferencia_goles > 0 else manager.diferencia_goles }}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td><span class="pts-badge js-cell-pts">{{ manager.puntos }}</span></td>
+                                <td>
+                                    <div class="efficiency-stack">
+                                        <span class="ppg-val"><span class="js-cell-ppg">{{ '%.2f'|format(manager.puntos_partido) }}</span> <small>pts/pj</small></span>
+                                        <span class="winrate-sub"><span class="js-cell-winrate">{{ '%.1f'|format(manager.porcentaje_victorias) }}</span>% victorias</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="racha-strip">
+                                        {%- for r in manager.racha %}
+                                        <span class="racha-dot res-{{ r }}">{{ r }}</span>
+                                        {%- endfor %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="row-actions-group">
+                                        <button type="button" class="btn-toggle-inline" data-toggle-inline="{{ manager.id }}" aria-expanded="false" aria-label="Desplegar radiografía en línea de {{ manager.nombre|replace('_', ' ') }}" title="Desplegar radiografía en línea">
+                                            <i class="fa-solid fa-chevron-down"></i>
+                                        </button>
+                                        <button type="button" class="btn-open-dossier" data-open-manager="{{ manager.id }}" title="Abrir dossier táctico completo">
+                                            <i class="fa-solid fa-id-card-clip"></i> Perfil
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {%- endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state is-hidden" id="managers-empty-state">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <div>No hay managers que coincidan con los filtros o el contexto seleccionados.</div>
+                    <button type="button" class="btn-reset-filters" id="btn-reset-mgr-filters">
+                        <i class="fa-solid fa-rotate-left"></i> Limpiar filtros
+                    </button>
+                </div>
+                {%- else %}
+                <div class="empty-state"><i class="fa-solid fa-clipboard-question"></i><span>No hay actas con manager para esta selección.</span></div>
+                {%- endif %}
+            </article>
+
+            <!-- PANEL SECUNDARIO: RADAR DE MOVIMIENTOS EN LOS BANQUILLOS -->
+            <article class="panel mgr-anchor" id="mgr-movements-section">
+                <header class="panel-head">
+                    <div>
+                        <h2 class="panel-title">
+                            <i class="fa-solid fa-bolt" style="color:var(--amber);"></i>
+                            Radar de Movimientos
+                        </h2>
+                        <p class="panel-subtitle">Historial reciente de relevos, bajas y llegadas.</p>
+                    </div>
+                </header>
+
+                {%- if dashboard.cambios %}
+                <div class="timeline-filter-bar" id="timeline-filter-tabs">
+                    <button type="button" class="pill-tab active" data-tl-filter="all">Todos ({{ dashboard.cambios|length }})</button>
+                    <button type="button" class="pill-tab" data-tl-filter="cambio">Relevos</button>
+                    <button type="button" class="pill-tab" data-tl-filter="retorno">Fichajes</button>
+                    <button type="button" class="pill-tab" data-tl-filter="vacante">Bajas</button>
+                </div>
+                <div class="timeline" id="movements-timeline-list">
+                    {%- for evento in dashboard.cambios|reverse %}
+                    <div class="timeline-item type-{{ evento.tipo }}" data-tl-type="{{ evento.tipo }}">
+                        <img class="timeline-crest" src="/static/escudos/{{ evento.club_id }}.png" alt="" loading="lazy">
+                        <div class="timeline-body">
+                            <div class="timeline-top-row">
+                                <span class="timeline-club-name">{{ evento.club }}</span>
+                                <span class="timeline-type-tag {{ evento.tipo }}">
+                                    {%- if evento.tipo == 'vacante' %}Queda Libre
+                                    {%- elif evento.tipo == 'retorno' %}Nuevo DT
+                                    {%- else %}Relevo{%- endif %}
+                                </span>
+                            </div>
+                            <div class="timeline-transition">
+                                <span class="mgr-out {{ 'is-clickable-mgr' if evento.manager_anterior_id else '' }}" {% if evento.manager_anterior_id %}data-open-manager="{{ evento.manager_anterior_id }}" title="Abrir dossier de {{ evento.manager_anterior|replace('_', ' ') }}"{% endif %}>
+                                    {%- if evento.manager_anterior %}{{ evento.manager_anterior|replace('_', ' ') }}{%- else %}LIBRE{%- endif %}
+                                </span>
+                                <i class="fa-solid fa-arrow-right timeline-arrow-muted"></i>
+                                {%- if evento.manager_nuevo %}
+                                <span class="mgr-in {{ 'is-clickable-mgr' if evento.manager_nuevo_id else '' }}" {% if evento.manager_nuevo_id %}data-open-manager="{{ evento.manager_nuevo_id }}" title="Abrir dossier de {{ evento.manager_nuevo|replace('_', ' ') }}"{% endif %}><i class="fa-solid fa-user-check"></i> {{ evento.manager_nuevo|replace('_', ' ') }}</span>
+                                {%- else %}
+                                <span class="mgr-free-tag"><i class="fa-solid fa-user-xmark"></i> BANQUILLO LIBRE</span>
+                                {%- endif %}
+                            </div>
+                            {%- if evento.antes and evento.despues %}
+                            <div class="timeline-impact-box" title="Efecto del cambio en el ritmo de puntuación del equipo (Antes vs Después)">
+                                <div class="timeline-impact-stages">
+                                    <span class="timeline-stage-chip">
+                                        <small>Antes ({{ evento.antes.pj }}PJ):</small>
+                                        <strong>{{ '%.2f'|format(evento.antes.ppg) }}</strong>
+                                        <small>{{ evento.antes.v }}V-{{ evento.antes.e }}E-{{ evento.antes.d }}D</small>
+                                    </span>
+                                    <i class="fa-solid fa-angles-right timeline-arrow-muted"></i>
+                                    <span class="timeline-stage-chip">
+                                        <small>Después ({{ evento.despues.pj }}PJ):</small>
+                                        <strong>{{ '%.2f'|format(evento.despues.ppg) }}</strong>
+                                        <small>{{ evento.despues.v }}V-{{ evento.despues.e }}E-{{ evento.despues.d }}D</small>
+                                    </span>
+                                </div>
+                                {%- set d_ppg = evento.delta_ppg|default(0) %}
+                                <span class="timeline-delta-pill {{ 'pos' if d_ppg > 0 else ('neg' if d_ppg < 0 else 'neu') }}">
+                                    {%- if d_ppg > 0 %}
+                                    <i class="fa-solid fa-arrow-trend-up"></i> +{{ '%.2f'|format(d_ppg) }} Pts/PJ
+                                    {%- elif d_ppg < 0 %}
+                                    <i class="fa-solid fa-arrow-trend-down"></i> {{ '%.2f'|format(d_ppg) }} Pts/PJ
+                                    {%- else %}
+                                    <i class="fa-solid fa-minus"></i> 0.00 Pts/PJ
+                                    {%- endif %}
+                                </span>
+                            </div>
+                            {%- endif %}
+                            <div class="timeline-foot">
+                                <span class="timeline-comp-pill">{{ evento.competicion }} · {{ evento.ronda }}</span>
+                                <span><i class="fa-regular fa-calendar"></i> {{ evento.fecha or 'Fecha en acta' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {%- endfor %}
+                </div>
+                <div class="empty-state is-hidden" id="timeline-empty-state">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                    <div>No hay movimientos de este tipo en la temporada.</div>
+                    <button type="button" class="btn-reset-filters" id="btn-reset-tl-filters">Ver todos</button>
+                </div>
+                {%- else %}
+                <div class="empty-state"><i class="fa-solid fa-arrows-rotate"></i><span>No se han detectado cambios de manager en este filtro.</span></div>
+                {%- endif %}
+            </article>
+        </section>
+
+        <!-- 6. MAPA DE BANQUILLOS Y ESTADO DE LOS EQUIPOS -->
+        <section class="panel clubs-panel mgr-anchor" id="mgr-clubs-section">
+            <header class="panel-head">
+                <div>
+                    <h2 class="panel-title">
+                        <i class="fa-solid fa-shield-halved" style="color:var(--emerald);"></i>
+                        Mapa de Banquillos por Club
+                    </h2>
+                    <p class="panel-subtitle">
+                        Titular actual de cada banquillo, temperatura competitiva, etapa del técnico y rendimiento acumulado.
+                    </p>
+                </div>
+                <div class="toolbar-controls">
+                    <div class="pill-tabs" id="club-filter-tabs">
+                        <button type="button" class="pill-tab active" data-club-tab="all">Todos ({{ dashboard.clubes|length }})</button>
+                        <button type="button" class="pill-tab" data-club-tab="div1">1.ª División</button>
+                        <button type="button" class="pill-tab" data-club-tab="div2">2.ª División</button>
+                        <button type="button" class="pill-tab" data-club-tab="hot"><i class="fa-solid fa-fire-flame-curved" style="color:var(--emerald-dark);"></i> En Racha ({{ dashboard.kpis.clubes_en_racha|default(0) }})</button>
+                        <button type="button" class="pill-tab" data-club-tab="pressure"><i class="fa-solid fa-triangle-exclamation" style="color:var(--amber-dark);"></i> Bajo Presión ({{ dashboard.kpis.clubes_bajo_presion|default(0) }})</button>
+                        <button type="button" class="pill-tab" data-club-tab="free">Libres ({{ dashboard.kpis.clubes_libres }})</button>
+                        <button type="button" class="pill-tab" data-club-tab="changes">Con Relevos</button>
+                    </div>
+                </div>
+            </header>
+
+            {%- if dashboard.clubes %}
+            <div class="club-grid" id="clubs-directory-grid">
+                {%- for club in dashboard.clubes %}
+                <article class="club-card {{ 'is-free' if club.libre else '' }}"
+                         style="--club-color: {{ club.color }};"
+                         data-division="{{ club.division }}"
+                         data-free="{{ '1' if club.libre else '0' }}"
+                         data-changes="{{ '1' if club.cambios_manager > 0 else '0' }}"
+                         data-status="{{ club.estado_banquillo|default('estable') }}">
+                    <div class="club-top">
+                        <div class="club-top-left">
+                            <img class="club-crest" src="/static/escudos/{{ club.id }}.png" alt="" loading="lazy">
+                            <div class="club-identity-text">
+                                <div class="club-name" title="{{ club.nombre }}">{{ club.nombre }}</div>
+                                <div class="club-division">{{ club.division }}.ª División</div>
+                            </div>
+                        </div>
+                        <span class="bench-temp-badge {{ club.estado_banquillo|default('estable') }}">
+                            {%- if club.estado_banquillo == 'en_racha' %}<i class="fa-solid fa-fire-flame-curved"></i> En Racha
+                            {%- elif club.estado_banquillo == 'bajo_presion' %}<i class="fa-solid fa-triangle-exclamation"></i> Bajo Presión
+                            {%- elif club.estado_banquillo == 'vacante' %}<i class="fa-solid fa-door-open"></i> Vacante
+                            {%- else %}<i class="fa-solid fa-shield-halved"></i> Estable{%- endif %}
+                        </span>
+                    </div>
+
+                    <div class="club-bench-box" {% if not club.libre and club.manager_id %}data-open-manager="{{ club.manager_id }}" title="Ver dossier táctico de {{ club.manager|replace('_', ' ') }}"{% endif %}>
+                        <span class="bench-label">Banquillo</span>
+                        {%- if club.libre %}
+                        <span class="bench-manager-name free"><i class="fa-solid fa-door-open"></i> LIBRE</span>
+                        {%- elif club.manager_conocido %}
+                        <span class="bench-manager-name"><i class="fa-solid fa-user-tie"></i> {{ club.manager|replace('_', ' ') }}</span>
+                        {%- else %}
+                        <span class="bench-manager-name unknown">Sin datos</span>
+                        {%- endif %}
+                    </div>
+
+                    {%- if club.etapa_actual and club.etapa_actual.pj > 0 %}
+                    <div class="club-stint-strip" title="Rendimiento en la etapa actual del banquillo">
+                        <span>Etapa actual: <strong>{{ club.etapa_actual.pj }} PJ</strong> ({{ '%.2f'|format(club.etapa_actual.ppg) }} Pts/PJ)</span>
+                        <span class="club-stability-badge {{ 'has-changes' if club.cambios_manager > 0 else '' }}">
+                            {%- if club.cambios_manager == 0 %}Sin relevos{%- elif club.cambios_manager == 1 %}1 relevo{%- else %}{{ club.cambios_manager }} relevos{%- endif %}
+                        </span>
+                    </div>
+                    {%- endif %}
+
+                    <div class="club-metrics-grid">
+                        <div>
+                            <div class="club-m-val">{{ club.partidos }}</div>
+                            <div class="club-m-lbl">PJ</div>
+                        </div>
+                        <div>
+                            <div class="club-m-val">{{ club.puntos }}</div>
+                            <div class="club-m-lbl">Pts</div>
+                        </div>
+                        <div>
+                            <div class="club-m-val">{{ '%.2f'|format(club.puntos_partido) }}</div>
+                            <div class="club-m-lbl">Pts/PJ</div>
+                        </div>
+                        <div>
+                            <div class="club-m-val {{ 'val-pos' if club.diferencia_goles > 0 else ('val-neg' if club.diferencia_goles < 0 else '') }}">
+                                {{ '+' ~ club.diferencia_goles if club.diferencia_goles > 0 else club.diferencia_goles }}
+                            </div>
+                            <div class="club-m-lbl">DG</div>
+                        </div>
+                    </div>
+
+                    <div class="club-wdl-wrap">
+                        <div class="wdl-bar-stack">
+                            <div class="wdl-seg-w" style="width: {{ club.pct_v }}%;"></div>
+                            <div class="wdl-seg-d" style="width: {{ club.pct_e }}%;"></div>
+                            <div class="wdl-seg-l" style="width: {{ club.pct_d }}%;"></div>
+                        </div>
+                        <div class="club-bottom-row">
+                            <div class="wdl-counts">
+                                <span class="wdl-w">{{ club.victorias }}V</span>·
+                                <span class="wdl-d">{{ club.empates }}E</span>·
+                                <span class="wdl-l">{{ club.derrotas }}D</span>
+                            </div>
+                            {%- if club.racha %}
+                            <div class="racha-strip">
+                                {%- for r in club.racha %}
+                                <span class="racha-dot sm res-{{ r }}">{{ r }}</span>
+                                {%- endfor %}
+                            </div>
+                            {%- endif %}
+                        </div>
+                    </div>
+                </article>
+                {%- endfor %}
+            </div>
+            <div class="empty-state is-hidden" id="clubs-empty-state">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div>Ningún club cumple el filtro de banquillos seleccionado.</div>
+                <button type="button" class="btn-reset-filters" id="btn-reset-club-filters">Ver todos los clubes</button>
+            </div>
+            {%- else %}
+            <div class="empty-state"><i class="fa-solid fa-shield-halved"></i><span>No hay equipos para la división seleccionada.</span></div>
+            {%- endif %}
+        </section>
+
+        <p class="footnote">
+            <i class="fa-solid fa-circle-info"></i> Datos auditados automáticamente a partir de las actas oficiales disputadas en {{ temporada_id }} (Liga y Copas). El estado actual de cada banquillo corresponde al último encuentro oficial registrado por cada club.
+        </p>
+    </main>
+
+    <!-- MODAL ACCESIBLE DE PERFIL TÁCTICO DEL MANAGER -->
+    <div class="mp-modal-backdrop" id="manager-profile-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="mp-modal-name">
+        <div class="mp-modal-dialog">
+            <header class="mp-hero">
+                <div class="mp-hero-left">
+                    <div class="mp-hero-crest">
+                        <img id="mp-modal-crest" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="">
+                    </div>
+                    <div class="mp-hero-info">
+                        <div class="mp-hero-badges">
+                            <span class="mp-rank-pill" id="mp-modal-rank">#01 RÁNKING</span>
+                            <span class="mp-status-pill" id="mp-modal-status">En activo</span>
+                        </div>
+                        <h2 class="mp-hero-name" id="mp-modal-name">Manager</h2>
+                        <div class="mp-hero-clubs" id="mp-modal-clubs">Club</div>
+                    </div>
+                </div>
+                <div class="mp-hero-actions">
+                    <button type="button" class="mp-nav-btn is-h2h" id="mp-h2h-btn" data-mgr-target="" title="Cargar en el comparador Cara a Cara">
+                        <i class="fa-solid fa-people-arrows"></i> Comparar H2H
+                    </button>
+                    <button type="button" class="mp-nav-btn" id="mp-prev-btn" title="Manager anterior (←)">
+                        <i class="fa-solid fa-chevron-left"></i> Anterior
+                    </button>
+                    <button type="button" class="mp-nav-btn" id="mp-next-btn" title="Siguiente manager (→)">
+                        Siguiente <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                    <button type="button" class="mp-close-btn" id="mp-close-btn" aria-label="Cerrar dossier táctico">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="mp-scroll-body" id="mp-modal-body"></div>
+        </div>
+    </div>
+
+    <div id="mgr-toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    {% include '_footer.html' %}
+
+    <script id="managers-bootstrap-data" type="application/json">{{ {
+        'managers': dashboard.ranking_managers if dashboard.ranking_managers else [],
+        'duelos': dashboard.duelos_managers if dashboard.duelos_managers else [],
+        'meta': {'temporadaId': temporada_id, 'division': division}
+    }|tojson }}</script>
+</body>
+</html>

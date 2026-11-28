@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_name }} — TransferLab &amp; Scouting Inteligente</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/scouting.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <script src="{{ url_for('static', filename='scouting.js') }}" defer></script>
+</head>
+<body>
+
+    {%- set default_avatar_svg = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M12 56c3.5-11 11.5-16 20-16s16.5 5 20 16' fill='%2394a3b8'/%3E%3C/svg%3E" -%}
+    {%- set icon_map = {
+        'bi-copy': 'fa-copy',
+        'bi-piggy-bank': 'fa-piggy-bank',
+        'bi-stars': 'fa-wand-magic-sparkles',
+        'bi-shuffle': 'fa-shuffle',
+        'fa-sparkles': 'fa-wand-magic-sparkles',
+        'fa-chart-radar': 'fa-crosshairs',
+        'fa-chart-scatter': 'fa-diagram-project'
+    } -%}
+
+    {% include '_header_nav.html' %}
+
+    <main class="scout-workspace" id="scout-workspace">
+
+        <!-- HERO SHOWCASE OSCURO -->
+        <section class="scout-hero" aria-label="Cabecera de TransferLab Scouting">
+            <div class="scout-hero-identity">
+                <div class="scout-hero-badges">
+                    <span class="scout-hero-badge">
+                        <i class="fa-solid fa-dna"></i>
+                        TransferLab Analytics • Secretar&iacute;a T&eacute;cnica {{ site_name }}
+                    </span>
+                    <span class="scout-hero-badge scout-hero-badge--telemetry">
+                        <i class="fa-solid fa-radar"></i>
+                        {{ resumen.total_jugadores }} Perfiles • Motor Coseno + ROI
+                    </span>
+                </div>
+                <h1>Centro de Inteligencia de Fichajes &amp; Scouting</h1>
+                <p>
+                    Detecta clones t&aacute;cticos con similitud multivariable, explora ineficiencias salariales en la matriz Calidad/Precio, sigue la curva de techo de los Wonderkids Sub-23 y enfrenta dos perfiles cara a cara.
+                </p>
+            </div>
+
+            <div class="scout-hero-shortcuts">
+                <div class="scout-hero-stat-pill">
+                    <i class="fa-solid fa-gem" style="color: #fbbf24; font-size: 1.15rem;"></i>
+                    <div>
+                        <span class="scout-hero-stat-label">Oportunidades de Mercado</span>
+                        <span class="scout-hero-stat-value">{{ resumen.conteo_gangas }} Chollos • {{ resumen.total_sub23 }} Sub-23</span>
+                    </div>
+                </div>
+                <div class="scout-hero-quick-links">
+                    <button type="button" class="scout-hero-btn" data-jump-tab="tab-pro-search">
+                        <i class="fa-solid fa-sliders"></i> Buscador PRO
+                    </button>
+                    <button type="button" class="scout-hero-btn" data-jump-tab="tab-h2h-comparator">
+                        <i class="fa-solid fa-scale-balanced"></i> Careo H2H
+                    </button>
+                    <button type="button" class="scout-hero-btn" data-jump-tab="tab-wonderkids">
+                        <i class="fa-solid fa-seedling"></i> Radar Sub-23
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL KPI RESUMEN -->
+        <section class="kpi-grid" aria-label="Indicadores globales del mercado {{ site_name }}">
+            <article class="kpi-card kpi-card--blue">
+                <div class="kpi-top-row">
+                    <span class="kpi-label">Cat&aacute;logo Analizado</span>
+                    <span class="kpi-icon-dot"><i class="fa-solid fa-users"></i></span>
+                </div>
+                <div class="kpi-value">{{ resumen.total_jugadores }}</div>
+                <div class="kpi-sub">Jugadores en 1&ordf; y 2&ordf; Divisi&oacute;n</div>
+            </article>
+
+            <article class="kpi-card kpi-card--gold">
+                <div class="kpi-top-row">
+                    <span class="kpi-label">Gangas / Chollos</span>
+                    <span class="kpi-icon-dot"><i class="fa-solid fa-gem"></i></span>
+                </div>
+                <div class="kpi-value kpi-value--gold">{{ resumen.conteo_gangas }}</div>
+                <div class="kpi-sub">OVR &ge; 70 con bajo coste</div>
+            </article>
+
+            <article class="kpi-card kpi-card--emerald">
+                <div class="kpi-top-row">
+                    <span class="kpi-label">Perlas Sub-23</span>
+                    <span class="kpi-icon-dot"><i class="fa-solid fa-seedling"></i></span>
+                </div>
+                <div class="kpi-value kpi-value--emerald">{{ resumen.total_sub23 }}</div>
+                <div class="kpi-sub">Talentos en proyecci&oacute;n</div>
+            </article>
+
+            <article class="kpi-card kpi-card--indigo">
+                <div class="kpi-top-row">
+                    <span class="kpi-label">Tasaci&oacute;n Media</span>
+                    <span class="kpi-icon-dot"><i class="fa-solid fa-coins"></i></span>
+                </div>
+                <div class="kpi-value kpi-value--indigo">{{ resumen.valor_mercado_medio }} M&euro;</div>
+                <div class="kpi-sub">Valor mercado promedio</div>
+            </article>
+
+            <article class="kpi-card kpi-card--violet">
+                <div class="kpi-top-row">
+                    <span class="kpi-label">Valor Global Liga</span>
+                    <span class="kpi-icon-dot"><i class="fa-solid fa-vault"></i></span>
+                </div>
+                <div class="kpi-value">{{ resumen.valor_mercado_total }} M&euro;</div>
+                <div class="kpi-sub">Capital total de plantillas</div>
+            </article>
+
+            <article class="kpi-card kpi-card--slate">
+                <div class="kpi-top-row">
+                    <span class="kpi-label">Salario Medio</span>
+                    <span class="kpi-icon-dot"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                </div>
+                <div class="kpi-value">{{ resumen.salario_medio }} M&euro;</div>
+                <div class="kpi-sub">Ficha anual media ({{ site_name }})</div>
+            </article>
+        </section>
+
+        <!-- NAVEGACIÓN POR PESTAÑAS -->
+        <nav class="tab-bar" role="tablist" aria-label="Herramientas de Scouting TransferLab">
+            <button type="button" class="tab-btn active" role="tab" id="btn-tab-lookalike" data-tab="tab-lookalike" aria-selected="true" aria-controls="tab-lookalike" tabindex="0">
+                <i class="fa-solid fa-dna"></i> Buscador de Clones (Lookalike)
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="btn-tab-scatter" data-tab="tab-scatter" aria-selected="false" aria-controls="tab-scatter" tabindex="-1">
+                <i class="fa-solid fa-diagram-project"></i> Matriz Calidad / Precio
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="btn-tab-wonderkids" data-tab="tab-wonderkids" aria-selected="false" aria-controls="tab-wonderkids" tabindex="-1">
+                <i class="fa-solid fa-seedling"></i> Radar de Wonderkids Sub-23
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="btn-tab-pro-search" data-tab="tab-pro-search" aria-selected="false" aria-controls="tab-pro-search" tabindex="-1">
+                <i class="fa-solid fa-sliders"></i> Buscador Param&eacute;trico PRO
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="btn-tab-h2h" data-tab="tab-h2h-comparator" aria-selected="false" aria-controls="tab-h2h-comparator" tabindex="-1">
+                <i class="fa-solid fa-scale-balanced"></i> Comparador Cara a Cara
+            </button>
+        </nav>
+
+        <!-- ============================================================== -->
+        <!-- TAB 1: LOOKALIKE FINDER (CLONES TÁCTICOS)                      -->
+        <!-- ============================================================== -->
+        <section id="tab-lookalike" class="tab-pane active" role="tabpanel" aria-labelledby="btn-tab-lookalike">
+            <div class="scout-selector-card">
+                <div class="scout-mode-row">
+                    <h2 class="scout-mode-heading">
+                        <i class="fa-solid fa-crosshairs"></i> Seleccionar Jugador Objetivo para Analizar
+                    </h2>
+                    <div class="scout-mode-switch" role="group" aria-label="Modo de b&uacute;squeda del jugador objetivo">
+                        <button type="button" class="btn btn-outline btn-sm is-active" id="btn-mode-search" aria-pressed="true" onclick="cambiarModoSeleccion('search')">
+                            <i class="fa-solid fa-magnifying-glass"></i> Buscador por Nombre
+                        </button>
+                        <button type="button" class="btn btn-outline btn-sm" id="btn-mode-cascade" aria-pressed="false" onclick="cambiarModoSeleccion('cascade')">
+                            <i class="fa-solid fa-sitemap"></i> Selecci&oacute;n por Club
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODO 1: AUTOCOMPLETE -->
+                <div id="panel-mode-search" class="scout-mode-panel">
+                    <div class="scout-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass scout-search-icon"></i>
+                        <input
+                            type="text"
+                            id="input-search-player"
+                            class="scout-search-input"
+                            placeholder="Escribe el nombre de un jugador o club (ej. Mbappe, Vin&iacute;cius, Bellingham, Yamal...)"
+                            autocomplete="off"
+                            aria-label="Buscar jugador objetivo por nombre, club o posici&oacute;n"
+                        >
+                        <button type="button" id="btn-clear-search" class="scout-search-clear" title="Limpiar b&uacute;squeda" aria-label="Limpiar b&uacute;squeda" onclick="limpiarBusquedaJugador()">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <div id="search-autocomplete-results" class="search-autocomplete-results" role="listbox"></div>
+                    </div>
+                </div>
+
+                <!-- MODO 2: CASCADA DIVISIÓN -> CLUB -> JUGADOR -->
+                <div id="panel-mode-cascade" class="scout-mode-panel is-hidden">
+                    <div class="scout-cascade-grid">
+                        <div>
+                            <label for="select-scout-div" class="scout-field-label">
+                                <i class="fa-solid fa-trophy" style="color: #eab308;"></i> 1. Divisi&oacute;n
+                            </label>
+                            <select id="select-scout-div" class="select-filter">
+                                <option value="1">1&ordf; Divisi&oacute;n</option>
+                                <option value="2">2&ordf; Divisi&oacute;n</option>
+                                <option value="todas">Todas las Divisiones</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="select-scout-club" class="scout-field-label">
+                                <i class="fa-solid fa-shield-halved" style="color: #3b82f6;"></i> 2. Club
+                            </label>
+                            <select id="select-scout-club" class="select-filter"></select>
+                        </div>
+                        <div>
+                            <label for="select-scout-player" class="scout-field-label">
+                                <i class="fa-solid fa-user-check" style="color: #10b981;"></i> 3. Jugador del Club
+                            </label>
+                            <select id="select-scout-player" class="select-filter"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FILTROS DE CLONES -->
+                <div class="scout-clone-filters">
+                    <span class="scout-filter-title">
+                        <i class="fa-solid fa-sliders"></i> Filtros de Clones:
+                    </span>
+                    <label class="scout-check-pill">
+                        <input type="checkbox" id="chk-solo-baratos" onchange="actualizarClonesAjax()">
+                        <i class="fa-solid fa-piggy-bank" style="color: #10b981;"></i> Solo M&aacute;s Baratos (Low-Cost)
+                    </label>
+                    <label class="scout-check-pill">
+                        <input type="checkbox" id="chk-solo-jovenes" onchange="actualizarClonesAjax()">
+                        <i class="fa-solid fa-seedling" style="color: #7c3aed;"></i> Solo M&aacute;s J&oacute;venes
+                    </label>
+                    <select id="filtro-division-clones" class="select-filter" aria-label="Filtrar clones por divisi&oacute;n" onchange="actualizarClonesAjax()">
+                        <option value="todas">Todas las Divisiones</option>
+                        <option value="primera">Solo 1&ordf; Divisi&oacute;n</option>
+                        <option value="segunda">Solo 2&ordf; Divisi&oacute;n</option>
+                    </select>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="actualizarClonesAjax()">
+                        <i class="fa-solid fa-magnifying-glass"></i> Recalcular Clones
+                    </button>
+                </div>
+            </div>
+
+            <!-- LAYOUT LOOKALIKE: TARGET STICKY + CLONES LIST -->
+            <div class="lookalike-grid">
+                <aside aria-label="Ficha del jugador objetivo">
+                    <div class="target-card">
+                        <div class="target-top-row">
+                            <span class="target-eyebrow">Jugador Objetivo</span>
+                            <div class="ovr-badge" id="target-ovr">{{ target_jugador.ovr if target_jugador else '--' }}</div>
+                        </div>
+
+                        <div class="target-header">
+                            <img
+                                src="{{ target_jugador.foto if (target_jugador and target_jugador.foto) else default_avatar_svg }}"
+                                id="target-foto"
+                                data-fallback="avatar"
+                                class="player-avatar"
+                                alt="{{ target_jugador.name_clean if target_jugador else 'Jugador objetivo' }}"
+                            >
+                            <div>
+                                <h3 id="target-nombre" class="target-name">
+                                    {{ target_jugador.name_clean if target_jugador else 'Seleccione un jugador' }}
+                                </h3>
+                                <div class="player-info-meta" id="target-meta">
+                                    {%- if target_jugador -%}
+                                    <img src="{{ target_jugador.escudo or '/static/escudos/default.png' }}" data-fallback="crest" class="club-crest" alt="Escudo {{ target_jugador.equipo }}">
+                                    <strong>{{ target_jugador.equipo }}</strong> &bull; {{ target_jugador.pos }} &bull; {{ target_jugador.age }} a&ntilde;os {{ target_jugador.flag }}
+                                    {%- endif -%}
+                                </div>
+                                <div class="target-cuadrante-wrap" id="target-badge-cuadrante">
+                                    {%- if target_jugador -%}
+                                    <span class="badge-tag" style="background: {{ target_jugador.cuadrante_color }}20; color: {{ target_jugador.cuadrante_color }}; border: 1px solid {{ target_jugador.cuadrante_color }}50;">
+                                        {{ target_jugador.cuadrante_titulo }}
+                                    </span>
+                                    {%- endif -%}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="target-stats-mini">
+                            <div>
+                                <div class="target-stat-label">ST</div>
+                                <div id="target-st" class="target-stat-val">{{ target_jugador.st if target_jugador else '-' }}</div>
+                            </div>
+                            <div>
+                                <div class="target-stat-label">TK</div>
+                                <div id="target-tk" class="target-stat-val">{{ target_jugador.tk if target_jugador else '-' }}</div>
+                            </div>
+                            <div>
+                                <div class="target-stat-label">PS</div>
+                                <div id="target-ps" class="target-stat-val">{{ target_jugador.ps if target_jugador else '-' }}</div>
+                            </div>
+                            <div>
+                                <div class="target-stat-label">SH</div>
+                                <div id="target-sh" class="target-stat-val">{{ target_jugador.sh if target_jugador else '-' }}</div>
+                            </div>
+                        </div>
+
+                        <div class="target-finance-list">
+                            <div class="target-finance-row">
+                                <span class="lbl">Valor de Mercado Est.</span>
+                                <strong id="target-valor-mercado" class="target-finance-val">{{ target_jugador.valor_mercado if target_jugador else '-' }} M&euro;</strong>
+                            </div>
+                            <div class="target-finance-row">
+                                <span class="lbl">Tasaci&oacute;n / Oportunidad</span>
+                                <span id="target-badge-oportunidad" style="font-size: 0.76rem; font-weight: 800; color: {{ target_jugador.oportunidad_color if target_jugador else '#10b981' }};">
+                                    <i class="fa-solid {{ icon_map.get(target_jugador.oportunidad_icono, target_jugador.oportunidad_icono) if target_jugador else 'fa-gem' }}"></i>
+                                    {{ target_jugador.oportunidad_titulo if target_jugador else '-' }}
+                                </span>
+                            </div>
+                            <div class="target-finance-row">
+                                <span class="lbl">Salario Anual</span>
+                                <strong id="target-salario" class="num-mono">{{ target_jugador.salario_anual if target_jugador else '-' }} M&euro;/a&ntilde;o</strong>
+                            </div>
+                            <div class="target-finance-row">
+                                <span class="lbl">Potencial Techo</span>
+                                <strong id="target-potencial" class="num-mono">{{ target_jugador.potencial if target_jugador else '-' }}</strong>
+                            </div>
+                            <div class="target-finance-row">
+                                <span class="lbl">Eficiencia ROI</span>
+                                <strong id="target-ratio" class="target-finance-roi">{{ target_jugador.ratio_calidad_precio if target_jugador else '-' }} pts/M&euro;</strong>
+                            </div>
+                        </div>
+
+                        <div class="radar-box">
+                            <canvas id="radarChart" aria-label="Gr&aacute;fico radar hexagonal del jugador objetivo"></canvas>
+                        </div>
+                        <div class="target-radar-note">
+                            <i class="fa-solid fa-circle-info"></i> Pol&iacute;gono hexagonal 0-100 normalizado para su rol.
+                        </div>
+
+                        <!-- PROYECCIÓN SUB-23 -->
+                        <div id="target-proyeccion-box" class="target-proy-box{% if not (target_jugador and target_jugador.proyeccion and target_jugador.proyeccion.es_elegible) %} is-hidden{% endif %}">
+                            <div class="target-proy-top">
+                                <span class="target-proy-title">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Proyecci&oacute;n de Techo Sub-23
+                                </span>
+                                <span id="target-proy-arquetipo" class="target-proy-arch">
+                                    {{ target_jugador.proyeccion.arquetipo if (target_jugador and target_jugador.proyeccion) else '' }}
+                                </span>
+                            </div>
+                            <div class="target-proy-ovr-row">
+                                <span>OVR Proyectado:</span>
+                                <div class="num-mono">
+                                    <span id="target-proy-ovr-curr" style="font-weight: 800;">{{ target_jugador.ovr if target_jugador else '' }}</span>
+                                    <i class="fa-solid fa-arrow-right" style="font-size: 0.7rem; color: #7c3aed; margin: 0 4px;"></i>
+                                    <strong id="target-proy-ovr-techo" style="color: #6d28d9; font-size: 1.05rem;">{{ target_jugador.proyeccion.ovr_techo if (target_jugador and target_jugador.proyeccion) else '' }}</strong>
+                                    <span id="target-proy-delta" style="font-size: 0.75rem; font-weight: 800; color: #059669; margin-left: 4px;">+{{ target_jugador.proyeccion.delta_ovr_techo if (target_jugador and target_jugador.proyeccion) else '0' }}</span>
+                                </div>
+                            </div>
+                            <div class="proy-progress-bar">
+                                <div id="target-proy-bar" class="proy-progress-fill" style="width: {{ ((target_jugador.ovr / target_jugador.proyeccion.ovr_techo) * 100)|round(1) if (target_jugador and target_jugador.proyeccion and target_jugador.proyeccion.ovr_techo) else 100 }}%;"></div>
+                            </div>
+                            <div class="target-proy-plusvalia-row">
+                                <span>Plusval&iacute;a estimada en prime:</span>
+                                <strong id="target-proy-plusvalia" class="num-mono" style="color: #059669;">+{{ target_jugador.proyeccion.plusvalia_estimada if (target_jugador and target_jugador.proyeccion) else '0' }} M&euro;</strong>
+                            </div>
+                            <div class="target-proy-actions">
+                                <button type="button" id="btn-target-proyeccion" class="btn btn-ghost-violet btn-sm" data-uid="{{ target_jugador.uid if target_jugador else '' }}">
+                                    <i class="fa-solid fa-chart-line"></i> Ver Detalle de Evoluci&oacute;n
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- LISTA DE CLONES TÁCTICOS -->
+                <div>
+                    <div class="clones-header">
+                        <div>
+                            <h2>
+                                <i class="fa-solid fa-fingerprint"></i> Clones &amp; Sustitutos T&aacute;cticos M&aacute;s Cercanos
+                            </h2>
+                            <p>Ordenados por porcentaje de similitud t&aacute;ctica multivariable y compatibilidad de rol.</p>
+                        </div>
+                        <span id="clones-count-badge" class="clones-count-pill">
+                            {{ clones_data.clones|length if clones_data.clones else 0 }} alternativas encontradas
+                        </span>
+                    </div>
+
+                    <div class="clones-list" id="clones-list">
+                        {%- if clones_data.clones -%}
+                        {%- for c in clones_data.clones -%}
+                        {%- set c_icon = icon_map.get(c.icono_etiqueta, c.icono_etiqueta) -%}
+                        <article class="clone-card" data-uid="{{ c.uid }}">
+                            <div>
+                                <img src="{{ c.foto or default_avatar_svg }}" data-fallback="avatar" class="clone-avatar" alt="{{ c.name_clean }}">
+                            </div>
+                            <div>
+                                <div class="clone-title-row">
+                                    <h3 class="clone-name">{{ c.name_clean }}</h3>
+                                    <img src="{{ c.escudo or '/static/escudos/default.png' }}" data-fallback="crest" class="club-crest" alt="Escudo {{ c.equipo }}">
+                                    <span class="clone-club">{{ c.equipo }}</span>
+                                    <span class="clone-pos-age">({{ c.pos }} &bull; {{ c.age }} a&ntilde;os)</span>
+                                </div>
+
+                                <div class="clone-badges">
+                                    <span class="badge-tag" style="background: {{ c.color_etiqueta }}18; color: {{ c.color_etiqueta }}; border: 1px solid {{ c.color_etiqueta }}45;">
+                                        <i class="fa-solid {{ c_icon }}"></i> {{ c.etiqueta }}
+                                    </span>
+                                    <span class="badge-tag badge-tag--value">
+                                        <i class="fa-solid fa-coins"></i> {{ c.valor_mercado or '--' }} M&euro;
+                                    </span>
+                                    {%- if c.ahorro_salario > 0 -%}
+                                    <span class="badge-tag badge-ahorro"><i class="fa-solid fa-piggy-bank"></i> Ahorro: +{{ c.ahorro_salario }} M&euro;/a&ntilde;o</span>
+                                    {%- elif c.ahorro_salario < 0 -%}
+                                    <span class="badge-tag badge-coste"><i class="fa-solid fa-arrow-up"></i> Sobrecoste: {{ (c.ahorro_salario * -1)|round(2) }} M&euro;/a&ntilde;o</span>
+                                    {%- else -%}
+                                    <span class="badge-tag badge-tag--neutral">Mismo salario</span>
+                                    {%- endif -%}
+                                    {%- if c.diferencia_edad > 0 -%}
+                                    <span class="badge-tag badge-edad"><i class="fa-solid fa-clock-rotate-left"></i> {{ c.diferencia_edad }} a&ntilde;os m&aacute;s joven</span>
+                                    {%- endif -%}
+                                    {%- if c.proyeccion and c.proyeccion.es_elegible and c.proyeccion.delta_ovr_techo > 0 -%}
+                                    <span class="badge-tag badge-tag--proy" data-action="modal-proy" data-uid="{{ c.uid }}" title="Ver proyecci&oacute;n de techo Sub-23: Techo {{ c.proyeccion.ovr_techo }} (+{{ c.proyeccion.delta_ovr_techo }} OVR)">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Techo {{ c.proyeccion.ovr_techo }} (+{{ c.proyeccion.delta_ovr_techo }})
+                                    </span>
+                                    {%- endif -%}
+                                </div>
+
+                                <div class="clone-metrics-row">
+                                    <div class="clone-affinity-wrap">
+                                        <strong>{{ c.similitud }}%</strong> de afinidad
+                                        <div class="clone-match-bar-wrap">
+                                            <div class="clone-match-bar" style="width: {{ c.similitud }}%;"></div>
+                                        </div>
+                                    </div>
+                                    <div class="clone-stats-strip">
+                                        ST: <b>{{ c.st }}</b> | TK: <b>{{ c.tk }}</b> | PS: <b>{{ c.ps }}</b> | SH: <b>{{ c.sh }}</b>
+                                    </div>
+                                    <div class="clone-salary">{{ c.salario_anual }} M&euro;</div>
+                                </div>
+                            </div>
+
+                            <div class="clone-actions-col">
+                                <div class="ovr-badge ovr-badge--clone">{{ c.ovr }}</div>
+                                <div class="clone-mini-btns">
+                                    <button type="button" class="btn btn-ghost-indigo btn-sm" data-action="h2h" data-uid="{{ c.uid }}" title="Careo Cara a Cara contra el Jugador Objetivo">
+                                        <i class="fa-solid fa-scale-balanced"></i> H2H
+                                    </button>
+                                    <button type="button" class="btn btn-outline btn-sm" data-action="radar" data-uid="{{ c.uid }}" title="Superponer pol&iacute;gono en el radar">
+                                        <i class="fa-solid fa-crosshairs"></i>
+                                    </button>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm" data-action="select-target" data-uid="{{ c.uid }}" title="Convertir a este jugador en el objetivo">
+                                    <i class="fa-solid fa-crosshairs"></i> Seleccionar
+                                </button>
+                            </div>
+                        </article>
+                        {%- endfor -%}
+                        {%- else -%}
+                        <div class="empty-state-box">
+                            <i class="fa-solid fa-user-slash"></i>
+                            <h3>No se encontraron clones para este perfil</h3>
+                            <p>Selecciona otro futbolista objetivo o ajusta los filtros de salario/edad.</p>
+                        </div>
+                        {%- endif -%}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 2: MATRIZ CALIDAD VS PRECIO (SCATTER PLOT)                 -->
+        <!-- ============================================================== -->
+        <section id="tab-scatter" class="tab-pane" role="tabpanel" aria-labelledby="btn-tab-scatter" hidden>
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">
+                            <i class="fa-solid fa-diagram-project" style="color: var(--scout-accent);"></i>
+                            Matriz Calidad vs Precio ({{ resumen.total_jugadores }} Jugadores {{ site_name }})
+                        </h2>
+                        <p class="card-subtitle">
+                            Eje X: Salario Anual (M&euro;) | Eje Y: Valoraci&oacute;n Global (OVR 45-99). Haz clic en cualquier punto para cargarlo en el buscador de clones.
+                        </p>
+                    </div>
+
+                    <div class="scatter-controls">
+                        <select id="scatter-div-filter" class="select-filter" aria-label="Filtrar gr&aacute;fico por divisi&oacute;n" onchange="cargarScatterPlot()">
+                            <option value="todas">Todas las Divisiones</option>
+                            <option value="primera">1&ordf; Divisi&oacute;n</option>
+                            <option value="segunda">2&ordf; Divisi&oacute;n</option>
+                        </select>
+                        <select id="scatter-pos-filter" class="select-filter" aria-label="Filtrar gr&aacute;fico por posici&oacute;n" onchange="cargarScatterPlot()">
+                            <option value="todas">Todas las Posiciones</option>
+                            <option value="GK">Porteros (GK)</option>
+                            <option value="DEF">Defensas (DF / DM)</option>
+                            <option value="MED">Medios (MF / AM)</option>
+                            <option value="FW">Delanteros (FW)</option>
+                        </select>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="cargarScatterPlot()">
+                            <i class="fa-solid fa-arrows-rotate"></i> Actualizar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="chart-canvas-wrap">
+                    <canvas id="scatterChart" aria-label="Gr&aacute;fico de dispersi&oacute;n Calidad contra Salario"></canvas>
+                </div>
+
+                <div class="quadrant-legend">
+                    <div class="quad-item ganga">
+                        <div class="quad-title quad-title--gold">
+                            <i class="fa-solid fa-gem"></i> Cuadrante Oro: Gangas / Chollos
+                        </div>
+                        <div>OVR &ge; 70 con Salario &le; 3.5 M&euro;. Jugadores de m&aacute;ximo retorno ROI para tu plantilla.</div>
+                    </div>
+                    <div class="quad-item crack">
+                        <div class="quad-title quad-title--blue">
+                            <i class="fa-solid fa-crown"></i> Cuadrante Azul: Cracks Consolidados
+                        </div>
+                        <div>OVR &ge; 70 con Salario &gt; 3.5 M&euro;. Estrellas diferenciales con coste acorde a su jerarqu&iacute;a.</div>
+                    </div>
+                    <div class="quad-item sobrepagado">
+                        <div class="quad-title quad-title--red">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Cuadrante Rojo: Riesgo Salarial
+                        </div>
+                        <div>OVR &lt; 70 con Salario &gt; 3.5 M&euro;. Fichas elevadas respecto a atributos base. Ajuste recomendado.</div>
+                    </div>
+                    <div class="quad-item rotacion">
+                        <div class="quad-title quad-title--slate">
+                            <i class="fa-solid fa-layer-group"></i> Cuadrante Gris: Fondo de Armario
+                        </div>
+                        <div>OVR &lt; 70 con Salario &le; 3.5 M&euro;. Suplentes econ&oacute;micos y canteranos en desarrollo.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scatter-tables-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title" style="color: #ca8a04;">
+                            <i class="fa-solid fa-trophy"></i> Top 6 Chollos de Oro (Mayor ROI)
+                        </h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Jugador</th>
+                                    <th>Pos</th>
+                                    <th>OVR</th>
+                                    <th>Salario</th>
+                                    <th>Ratio</th>
+                                    <th>Acci&oacute;n</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {%- for g in resumen.top_gangas -%}
+                                <tr>
+                                    <td>
+                                        <div class="tbl-player-cell">
+                                            <img src="{{ g.foto or default_avatar_svg }}" data-fallback="avatar" class="tbl-avatar-sm" alt="{{ g.name_clean }}">
+                                            <div>
+                                                <strong>{{ g.name_clean }}</strong>
+                                                <div class="tbl-player-sub">{{ g.equipo }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="tbl-pos-badge">{{ g.pos }}</span></td>
+                                    <td class="num-mono"><strong>{{ g.ovr }}</strong></td>
+                                    <td class="num-mono">{{ g.salario_anual }} M&euro;</td>
+                                    <td class="num-mono" style="color: #059669; font-weight: 800;">{{ g.ratio_calidad_precio }}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-outline btn-sm" data-action="select-target" data-uid="{{ g.uid }}" title="Analizar clones de {{ g.name_clean }}">
+                                            <i class="fa-solid fa-crosshairs"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {%- endfor -%}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title" style="color: #dc2626;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Top 6 Riesgos Salariales (Menor ROI)
+                        </h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Jugador</th>
+                                    <th>Pos</th>
+                                    <th>OVR</th>
+                                    <th>Salario</th>
+                                    <th>Ratio</th>
+                                    <th>Acci&oacute;n</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {%- for s in resumen.top_sobrepagados -%}
+                                <tr>
+                                    <td>
+                                        <div class="tbl-player-cell">
+                                            <img src="{{ s.foto or default_avatar_svg }}" data-fallback="avatar" class="tbl-avatar-sm" alt="{{ s.name_clean }}">
+                                            <div>
+                                                <strong>{{ s.name_clean }}</strong>
+                                                <div class="tbl-player-sub">{{ s.equipo }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="tbl-pos-badge">{{ s.pos }}</span></td>
+                                    <td class="num-mono"><strong>{{ s.ovr }}</strong></td>
+                                    <td class="num-mono" style="color: #dc2626; font-weight: 800;">{{ s.salario_anual }} M&euro;</td>
+                                    <td class="num-mono" style="color: #dc2626; font-weight: 800;">{{ s.ratio_calidad_precio }}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-outline btn-sm" data-action="select-target" data-uid="{{ s.uid }}" title="Buscar recambio para {{ s.name_clean }}">
+                                            <i class="fa-solid fa-crosshairs"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {%- endfor -%}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 3: RADAR DE WONDERKIDS SUB-23                              -->
+        <!-- ============================================================== -->
+        <section id="tab-wonderkids" class="tab-pane" role="tabpanel" aria-labelledby="btn-tab-wonderkids" hidden>
+            <div class="proy-card-kpis">
+                <div class="proy-kpi-item">
+                    <div class="proy-kpi-icon proy-kpi-icon--violet"><i class="fa-solid fa-seedling"></i></div>
+                    <div>
+                        <div class="proy-kpi-lbl">Perlas Sub-23 Activas</div>
+                        <div class="proy-kpi-val">{{ resumen.total_sub23 }}</div>
+                        <div class="proy-kpi-sub">Jugadores con curva de alza</div>
+                    </div>
+                </div>
+                <div class="proy-kpi-item">
+                    <div class="proy-kpi-icon proy-kpi-icon--emerald"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    <div>
+                        <div class="proy-kpi-lbl">Crecimiento Medio</div>
+                        <div class="proy-kpi-val">+{{ resumen.wonderkids_crecimiento_medio }} OVR</div>
+                        <div class="proy-kpi-sub">Margen promedio hasta prime</div>
+                    </div>
+                </div>
+                <div class="proy-kpi-item">
+                    <div class="proy-kpi-icon proy-kpi-icon--indigo"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div>
+                        <div class="proy-kpi-lbl">Plusval&iacute;a Proyectada</div>
+                        <div class="proy-kpi-val">+{{ resumen.wonderkids_plusvalia_total }} M&euro;</div>
+                        <div class="proy-kpi-sub">Revalorizaci&oacute;n acumulada</div>
+                    </div>
+                </div>
+                <div class="proy-kpi-item">
+                    <div class="proy-kpi-icon proy-kpi-icon--gold"><i class="fa-solid fa-crown"></i></div>
+                    <div>
+                        <div class="proy-kpi-lbl">Mayor Proyecci&oacute;n</div>
+                        {%- set top_wk = resumen.wonderkids_top_proyeccion or (resumen.top_wonderkids[0] if resumen.top_wonderkids else none) -%}
+                        <div class="proy-kpi-val proy-kpi-val--sm">{{ top_wk.name_clean if top_wk else '--' }}</div>
+                        <div class="proy-kpi-sub">
+                            {%- if top_wk and top_wk.proyeccion -%}
+                            Techo {{ top_wk.proyeccion.ovr_techo }} (+{{ top_wk.proyeccion.delta_ovr_techo }} OVR)
+                            {%- elif top_wk -%}
+                            Potencial {{ top_wk.potencial }}
+                            {%- endif -%}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">
+                            <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--scout-purple);"></i>
+                            Radar de Wonderkids Sub-23 &amp; Proyector de Techo
+                        </h2>
+                        <p class="card-subtitle">
+                            Haz clic en cualquier cabecera de m&eacute;trica para reordenar o abre la ficha de maduraci&oacute;n biol&oacute;gica de cada perla.
+                        </p>
+                    </div>
+
+                    <div class="wk-toolbar">
+                        <span id="wk-count-badge" class="wk-count-badge">{{ wonderkids|length }} perlas</span>
+                        <input
+                            type="text"
+                            id="filtro-texto-wk"
+                            class="scout-input"
+                            placeholder="Filtrar por jugador o club..."
+                            aria-label="Filtrar wonderkids por nombre o club"
+                            oninput="filtrarTablaWonderkids()"
+                        >
+                        <select id="filtro-pos-wk" class="select-filter" aria-label="Filtrar wonderkids por posici&oacute;n" onchange="filtrarTablaWonderkids()">
+                            <option value="todas">Todas las Posiciones</option>
+                            <option value="GK">Porteros (GK)</option>
+                            <option value="DF">Defensas (DF/DM)</option>
+                            <option value="MF">Medios (MF/AM)</option>
+                            <option value="FW">Delanteros (FW)</option>
+                        </select>
+                        <button type="button" id="btn-export-wk-csv" class="btn btn-outline btn-sm" title="Descargar lista visible en CSV">
+                            <i class="fa-solid fa-file-csv"></i> CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table" id="tabla-wonderkids">
+                        <thead>
+                            <tr>
+                                <th>Jugador / Estatus</th>
+                                <th>Pos</th>
+                                <th class="sortable-wk" data-sort="age" aria-sort="none">Edad <i class="fa-solid fa-sort wk-sort-icon"></i></th>
+                                <th>Stats</th>
+                                <th class="sortable-wk" data-sort="ovr" aria-sort="none">OVR <i class="fa-solid fa-sort wk-sort-icon"></i></th>
+                                <th class="sortable-wk" data-sort="pot" aria-sort="descending">Potencial <i class="fa-solid fa-sort-down wk-sort-icon"></i></th>
+                                <th class="sortable-wk" data-sort="techo" aria-sort="none">Techo Prime <i class="fa-solid fa-sort wk-sort-icon"></i></th>
+                                <th class="sortable-wk" data-sort="val" aria-sort="none">Valor M. <i class="fa-solid fa-sort wk-sort-icon"></i></th>
+                                <th class="sortable-wk" data-sort="sal" aria-sort="none">Salario <i class="fa-solid fa-sort wk-sort-icon"></i></th>
+                                <th style="text-align: right;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {%- for w in wonderkids -%}
+                            {%- set has_proy = w.proyeccion and w.proyeccion.es_elegible -%}
+                            {%- set ovr_techo = w.proyeccion.ovr_techo if has_proy else w.ovr -%}
+                            {%- set delta_techo = w.proyeccion.delta_ovr_techo if has_proy else 0 -%}
+                            {%- set plusvalia = w.proyeccion.plusvalia_estimada if has_proy else 0 -%}
+                            {%- set pct_bar = ((w.ovr / ovr_techo) * 100)|round(1) if (has_proy and ovr_techo > 0) else 100 -%}
+                            <tr
+                                class="fila-wk"
+                                data-nombre="{{ w.name_clean|lower }}"
+                                data-equipo="{{ w.equipo|lower }}"
+                                data-pos="{{ w.pos }}"
+                                data-display-name="{{ w.name_clean }}"
+                                data-display-team="{{ w.equipo }}"
+                                data-age="{{ w.age }}"
+                                data-ovr="{{ w.ovr }}"
+                                data-pot="{{ w.potencial }}"
+                                data-techo="{{ ovr_techo }}"
+                                data-delta="{{ delta_techo }}"
+                                data-plusvalia="{{ plusvalia }}"
+                                data-val="{{ w.valor_mercado or 0 }}"
+                                data-sal="{{ w.salario_anual }}"
+                            >
+                                <td>
+                                    <div class="tbl-player-cell">
+                                        <img src="{{ w.foto or default_avatar_svg }}" data-fallback="avatar" class="tbl-avatar-md" alt="{{ w.name_clean }}">
+                                        <div>
+                                            <strong>{{ w.name_clean }}</strong> {{ w.flag or '' }}
+                                            <div class="tbl-player-sub">
+                                                <img src="{{ w.escudo or '/static/escudos/default.png' }}" data-fallback="crest" class="club-crest" alt="">
+                                                <span>{{ w.equipo }}</span> &bull; <span>{{ w.etiqueta_sub23 or 'Promesa Sub-23' }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="tbl-pos-badge">{{ w.pos }}</span></td>
+                                <td class="num-mono">{{ w.age }}a</td>
+                                <td class="num-mono"><b>{{ w.st }}</b>-<b>{{ w.tk }}</b>-<b>{{ w.ps }}</b>-<b>{{ w.sh }}</b></td>
+                                <td><span class="ovr-badge ovr-badge--sm">{{ w.ovr }}</span></td>
+                                <td class="num-mono" style="color: #7c3aed; font-weight: 800;">{{ w.potencial }}</td>
+                                <td class="wk-techo-cell">
+                                    {%- if has_proy -%}
+                                    <div class="wk-techo-top">
+                                        <strong>{{ ovr_techo }}</strong>
+                                        <span class="wk-delta-chip">+{{ delta_techo }} OVR</span>
+                                    </div>
+                                    <div class="proy-progress-bar">
+                                        <div class="proy-progress-fill" style="width: {{ pct_bar }}%;"></div>
+                                    </div>
+                                    {%- else -%}
+                                    <span class="badge-tag badge-tag--neutral">Consolidado</span>
+                                    {%- endif -%}
+                                </td>
+                                <td class="num-mono" style="color: #4f46e5; font-weight: 700;">{{ w.valor_mercado or '--' }} M&euro;</td>
+                                <td class="num-mono">{{ w.salario_anual }} M&euro;</td>
+                                <td style="text-align: right;">
+                                    <div style="display: inline-flex; gap: 5px; justify-content: flex-end;">
+                                        {%- if has_proy -%}
+                                        <button type="button" class="btn btn-ghost-violet btn-sm" data-action="modal-proy" data-uid="{{ w.uid }}" title="Ver curva de evoluci&oacute;n Sub-23">
+                                            <i class="fa-solid fa-wand-magic-sparkles"></i> Techo
+                                        </button>
+                                        {%- endif -%}
+                                        <button type="button" class="btn btn-outline btn-sm" data-action="select-target" data-uid="{{ w.uid }}" title="Buscar clones t&aacute;cticos">
+                                            <i class="fa-solid fa-crosshairs"></i> Clonar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {%- endfor -%}
+                            <tr id="wk-empty-row" style="display: none;">
+                                <td colspan="10">
+                                    <div class="empty-state-box">
+                                        <i class="fa-solid fa-seedling"></i>
+                                        <h3>No hay wonderkids que coincidan con ese filtro</h3>
+                                        <p>Prueba borrando el texto de b&uacute;squeda o seleccionando todas las posiciones.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 4: BUSCADOR PARAMÉTRICO PRO (SCOUT QUERY BUILDER)          -->
+        <!-- ============================================================== -->
+        <section id="tab-pro-search" class="tab-pane" role="tabpanel" aria-labelledby="btn-tab-pro-search" hidden>
+            <div class="pro-search-panel">
+                <div class="pro-presets-row">
+                    <span class="pro-presets-title">
+                        <i class="fa-solid fa-bolt" style="color: #eab308;"></i> B&uacute;squedas R&aacute;pidas:
+                    </span>
+                    <button type="button" class="pro-preset-btn" data-preset="gangas_sub23">
+                        <i class="fa-solid fa-gem"></i> Gangas Sub-23
+                    </button>
+                    <button type="button" class="pro-preset-btn" data-preset="centrales_muro">
+                        <i class="fa-solid fa-shield-halved"></i> Centrales Muro (TK &ge; 8)
+                    </button>
+                    <button type="button" class="pro-preset-btn" data-preset="francotiradores">
+                        <i class="fa-solid fa-bullseye"></i> Francotiradores (SH &ge; 8)
+                    </button>
+                    <button type="button" class="pro-preset-btn" data-preset="cerebros_pase">
+                        <i class="fa-solid fa-brain"></i> Cerebros (PS &ge; 8)
+                    </button>
+                    <button type="button" class="pro-preset-btn" data-preset="porteros_muro">
+                        <i class="fa-solid fa-hands-clapping"></i> Porteros Muro (ST &ge; 8)
+                    </button>
+                </div>
+
+                <!-- SLIDERS DE ATRIBUTOS -->
+                <div class="pro-sliders-grid">
+                    <div class="pro-slider-card">
+                        <div class="pro-slider-header">
+                            <span class="pro-slider-label">M&iacute;nimo St (Porter&iacute;a)</span>
+                            <span class="pro-slider-badge" id="val-slider-st">1</span>
+                        </div>
+                        <input type="range" class="pro-range-input" id="slider-st" min="1" max="12" value="1" aria-label="M&iacute;nimo Porter&iacute;a ST" oninput="actualizarSliderDisplay('st', this.value)">
+                    </div>
+
+                    <div class="pro-slider-card">
+                        <div class="pro-slider-header">
+                            <span class="pro-slider-label">M&iacute;nimo Tk (Defensa)</span>
+                            <span class="pro-slider-badge" id="val-slider-tk">1</span>
+                        </div>
+                        <input type="range" class="pro-range-input" id="slider-tk" min="1" max="12" value="1" aria-label="M&iacute;nimo Defensa TK" oninput="actualizarSliderDisplay('tk', this.value)">
+                    </div>
+
+                    <div class="pro-slider-card">
+                        <div class="pro-slider-header">
+                            <span class="pro-slider-label">M&iacute;nimo Ps (Pase)</span>
+                            <span class="pro-slider-badge" id="val-slider-ps">1</span>
+                        </div>
+                        <input type="range" class="pro-range-input" id="slider-ps" min="1" max="13" value="1" aria-label="M&iacute;nimo Pase PS" oninput="actualizarSliderDisplay('ps', this.value)">
+                    </div>
+
+                    <div class="pro-slider-card">
+                        <div class="pro-slider-header">
+                            <span class="pro-slider-label">M&iacute;nimo Sh (Remate)</span>
+                            <span class="pro-slider-badge" id="val-slider-sh">1</span>
+                        </div>
+                        <input type="range" class="pro-range-input" id="slider-sh" min="1" max="13" value="1" aria-label="M&iacute;nimo Remate SH" oninput="actualizarSliderDisplay('sh', this.value)">
+                    </div>
+                </div>
+
+                <!-- FILTROS COMPLEMENTARIOS -->
+                <div class="pro-filters-grid">
+                    <div class="pro-field-group">
+                        <label for="pro-filter-pos" class="pro-field-label">Posici&oacute;n</label>
+                        <select class="pro-field-select" id="pro-filter-pos" onchange="ejecutarBusquedaParametrica()">
+                            <option value="">Todas las posiciones</option>
+                            <option value="GK">Porteros (GK)</option>
+                            <option value="DEF">Defensas (DF/DM)</option>
+                            <option value="MED">Centrocampistas (MF/AM)</option>
+                            <option value="FW">Delanteros (FW)</option>
+                        </select>
+                    </div>
+
+                    <div class="pro-field-group">
+                        <label for="pro-filter-div" class="pro-field-label">Divisi&oacute;n</label>
+                        <select class="pro-field-select" id="pro-filter-div" onchange="ejecutarBusquedaParametrica()">
+                            <option value="">Todas las Divisiones</option>
+                            <option value="primera">1&ordf; Divisi&oacute;n</option>
+                            <option value="segunda">2&ordf; Divisi&oacute;n</option>
+                        </select>
+                    </div>
+
+                    <div class="pro-field-group">
+                        <label for="pro-filter-edad" class="pro-field-label">Edad M&aacute;xima</label>
+                        <select class="pro-field-select" id="pro-filter-edad" onchange="ejecutarBusquedaParametrica()">
+                            <option value="45">Cualquier edad</option>
+                            <option value="21">Sub-21 (&le; 21 a&ntilde;os)</option>
+                            <option value="23">Sub-23 (&le; 23 a&ntilde;os)</option>
+                            <option value="26">J&oacute;venes (&le; 26 a&ntilde;os)</option>
+                            <option value="29">Prime (&le; 29 a&ntilde;os)</option>
+                            <option value="32">Veteranos (&le; 32 a&ntilde;os)</option>
+                        </select>
+                    </div>
+
+                    <div class="pro-field-group">
+                        <label for="pro-filter-salario" class="pro-field-label">Salario Tope</label>
+                        <select class="pro-field-select" id="pro-filter-salario" onchange="ejecutarBusquedaParametrica()">
+                            <option value="">Sin l&iacute;mite salarial</option>
+                            <option value="1.5">&le; 1.5 M&euro;/a&ntilde;o (Low-cost)</option>
+                            <option value="2.5">&le; 2.5 M&euro;/a&ntilde;o</option>
+                            <option value="3.5">&le; 3.5 M&euro;/a&ntilde;o (Tope Gangas)</option>
+                            <option value="5.0">&le; 5.0 M&euro;/a&ntilde;o</option>
+                            <option value="7.0">&le; 7.0 M&euro;/a&ntilde;o</option>
+                        </select>
+                    </div>
+
+                    <div class="pro-field-group">
+                        <label for="pro-filter-cuad" class="pro-field-label">Oportunidad / Cuadrante</label>
+                        <select class="pro-field-select" id="pro-filter-cuad" onchange="ejecutarBusquedaParametrica()">
+                            <option value="">Todas las oportunidades</option>
+                            <option value="ganga">Ganga de Mercado</option>
+                            <option value="inversion">Inversi&oacute;n Rentable</option>
+                            <option value="crack">Crack Consolidado</option>
+                            <option value="rotacion">Fondo de Armario / Rotaci&oacute;n</option>
+                        </select>
+                    </div>
+
+                    <div class="pro-field-group">
+                        <label for="pro-filter-order" class="pro-field-label">Ordenar Por</label>
+                        <select class="pro-field-select" id="pro-filter-order" onchange="ejecutarBusquedaParametrica()">
+                            <option value="ovr">Mayor Overall (OVR)</option>
+                            <option value="valor_mercado">Mayor Valor de Mercado</option>
+                            <option value="ratio">Mayor Eficiencia (ROI)</option>
+                            <option value="potencial">Mayor Potencial</option>
+                            <option value="salario">Menor Salario Anual</option>
+                            <option value="age">Menor Edad (Juventud)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pro-actions-bar">
+                    <div class="pro-action-note">
+                        <i class="fa-solid fa-circle-info"></i> B&uacute;squeda instant&aacute;nea en el cat&aacute;logo oficial {{ site_name }} (m&aacute;x. 60 resultados).
+                    </div>
+                    <div class="pro-action-btns">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetFiltrosPro()">
+                            <i class="fa-solid fa-rotate-left"></i> Restablecer Filtros
+                        </button>
+                        <button type="button" id="btn-export-pro-csv" class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="ejecutarBusquedaParametrica()">
+                            <i class="fa-solid fa-magnifying-glass"></i> Buscar Jugadores
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pro-table-wrapper">
+                <div class="pro-table-top">
+                    <h3 class="card-title">
+                        <i class="fa-solid fa-table-list" style="color: var(--scout-accent);"></i>
+                        Resultados del Buscador Param&eacute;trico
+                    </h3>
+                    <span id="pro-search-count-badge" class="pro-count-pill">Listo para filtrar</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="tabla-pro-search">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Jugador</th>
+                                <th>Pos</th>
+                                <th>Edad</th>
+                                <th>Stats (ST-TK-PS-SH)</th>
+                                <th>OVR / Techo</th>
+                                <th>Potencial</th>
+                                <th>Valor M.</th>
+                                <th>Salario</th>
+                                <th>Oportunidad</th>
+                                <th style="text-align: right;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-pro-search-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 5: COMPARADOR CARA A CARA (HEAD-TO-HEAD)                   -->
+        <!-- ============================================================== -->
+        <section id="tab-h2h-comparator" class="tab-pane" role="tabpanel" aria-labelledby="btn-tab-h2h" hidden>
+            <div class="h2h-control-bar">
+                <div class="h2h-select-player-wrap">
+                    <label for="h2h-select-a" class="h2h-corner-label h2h-corner-label--a">
+                        <i class="fa-solid fa-user-shield"></i> Rinc&oacute;n A (Jugador Principal)
+                    </label>
+                    <input type="text" id="h2h-search-a" class="h2h-filter-input" placeholder="Filtrar Rinc&oacute;n A por nombre o club..." aria-label="Filtrar opciones del Jugador A">
+                    <select id="h2h-select-a" class="h2h-select-player" onchange="ejecutarComparacionH2H()"></select>
+                </div>
+
+                <div class="h2h-center-actions">
+                    <div class="h2h-vs-badge">VS</div>
+                    <button type="button" id="btn-h2h-swap" class="btn btn-outline btn-sm" onclick="intercambiarJugadoresH2H()" title="Intercambiar A y B">
+                        <i class="fa-solid fa-arrows-left-right"></i> Intercambiar
+                    </button>
+                </div>
+
+                <div class="h2h-select-player-wrap">
+                    <label for="h2h-select-b" class="h2h-corner-label h2h-corner-label--b">
+                        <i class="fa-solid fa-user-plus"></i> Rinc&oacute;n B (Alternativa / Fichaje)
+                    </label>
+                    <input type="text" id="h2h-search-b" class="h2h-filter-input" placeholder="Filtrar Rinc&oacute;n B por nombre o club..." aria-label="Filtrar opciones del Jugador B">
+                    <select id="h2h-select-b" class="h2h-select-player" onchange="ejecutarComparacionH2H()"></select>
+                </div>
+            </div>
+
+            <div class="h2h-battle-grid">
+                <!-- CARD JUGADOR A -->
+                <article class="h2h-player-card player-a" id="h2h-card-a">
+                    <div>
+                        <div class="h2h-card-head">
+                            <span class="h2h-tag h2h-tag--a">Futbolista A</span>
+                            <div class="ovr-badge" id="h2h-a-ovr">--</div>
+                        </div>
+
+                        <div class="h2h-identity-row">
+                            <img id="h2h-a-foto" src="{{ default_avatar_svg }}" data-fallback="avatar" class="h2h-avatar h2h-avatar--a" alt="Jugador A">
+                            <div>
+                                <h3 id="h2h-a-nombre" class="h2h-player-name">--</h3>
+                                <div id="h2h-a-meta" class="h2h-player-meta">--</div>
+                            </div>
+                        </div>
+
+                        <div class="h2h-stats-strip">
+                            <div><div class="h2h-stat-k">ST</div><strong id="h2h-a-st">--</strong></div>
+                            <div><div class="h2h-stat-k">TK</div><strong id="h2h-a-tk">--</strong></div>
+                            <div><div class="h2h-stat-k">PS</div><strong id="h2h-a-ps">--</strong></div>
+                            <div><div class="h2h-stat-k">SH</div><strong id="h2h-a-sh">--</strong></div>
+                        </div>
+
+                        <div class="h2h-kpi-rows">
+                            <div class="h2h-kpi-line"><span>Valor de Mercado</span><strong id="h2h-a-val" class="num-mono" style="color: #4f46e5;">--</strong></div>
+                            <div class="h2h-kpi-line"><span>Salario Anual</span><strong id="h2h-a-sal" class="num-mono">--</strong></div>
+                            <div class="h2h-kpi-line"><span>Eficiencia ROI</span><strong id="h2h-a-roi" class="num-mono" style="color: #059669;">--</strong></div>
+                            <div class="h2h-kpi-line"><span>Potencial</span><strong id="h2h-a-pot" class="num-mono" style="color: #7c3aed;">--</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="h2h-card-footer">
+                        <button type="button" class="btn btn-outline btn-sm" id="h2h-btn-clonar-a">
+                            <i class="fa-solid fa-crosshairs"></i> Clonar como Objetivo
+                        </button>
+                    </div>
+                </article>
+
+                <!-- RADAR DUAL CENTRAL -->
+                <div class="h2h-radar-card">
+                    <h3 class="h2h-radar-title">Superposici&oacute;n de Pol&iacute;gonos T&aacute;cticos</h3>
+                    <div class="h2h-radar-canvas-box">
+                        <canvas id="h2hRadarChart" aria-label="Radar comparativo jugador A vs jugador B"></canvas>
+                    </div>
+                    <div class="h2h-radar-legend">
+                        <span style="color: #4f46e5;"><i class="fa-solid fa-square"></i> <span id="h2h-legend-a">Jugador A</span></span>
+                        <span style="color: #059669;"><i class="fa-solid fa-square"></i> <span id="h2h-legend-b">Jugador B</span></span>
+                    </div>
+                </div>
+
+                <!-- CARD JUGADOR B -->
+                <article class="h2h-player-card player-b" id="h2h-card-b">
+                    <div>
+                        <div class="h2h-card-head">
+                            <span class="h2h-tag h2h-tag--b">Futbolista B</span>
+                            <div class="ovr-badge ovr-badge--b" id="h2h-b-ovr">--</div>
+                        </div>
+
+                        <div class="h2h-identity-row">
+                            <img id="h2h-b-foto" src="{{ default_avatar_svg }}" data-fallback="avatar" class="h2h-avatar h2h-avatar--b" alt="Jugador B">
+                            <div>
+                                <h3 id="h2h-b-nombre" class="h2h-player-name">--</h3>
+                                <div id="h2h-b-meta" class="h2h-player-meta">--</div>
+                            </div>
+                        </div>
+
+                        <div class="h2h-stats-strip">
+                            <div><div class="h2h-stat-k">ST</div><strong id="h2h-b-st">--</strong></div>
+                            <div><div class="h2h-stat-k">TK</div><strong id="h2h-b-tk">--</strong></div>
+                            <div><div class="h2h-stat-k">PS</div><strong id="h2h-b-ps">--</strong></div>
+                            <div><div class="h2h-stat-k">SH</div><strong id="h2h-b-sh">--</strong></div>
+                        </div>
+
+                        <div class="h2h-kpi-rows">
+                            <div class="h2h-kpi-line"><span>Valor de Mercado</span><strong id="h2h-b-val" class="num-mono" style="color: #059669;">--</strong></div>
+                            <div class="h2h-kpi-line"><span>Salario Anual</span><strong id="h2h-b-sal" class="num-mono">--</strong></div>
+                            <div class="h2h-kpi-line"><span>Eficiencia ROI</span><strong id="h2h-b-roi" class="num-mono" style="color: #059669;">--</strong></div>
+                            <div class="h2h-kpi-line"><span>Potencial</span><strong id="h2h-b-pot" class="num-mono" style="color: #7c3aed;">--</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="h2h-card-footer">
+                        <button type="button" class="btn btn-outline btn-sm" id="h2h-btn-clonar-b">
+                            <i class="fa-solid fa-crosshairs"></i> Clonar como Objetivo
+                        </button>
+                    </div>
+                </article>
+            </div>
+
+            <!-- VEREDICTO DE SCOUTING -->
+            <div class="h2h-verdict-card">
+                <h3 class="card-title" style="margin-bottom: 14px;">
+                    <i class="fa-solid fa-gavel" style="color: var(--scout-accent);"></i>
+                    Dictamen T&eacute;cnico de la Direcci&oacute;n Deportiva
+                </h3>
+
+                <div class="h2h-verdict-grid">
+                    <div class="h2h-verdict-item">
+                        <div class="h2h-verdict-k"><i class="fa-solid fa-trophy" style="color: #eab308;"></i> Ventaja Deportiva</div>
+                        <strong id="h2h-ver-dep-nom" class="h2h-verdict-winner">--</strong>
+                        <div id="h2h-ver-dep-desc" class="h2h-verdict-desc">--</div>
+                    </div>
+                    <div class="h2h-verdict-item">
+                        <div class="h2h-verdict-k"><i class="fa-solid fa-coins" style="color: #059669;"></i> Ventaja Econ&oacute;mica</div>
+                        <strong id="h2h-ver-eco-nom" class="h2h-verdict-winner" style="color: #059669;">--</strong>
+                        <div id="h2h-ver-eco-desc" class="h2h-verdict-desc">--</div>
+                    </div>
+                    <div class="h2h-verdict-item">
+                        <div class="h2h-verdict-k"><i class="fa-solid fa-wand-magic-sparkles" style="color: #7c3aed;"></i> Ventaja de Futuro</div>
+                        <strong id="h2h-ver-gen-nom" class="h2h-verdict-winner" style="color: #7c3aed;">--</strong>
+                        <div id="h2h-ver-gen-desc" class="h2h-verdict-desc">--</div>
+                    </div>
+                </div>
+
+                <div id="h2h-ver-dictamen" class="h2h-dictamen-banner">--</div>
+            </div>
+
+            <!-- MATRIZ DIFERENCIAL -->
+            <div class="h2h-diff-card">
+                <div class="h2h-diff-head">
+                    <h3 class="card-title">
+                        <i class="fa-solid fa-table-columns" style="color: var(--scout-accent);"></i>
+                        Matriz Diferencial Detallada
+                    </h3>
+                    <span class="card-subtitle" style="margin: 0;">El sombreado resalta la ventaja estad&iacute;stica en cada m&eacute;trica.</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="h2h-diff-table" id="tabla-h2h-diferencial">
+                        <thead>
+                            <tr>
+                                <th style="width: 26%;">Atributo / M&eacute;trica</th>
+                                <th style="width: 28%; color: #4f46e5;" id="th-h2h-name-a">Jugador A</th>
+                                <th style="width: 18%; text-align: center;">Diferencial (&Delta;)</th>
+                                <th style="width: 28%; color: #059669;" id="th-h2h-name-b">Jugador B</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-h2h-diff"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODAL: PROYECTOR DE TECHO SUB-23 -->
+        <div id="modal-proyeccion-sub23" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="m-proy-nombre" aria-hidden="true" onclick="cerrarModalProyeccion(event)">
+            <div class="modal-card" onclick="event.stopPropagation()">
+                <div class="modal-head">
+                    <div class="modal-head-player">
+                        <img id="m-proy-foto" src="{{ default_avatar_svg }}" data-fallback="avatar" class="modal-avatar" alt="Jugador Sub-23">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <h2 id="m-proy-nombre" class="modal-player-name">--</h2>
+                                <span id="m-proy-flag"></span>
+                            </div>
+                            <div class="modal-player-sub">
+                                <img id="m-proy-escudo" src="/static/escudos/default.png" data-fallback="crest" class="club-crest" alt="">
+                                <span id="m-proy-equipo"></span> &bull;
+                                <span id="m-proy-pos" style="font-weight: 800; color: #0284c7;"></span> &bull;
+                                <span id="m-proy-edad"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="modal-close-btn" aria-label="Cerrar detalle de proyecci&oacute;n" onclick="cerrarModalProyeccion()">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="modal-curve-box">
+                    <div class="modal-curve-top">
+                        <span class="target-proy-title">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Curva de Maduraci&oacute;n Biol&oacute;gica
+                        </span>
+                        <span id="m-proy-arquetipo" class="badge-tag"></span>
+                    </div>
+
+                    <div class="modal-curve-steps">
+                        <div>
+                            <div class="modal-step-lbl">ACTUAL</div>
+                            <div id="m-proy-ovr-curr" class="modal-step-val">--</div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right" style="color: #a78bfa; font-size: 1.05rem;"></i>
+                        <div>
+                            <div class="modal-step-lbl" style="color: #6d28d9;">A 2 TEMPORADAS</div>
+                            <div id="m-proy-ovr-2t" class="modal-step-val" style="color: #7c3aed;">--</div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right" style="color: #a78bfa; font-size: 1.05rem;"></i>
+                        <div>
+                            <div class="modal-step-lbl" style="color: #059669;">TECHO PRIME (<span id="m-proy-edad-prime">--</span>)</div>
+                            <div id="m-proy-ovr-techo" class="modal-step-val" style="color: #059669; font-size: 1.85rem;">--</div>
+                        </div>
+                    </div>
+
+                    <div class="proy-progress-bar proy-progress-bar--lg">
+                        <div id="m-proy-bar" class="proy-progress-fill" style="width: 75%;"></div>
+                    </div>
+                    <div class="modal-curve-meta">
+                        <span>Margen de crecimiento total: <strong id="m-proy-delta-txt">--</strong></span>
+                        <span>Certeza Scout: <strong id="m-proy-certeza">--</strong></span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 style="font-size: 0.82rem; font-weight: 800; color: var(--scout-muted); text-transform: uppercase; margin: 0 0 10px;">
+                        <i class="fa-solid fa-sliders"></i> Proyecci&oacute;n de Atributos Espec&iacute;ficos
+                    </h4>
+                    <div class="modal-attrs-grid">
+                        <div class="modal-attr-card">
+                            <span class="modal-attr-k">PORTER&Iacute;A (ST)</span>
+                            <div class="modal-attr-v"><span id="m-stat-st-curr">--</span> &rarr; <strong id="m-stat-st-techo" style="color: #4f46e5;">--</strong></div>
+                        </div>
+                        <div class="modal-attr-card">
+                            <span class="modal-attr-k">ENTRADA (TK)</span>
+                            <div class="modal-attr-v"><span id="m-stat-tk-curr">--</span> &rarr; <strong id="m-stat-tk-techo" style="color: #0284c7;">--</strong></div>
+                        </div>
+                        <div class="modal-attr-card">
+                            <span class="modal-attr-k">PASE (PS)</span>
+                            <div class="modal-attr-v"><span id="m-stat-ps-curr">--</span> &rarr; <strong id="m-stat-ps-techo" style="color: #10b981;">--</strong></div>
+                        </div>
+                        <div class="modal-attr-card">
+                            <span class="modal-attr-k">REMATE (SH)</span>
+                            <div class="modal-attr-v"><span id="m-stat-sh-curr">--</span> &rarr; <strong id="m-stat-sh-techo" style="color: #f59e0b;">--</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-finance-box">
+                    <div class="modal-finance-head">
+                        <span style="font-size: 0.78rem; font-weight: 800; color: #166534; text-transform: uppercase;">
+                            <i class="fa-solid fa-sack-dollar"></i> Revalorizaci&oacute;n Patrimonial Proyectada
+                        </span>
+                        <span id="m-proy-roi-mult" class="badge-tag badge-ahorro num-mono">--</span>
+                    </div>
+                    <div class="modal-finance-grid">
+                        <div>
+                            <span style="font-size: 0.78rem; color: var(--scout-muted);">Valor Actual:</span>
+                            <strong id="m-proy-val-curr" class="num-mono" style="font-size: 1.08rem;">--</strong>
+                        </div>
+                        <i class="fa-solid fa-arrow-right" style="color: #22c55e;"></i>
+                        <div>
+                            <span style="font-size: 0.78rem; color: var(--scout-muted);">Valor en Prime:</span>
+                            <strong id="m-proy-val-techo" class="num-mono" style="font-size: 1.2rem; color: #15803d;">--</strong>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.78rem; color: var(--scout-muted);">Plusval&iacute;a:</span>
+                            <strong id="m-proy-plusvalia" class="num-mono" style="font-size: 1.2rem; color: #16a34a;">--</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="cerrarModalProyeccion()">Cerrar</button>
+                    <button type="button" class="btn btn-primary" id="m-btn-clonar-target" onclick="clonarDesdeModalProyeccion()">
+                        <i class="fa-solid fa-crosshairs"></i> Buscar Sustitutos en Lookalike Finder
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="scout-toast-container" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- BOOTSTRAP JSON COMPACTO -->
+        <script id="scout-bootstrap-data" type="application/json">{{ {'targetPlayer': (target_jugador if target_jugador else none), 'initialClones': (clones_data.clones if (clones_data and clones_data.clones) else []), 'todosLosJugadores': (jugadores_selector if jugadores_selector else [])}|tojson }}</script>
+    </main>
+
+    {% include '_footer.html' %}
+
+</body>
+</html>

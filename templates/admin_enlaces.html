@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuentes Externas (Foroactivo / Dropbox) - {{ site_name }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --bg: #f1f5f9; --surface: #fff; --primary: #0f172a; --accent: #e11d48; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .navbar { background: var(--primary); color: #fff; padding: 16px 0; border-bottom: 4px solid var(--accent); margin-bottom: 28px; }
+        .nav-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font-weight: 900; font-size: 1.15rem; text-transform: uppercase; }
+        .logo-badge { width: 40px; height: 40px; border-radius: 9px; background: var(--accent); display: flex; align-items: center; justify-content: center; }
+        .logo span { color: var(--accent); }
+        .btn-nav { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; text-decoration: none; color: #e2e8f0; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); }
+        .btn-nav:hover { background: rgba(255,255,255,0.18); color: #fff; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; margin-bottom: 22px; box-shadow: 0 8px 20px -10px rgba(15,23,42,0.08); }
+        .card h3 { font-size: 1.08rem; font-weight: 900; margin-bottom: 6px; }
+        .card-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+        .field label { display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: #475569; margin-bottom: 5px; }
+        .field input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.86rem; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+        th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+        th { font-size: 0.74rem; text-transform: uppercase; color: #475569; font-weight: 800; }
+        td input { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.82rem; }
+        .btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 12px; border: none; background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; font-family: inherit; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+        .btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--primary); font-family: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+        .feedback { display: none; padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 0.86rem; margin-bottom: 18px; }
+        .feedback.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+        .feedback.err { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-row">
+            <a href="/admin" class="logo">
+                <div class="logo-badge"><i class="fa-solid fa-link"></i></div>
+                <div>{{ site_brand_first }} <span>Admin</span></div>
+            </a>
+            <div style="display:flex; gap:10px;">
+                <a href="/admin" class="btn-nav"><i class="fa-solid fa-arrow-left"></i> Volver al Panel Admin</a>
+                <a href="/inicio" class="btn-nav"><i class="fa-solid fa-globe"></i> Portal Público</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="feedback" class="feedback"></div>
+
+        <div class="card">
+            <h3><i class="fa-solid fa-globe" style="color:var(--accent);"></i> Foro Base y Calendarios Gesliga</h3>
+            <p class="card-sub">Configura aquí los enlaces externos de tu propia liga. Esta configuración se guarda en <code>data/forum_sources.json</code> (ignorado por Git para mantener privados tus enlaces).</p>
+            <div class="grid-2">
+                <div class="field">
+                    <label>URL Base del Foro (ej. Foroactivo)</label>
+                    <input type="url" id="forumBaseUrl" placeholder="https://tu-liga.foroactivo.com" value="{{ sources.forum_base_url }}">
+                </div>
+                <div class="field">
+                    <label>Gesliga — 1ª División (Opcional)</label>
+                    <input type="url" id="gesligaPrimera" placeholder="https://gesliga.com/Calendario.aspx?Liga=..." value="{{ sources.gesliga_urls.Primera }}">
+                </div>
+                <div class="field">
+                    <label>Gesliga — 2ª División (Opcional)</label>
+                    <input type="url" id="gesligaSegunda" placeholder="https://gesliga.com/Calendario.aspx?Liga=..." value="{{ sources.gesliga_urls.Segunda }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fa-solid fa-trophy" style="color:#d97706;"></i> Subforos de Resultados por Competición</h3>
+            <p class="card-sub">Indica la URL completa del subforo de resultados para habilitar la sincronización directa desde el foro.</p>
+            <div class="grid-2">
+                {% for slug, info in subforos.items() %}
+                <div class="field">
+                    <label>{{ info.nombre }} ({{ slug }})</label>
+                    <input type="url" data-subforo="{{ slug }}" placeholder="https://tu-liga.foroactivo.com/f1-resultados" value="{{ info.subforo_url }}">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                <div>
+                    <h3><i class="fa-solid fa-cloud-arrow-down" style="color:#0284c7;"></i> Enlaces por Club (Dropbox / Hilo de Plantilla / Presupuestos)</h3>
+                    <p class="card-sub" style="margin-bottom:0;">Asocia a cada código de club sus rutas del foro o enlace directo de descarga <code>.txt</code> en Dropbox.</p>
+                </div>
+                <button type="button" class="btn-secondary" id="btnAddClubRow"><i class="fa-solid fa-plus"></i> Añadir Código Manual</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:90px;">Código</th>
+                            <th>Enlace Directo Dropbox (.txt)</th>
+                            <th>Hilo Plantilla (ruta /t...)</th>
+                            <th>Hilo Presupuesto (ruta /t...)</th>
+                            <th>Subforo Club (ruta /f...)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clubsLinksBody">
+                        {% for row in club_rows %}
+                        <tr data-link-row>
+                            <td><input type="text" data-k="codigo" value="{{ row.codigo }}" placeholder="cod" maxlength="6"></td>
+                            <td><input type="url" data-k="dropbox" value="{{ row.dropbox }}" placeholder="https://dl.dropbox.com/..."></td>
+                            <td><input type="text" data-k="hilo" value="{{ row.hilo }}" placeholder="/t123-nombre-club"></td>
+                            <td><input type="text" data-k="presupuesto" value="{{ row.presupuesto }}" placeholder="/t456-presupuesto"></td>
+                            <td><input type="text" data-k="subforo" value="{{ row.subforo }}" placeholder="/f10-club"></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 48px; display:flex; justify-content:flex-end;">
+            <button type="button" class="btn-primary" id="btnSaveSources"><i class="fa-solid fa-floppy-disk"></i> Guardar Configuración de Enlaces</button>
+        </div>
+    </div>
+
+    <script>
+        function showMsg(msg, ok = true) {
+            const el = document.getElementById('feedback');
+            el.textContent = msg;
+            el.className = 'feedback ' + (ok ? 'ok' : 'err');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('btnAddClubRow').addEventListener('click', () => {
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-link-row', '');
+            tr.innerHTML = `
+                <td><input type="text" data-k="codigo" placeholder="cod" maxlength="6"></td>
+                <td><input type="url" data-k="dropbox" placeholder="https://dl.dropbox.com/..."></td>
+                <td><input type="text" data-k="hilo" placeholder="/t123-nombre-club"></td>
+                <td><input type="text" data-k="presupuesto" placeholder="/t456-presupuesto"></td>
+                <td><input type="text" data-k="subforo" placeholder="/f10-club"></td>
+            `;
+            document.getElementById('clubsLinksBody').appendChild(tr);
+        });
+
+        document.getElementById('btnSaveSources').addEventListener('click', async () => {
+            const resultados_subforos = {};
+            document.querySelectorAll('[data-subforo]').forEach(inp => {
+                resultados_subforos[inp.dataset.subforo] = inp.value.trim();
+            });
+
+            const equipos_dropbox_urls = {};
+            const equipos_foro_hilos = {};
+            const presupuestos_foro_hilos = {};
+            const subforos_clubes = {};
+
+            document.querySelectorAll('tr[data-link-row]').forEach(tr => {
+                const cod = (tr.querySelector('[data-k="codigo"]').value || '').trim().toLowerCase();
+                if (!cod) return;
+                const dbx = tr.querySelector('[data-k="dropbox"]').value.trim();
+                const hilo = tr.querySelector('[data-k="hilo"]').value.trim();
+                const pres = tr.querySelector('[data-k="presupuesto"]').value.trim();
+                const sf = tr.querySelector('[data-k="subforo"]').value.trim();
+                if (dbx) equipos_dropbox_urls[cod] = dbx;
+                if (hilo) equipos_foro_hilos[cod] = hilo;
+                if (pres) presupuestos_foro_hilos[cod] = pres;
+                if (sf) subforos_clubes[cod] = sf;
+            });
+
+            const payload = {
+                forum_base_url: document.getElementById('forumBaseUrl').value.trim(),
+                gesliga_urls: {
+                    Primera: document.getElementById('gesligaPrimera').value.trim(),
+                    Segunda: document.getElementById('gesligaSegunda').value.trim(),
+                },
+                resultados_subforos,
+                equipos_dropbox_urls,
+                equipos_foro_hilos,
+                presupuestos_foro_hilos,
+                subforos_clubes,
+            };
+
+            const res = await fetch('/api/admin/forum-sources', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (!res.ok) return showMsg(data.error || 'Error guardando enlaces.', false);
+            showMsg(data.mensaje || 'Enlaces guardados correctamente.', true);
+        });
+    </script>
+</body>
+</html>

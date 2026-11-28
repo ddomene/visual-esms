@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copa Federación — Sitio Oficial de la Competición | {{ site_name }}</title>
+    <!-- Visual ESMS favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon-192x192.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #0284c7;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gold: #fbbf24;
+            --silver: #94a3b8;
+            
+            /* Copa Federación Theme Colors */
+            --fed-main: #0284c7;
+            --fed-bright: #38bdf8;
+            --fed-dark: #0369a1;
+            --fed-deep: #0c4a6e;
+            --fed-light: #e0f2fe;
+            --fed-left: #10b981;
+            --fed-right: #f59e0b;
+            --fed-final: #fbbf24;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1680px;
+            width: 96%;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .navbar .container,
+        .teams-ticker-zone .container,
+        .footer .container {
+            max-width: 1400px;
+            width: 100%;
+            padding: 0 24px;
+        }
+
+        /* =========================================================
+           NAVBAR Y TICKER SUPERIOR (INTACTOS)
+           ========================================================= */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 0;
+            border-bottom: 4px solid var(--fed-main);
+        }
+        
+        .nav-container { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        
+        .logo-area { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            text-decoration: none; 
+            color: white; 
+        }
+        
+        .logo-icon {
+            background-color: var(--fed-main);
+            color: white;
+            width: 40px; 
+            height: 40px;
+            border-radius: 8px;
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-size: 1.25rem; 
+            font-weight: 800;
+        }
+        
+        .logo-text { 
+            font-size: 1.15rem; 
+            font-weight: 800; 
+            text-transform: uppercase; 
+        }
+        
+        .logo-text span { color: var(--fed-main); }
+
+        .teams-ticker-zone {
+            background-color: var(--primary); 
+            padding: 4px 0 16px 0; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+        
+        .ticker-row + .ticker-row {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+            margin-top: 4px;
+        }
+
+        .ticker-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            background-color: var(--fed-main);
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-row.segunda-row .ticker-label {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+        }
+
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            padding: 2px 0;
+            display: flex;
+        }
+
+        .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            animation: scrollTicker 45s linear infinite;
+        }
+
+        .ticker-team-card {
+            display: inline-block;
+            margin: 0 5px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .ticker-team-card:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        .mini-shield {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 5px;
+        }
+
+        .mini-shield.div-1 { border: 2px solid #fbbf24; }
+        .mini-shield.div-2 { border: 2px solid #94a3b8; }
+
+        .mini-shield img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        @keyframes scrollTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* =========================================================
+           HERO BANNER OFICIAL DE LA COPA FEDERACIÓN
+           ========================================================= */
+        .tournament-hero {
+            margin: 28px 0;
+            background:
+                radial-gradient(circle at 85% 25%, rgba(56, 189, 248, 0.26) 0%, transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.22) 0%, transparent 50%),
+                linear-gradient(135deg, #082f49 0%, #0f172a 55%, #064e3b 100%);
+            border-radius: 22px;
+            padding: 36px 42px 28px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 20px 40px -15px rgba(8, 47, 73, 0.45);
+            position: relative;
+            overflow: hidden;
+            color: #ffffff;
+        }
+
+        .hero-top-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .hero-badges-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(2, 132, 199, 0.28);
+            color: #7dd3fc;
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+        }
+
+        .header-badge.secondary {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.8px;
+            margin-bottom: 8px;
+            line-height: 1.1;
+        }
+
+        .page-subtitle {
+            color: #cbd5e1;
+            font-size: 0.98rem;
+            max-width: 680px;
+            line-height: 1.55;
+        }
+
+        .hero-kpis-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 22px;
+            max-width: 740px;
+        }
+
+        .hero-kpi-box {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 10px 14px;
+            backdrop-filter: blur(6px);
+        }
+
+        .hero-kpi-val {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #38bdf8;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hero-kpi-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #94a3b8;
+            letter-spacing: 0.4px;
+            margin-top: 3px;
+        }
+
+        .header-trophy-showcase {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(15, 23, 42, 0.45) 70%);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 20px;
+            padding: 18px 28px;
+            box-shadow: inset 0 0 24px rgba(2, 132, 199, 0.15);
+        }
+
+        .header-trophy-showcase img {
+            width: 108px;
+            height: 128px;
+            object-fit: contain;
+            filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.55));
+            transition: transform 0.3s ease;
+        }
+
+        .header-trophy-showcase:hover img {
+            transform: scale(1.06) translateY(-3px);
+        }
+
+        .trophy-caption {
+            margin-top: 8px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #7dd3fc;
+        }
+
+        /* Stepper de Fases en el Hero */
+        .tournament-roadmap {
+            margin-top: 26px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .roadmap-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .roadmap-step.active {
+            background: rgba(2, 132, 199, 0.24);
+            border-color: rgba(56, 189, 248, 0.55);
+        }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        .roadmap-step.active .step-icon {
+            background: var(--fed-main);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+        }
+
+        .step-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .step-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .step-sub {
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 992px) {
+            .hero-top-grid { grid-template-columns: 1fr; }
+            .hero-kpis-row { grid-template-columns: repeat(2, 1fr); }
+            .tournament-roadmap { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* =========================================================
+           NAVEGACIÓN PRINCIPAL ENTRE LAS 4 FASES DEL TORNEO
+           ========================================================= */
+        .phase-nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 26px;
+            background: #ffffff;
+            padding: 8px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+            overflow-x: auto;
+        }
+
+        .phase-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 11px 20px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .phase-tab-btn i { font-size: 0.98rem; }
+
+        .phase-tab-btn:hover {
+            background-color: #f8fafc;
+            color: var(--primary);
+        }
+
+        .phase-tab-btn.active {
+            background: linear-gradient(135deg, var(--fed-main), var(--fed-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+        }
+
+        /* =========================================================
+           1. CUADRO ELIMINATORIO ARENA (7 COLUMNAS +20% ANCHO SIN SCROLL)
+           ========================================================= */
+        .bracket-wrapper {
+            background:
+                radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #0b1120 0%, #0f172a 55%, #131c31 100%);
+            border: 1px solid #1e293b;
+            border-radius: 22px;
+            padding: 26px 22px 32px;
+            margin-bottom: 36px;
+            box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.45);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bracket-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .bracket-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bracket-title-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(2, 132, 199, 0.22);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .bracket-title {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .bracket-subtitle {
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+
+        .bracket-legend {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .legend-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 5px 11px;
+            border-radius: 999px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .bracket-container {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 0.98fr) minmax(0, 0.95fr) minmax(200px, 1.15fr) minmax(0, 0.95fr) minmax(0, 0.98fr) minmax(0, 1fr);
+            column-gap: 24px;
+            align-items: stretch;
+            width: 100%;
+            min-width: 0;
+            height: 620px;
+            padding-top: 38px;
+            position: relative;
+        }
+
+        .bracket-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            width: 100%;
+            min-width: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .bracket-col.col-center {
+            justify-content: center;
+            width: 100%;
+            min-width: 0;
+        }
+
+        @media (max-width: 1024px) {
+            .bracket-wrapper { overflow-x: auto; }
+            .bracket-container { min-width: 980px; }
+        }
+
+        .col-title {
+            position: absolute;
+            top: -34px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .col-title.left-side {
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+        }
+
+        .col-title.right-side {
+            border-color: rgba(245, 158, 11, 0.35);
+            color: #fde68a;
+        }
+
+        .col-center .col-title {
+            background: linear-gradient(90deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.35), rgba(251, 191, 36, 0.2));
+            border-color: rgba(251, 191, 36, 0.55);
+            color: #fde68a;
+            font-size: 0.76rem;
+        }
+
+        /* Conectores CSS del Árbol */
+        .bracket-slot {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .bracket-slot.conn-out-right::after {
+            content: '';
+            position: absolute;
+            right: -13px;
+            width: 13px;
+            border-color: rgba(56, 189, 248, 0.45);
+            border-style: solid;
+            border-width: 0;
+            pointer-events: none;
+        }
+
+        .bracket-slot.conn-out-right.pair-top::after {
+            top: 50%;
+            height: 75px;
+            border-top-width: 2px;
+            border-right-width: 2px;
+            border-top-right-radius: 6px;
+        }
+
+        .bracket-slot.conn-out-right.pair-bottom::after {
+            bottom: 50%;
+            height: 75px;
+            border-bottom-width: 2px;
+            border-right-width: 2px;
+            border-bottom-right-radius: 6px;
+        }
+
+        .bracket-slot.conn-out-right.pair-top.tall::after { height: 145px; }
+        .bracket-slot.conn-out-right.pair-bottom.tall::after { height: 145px; }
+
+        .bracket-slot.conn-out-right.single-arm::after {
+            top: 50%;
+            height: 0;
+            width: 14px;
+            border-top-width: 2px;
+        }
+
+        .bracket-slot.conn-in-left::before {
+            content: '';
+            position: absolute;
+            left: -13px;
+            top: 50%;
+            width: 13px;
+            border-top: 2px solid rgba(56, 189, 248, 0.45);
+            pointer-events: none;
+        }
+
+        .bracket-slot.conn-out-left::after {
+            content: '';
+            position: absolute;
+            left: -13px;
+            width: 13px;
+            border-color: rgba(245, 158, 11, 0.45);
+            border-style: solid;
+            border-width: 0;
+            pointer-events: none;
+        }
+
+        .bracket-slot.conn-out-left.pair-top::after {
+            top: 50%;
+            height: 75px;
+            border-top-width: 2px;
+            border-left-width: 2px;
+            border-top-left-radius: 6px;
+        }
+
+        .bracket-slot.conn-out-left.pair-bottom::after {
+            bottom: 50%;
+            height: 75px;
+            border-bottom-width: 2px;
+            border-left-width: 2px;
+            border-bottom-left-radius: 6px;
+        }
+
+        .bracket-slot.conn-out-left.pair-top.tall::after { height: 145px; }
+        .bracket-slot.conn-out-left.pair-bottom.tall::after { height: 145px; }
+
+        .bracket-slot.conn-out-left.single-arm::after {
+            top: 50%;
+            height: 0;
+            width: 14px;
+            border-top-width: 2px;
+        }
+
+        .bracket-slot.conn-in-right::before {
+            content: '';
+            position: absolute;
+            right: -13px;
+            top: 50%;
+            width: 13px;
+            border-top: 2px solid rgba(245, 158, 11, 0.45);
+            pointer-events: none;
+        }
+
+        /* Tarjeta de Eliminatoria dentro del Cuadro */
+        .match-box {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 11px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            font-size: 0.8rem;
+            position: relative;
+            z-index: 2;
+            transition: all 0.22s ease;
+            overflow: hidden;
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .match-box.left-box { border-left: 3px solid var(--fed-left); }
+        .match-box.right-box { border-right: 3px solid var(--fed-right); }
+
+        .match-box:hover {
+            border-color: var(--fed-bright);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(2, 132, 199, 0.32);
+        }
+
+        .match-box.placeholder-match {
+            background: rgba(15, 23, 42, 0.65);
+            border-style: dashed;
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        .match-meta-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 9px;
+            background: rgba(15, 23, 42, 0.75);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.63rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+        }
+
+        .match-meta-strip .status-live {
+            color: #38bdf8;
+        }
+
+        .match-team {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 9px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            color: #e2e8f0;
+            gap: 6px;
+        }
+
+        .match-team:last-child { border-bottom: none; }
+
+        .match-team.winner {
+            font-weight: 800;
+            color: #ffffff;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.04) 100%);
+        }
+
+        .match-team.loser {
+            color: #64748b;
+        }
+
+        .team-info {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            min-width: 0;
+        }
+
+        .team-info span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .team-info img {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+        }
+
+        .seed-tag {
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 4px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .seed-tag.left-seed { background-color: var(--fed-left); }
+        .seed-tag.right-seed { background-color: var(--fed-right); }
+        .seed-tag.po-seed { background-color: #475569; }
+
+        .win-indicator {
+            font-size: 0.62rem;
+            color: #34d399;
+            flex-shrink: 0;
+        }
+
+        .team-score {
+            font-family: 'Inter', monospace;
+            font-weight: 900;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            background: rgba(15, 23, 42, 0.75);
+            padding: 2px 7px;
+            border-radius: 5px;
+            min-width: 24px;
+            text-align: center;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .match-team.winner .team-score {
+            background: #10b981;
+            color: #052e16;
+        }
+
+        /* Caja Central de la Gran Final */
+        .final-stage-card {
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+            border: 2px solid rgba(251, 191, 36, 0.65);
+            border-radius: 16px;
+            padding: 16px 14px 14px;
+            box-shadow: 0 0 35px rgba(251, 191, 36, 0.18), 0 12px 28px rgba(0, 0, 0, 0.45);
+            text-align: center;
+            position: relative;
+        }
+
+        .final-Mini-trophy {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 8px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.28) 0%, rgba(251, 191, 36, 0.05) 70%);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 1.25rem;
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.25);
+        }
+
+        .final-stage-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fde68a;
+            margin-bottom: 10px;
+        }
+
+        .final-stage-card .match-box {
+            border-color: rgba(251, 191, 36, 0.4);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .champion-banner {
+            margin-top: 10px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #fde68a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* =========================================================
+           2. FASE PREVIA (PLAYOFFS 9º AL 24º - UNA SOLA LÍNEA)
+           ========================================================= */
+        .section-banner-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            padding: 18px 24px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+        }
+
+        .leg-badge {
+            background-color: var(--fed-light);
+            color: var(--fed-dark);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            border: 1px solid #bae6fd;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .playoff-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+            gap: 18px;
+            margin-bottom: 36px;
+        }
+
+        .playoff-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.03);
+            transition: all 0.2s ease;
+        }
+
+        .playoff-card:hover {
+            border-color: var(--fed-main);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(2, 132, 199, 0.15);
+        }
+
+        .playoff-card-header {
+            background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 10px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        .playoff-destiny {
+            font-size: 0.7rem;
+            color: var(--fed-dark);
+            background-color: var(--fed-light);
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-weight: 800;
+            white-space: nowrap;
+            border: 1px solid #bae6fd;
+        }
+
+        .playoff-body {
+            padding: 16px 20px;
+        }
+
+        .playoff-matchup {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            white-space: nowrap;
+        }
+
+        .playoff-team {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 0.94rem;
+            flex: 1 1 0;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            color: var(--primary);
+        }
+
+        .playoff-team.is-winner {
+            font-weight: 900;
+            color: #047857;
+        }
+
+        .playoff-team span.team-label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .playoff-team.away {
+            flex-direction: row-reverse;
+            text-align: right;
+            justify-content: flex-start;
+        }
+
+        .playoff-team img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .playoff-vs {
+            background-color: var(--primary);
+            color: white;
+            font-family: 'Inter', monospace;
+            font-weight: 900;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            text-align: center;
+            min-width: 82px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-variant-numeric: tabular-nums;
+            transition: all 0.2s;
+        }
+
+        .playoff-vs:hover {
+            background-color: var(--fed-main);
+        }
+
+        .playoff-vs a {
+            color: white;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           3. CLASIFICACIÓN FASE LIGA (TABLA 32 EQUIPOS)
+           ========================================================= */
+        .standings-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 26px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.04);
+            margin-bottom: 36px;
+        }
+
+        .standings-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 20px;
+            padding: 12px 18px;
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        .legend-direct { background-color: #10b981; }
+        .legend-playoff { background-color: #0284c7; }
+        .legend-eliminated { background-color: #94a3b8; }
+
+        .tm-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.88rem;
+        }
+
+        .tm-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.73rem;
+            letter-spacing: 0.5px;
+            padding: 12px 12px;
+            text-align: center;
+        }
+
+        .tm-table th:first-child { border-top-left-radius: 10px; }
+        .tm-table th:last-child { border-top-right-radius: 10px; }
+        .tm-table th.th-team { text-align: left; }
+
+        .tm-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            text-align: center;
+            color: var(--primary);
+            vertical-align: middle;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tm-table td.td-team {
+            text-align: left;
+            font-weight: 700;
+        }
+
+        .pos-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            font-weight: 900;
+            font-size: 0.8rem;
+        }
+
+        .zone-direct .pos-badge { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+        .zone-playoff .pos-badge { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+        .zone-out .pos-badge { background: #f1f5f9; color: #64748b; }
+
+        .tm-table tr.zone-direct td { background-color: rgba(16, 185, 129, 0.03); }
+        .tm-table tr.zone-playoff td { background-color: rgba(2, 132, 199, 0.02); }
+        .tm-table tr:hover td { background-color: #f8fafc; }
+
+        .zone-tag-pill {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 999px;
+            margin-left: 8px;
+        }
+
+        .zone-tag-direct { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .zone-tag-po { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+
+        .pts-pill {
+            display: inline-block;
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 6px;
+            min-width: 34px;
+        }
+
+        /* =========================================================
+           4. JORNADAS DE LIGUILLA (J1 A J8)
+           ========================================================= */
+        .jornadas-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+
+        .j-btn {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.84rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .j-btn:hover { background-color: #f1f5f9; color: var(--primary); }
+        .j-btn.active {
+            background: linear-gradient(135deg, var(--fed-main), var(--fed-dark));
+            color: white;
+            border-color: var(--fed-main);
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+        }
+
+        /* =========================================================
+           GRID PRINCIPAL INFERIOR: PARTIDOS KO Y LÍDERES EN VIVO
+           ========================================================= */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 8fr 4fr;
+            gap: 28px;
+            margin-bottom: 60px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .section-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .section-block-title {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-block-title i {
+            color: var(--fed-main);
+        }
+
+        .tabs-header {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            background: #ffffff;
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 9px 16px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover { background-color: #f8fafc; color: var(--primary); }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--fed-main), var(--fed-dark));
+            color: white;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+        }
+
+        .tab-count-pill {
+            font-size: 0.68rem;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.08);
+            color: inherit;
+        }
+
+        .tab-btn.active .tab-count-pill {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        .round-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .round-header {
+            background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+            padding: 12px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-weight: 800;
+            color: #ffffff;
+            font-size: 0.92rem;
+        }
+
+        .leg-tabs-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .leg-tab-btn {
+            background: transparent;
+            border: none;
+            padding: 6px 13px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            cursor: pointer;
+            border-radius: 7px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .leg-tab-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        .leg-tab-btn.active {
+            background: linear-gradient(135deg, var(--fed-main), var(--fed-dark));
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
+        }
+
+        .leg-tab-btn .tab-count-pill {
+            background: rgba(255, 255, 255, 0.15);
+            color: inherit;
+        }
+
+        .leg-tab-btn.active .tab-count-pill {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        .round-header-badge {
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .match-row {
+            padding: 14px 22px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto;
+            gap: 16px;
+            align-items: center;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background-color 0.15s ease;
+        }
+
+        .match-row:hover { background-color: #f8fafc; }
+        .match-row:last-child { border-bottom: none; }
+
+        .team {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            min-width: 0;
+        }
+
+        .team.is-winner {
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .team.away {
+            flex-direction: row-reverse;
+            text-align: right;
+        }
+
+        .team img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .score-pill-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .score {
+            background-color: var(--primary);
+            color: white;
+            font-family: 'Inter', monospace;
+            font-weight: 900;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.98rem;
+            letter-spacing: 1px;
+            min-width: 88px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+            transition: all 0.2s;
+        }
+
+        .score:hover {
+            background-color: var(--fed-main);
+            transform: scale(1.04);
+        }
+
+        .score a {
+            color: white;
+            text-decoration: none;
+            display: block;
+        }
+
+        .btn-cronica {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--fed-dark);
+            background: var(--fed-light);
+            border: 1px solid #bae6fd;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-cronica:hover {
+            background: var(--fed-main);
+            color: #ffffff;
+            border-color: var(--fed-main);
+        }
+
+        @media (max-width: 680px) {
+            .match-row {
+                grid-template-columns: 1fr auto 1fr;
+            }
+            .btn-cronica { display: none; }
+        }
+
+        /* =========================================================
+           SIDEBAR: LÍDERES ESTADÍSTICOS EN VIVO
+           ========================================================= */
+        .widget-box {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
+            position: sticky;
+            top: 24px;
+        }
+
+        .widget-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .widget-title i { color: var(--fed-main); }
+
+        .widget-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .mini-stat-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .mini-stat-tab {
+            border: none;
+            background: transparent;
+            padding: 7px 8px;
+            border-radius: 7px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.15s;
+        }
+
+        .mini-stat-tab.active {
+            background: #ffffff;
+            color: var(--fed-dark);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .leader-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .leader-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+        }
+
+        .leader-row.rank-1 {
+            background: linear-gradient(90deg, #f0f9ff 0%, #ffffff 100%);
+            border-color: #bae6fd;
+        }
+
+        .leader-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .leader-pos {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .leader-row.rank-1 .leader-pos {
+            background: var(--fed-main);
+            color: #ffffff;
+        }
+
+        .leader-left img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .leader-name-wrap {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .leader-name {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .leader-team-sub {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        .leader-val {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--fed-dark);
+            background: var(--fed-light);
+            padding: 3px 9px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn-stats-main {
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 10px;
+            width: 100%; 
+            background: linear-gradient(135deg, var(--fed-main), var(--fed-dark)); 
+            color: white;
+            padding: 13px; 
+            border-radius: 11px; 
+            text-decoration: none;
+            font-weight: 800; 
+            font-size: 0.88rem; 
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            transition: all 0.2s; 
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+        }
+
+        .btn-stats-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(2, 132, 199, 0.35);
+        }
+
+        .empty-placeholder {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <h1 class="logo-text">{{ site_brand_first }}{% if site_brand_rest %} <span>{{ site_brand_rest }}</span>{% endif %}</h1>
+            </a>
+        </div>
+    </nav>
+
+    <section class="teams-ticker-zone hero">
+        <div class="container">
+            <div class="ticker-row primera-row">
+                <span class="ticker-label">1ª Div</span>
+                <div class="marquee row-primera">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 1 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (1ª División)">
+                                <div class="mini-shield div-1" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>    
+            </div>
+
+            <div class="ticker-row segunda-row">
+                <span class="ticker-label">2ª Div</span>
+                <div class="marquee row-segunda">
+                    <div class="marquee-content">
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% for id, info in equipos.items() %}
+                            {% if info.division == 2 %}
+                            <a href="/equipo/{{ id }}" class="ticker-team-card" title="{{ info.nombre }} (2ª División)">
+                                <div class="mini-shield div-2" style="background-color: {{ info.color }};">
+                                    <img src="/static/escudos/{{ id }}.png" alt="{{ info.nombre }}" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# Cálculo dinámico de KPIs de toda la Copa Federación #}
+    {% set ns = namespace(partidos_jugados=0, goles_totales=0, fase_actual='Fase Liga (J1-J8)', ultima_j_jugada=1) %}
+    {% for j in jornadas_liga %}
+        {% if j.partidos %}
+            {% set ns.ultima_j_jugada = j.numero %}
+        {% endif %}
+        {% for p in j.partidos %}
+            {% if p.goles_local is not none and p.goles_visitante is not none %}
+                {% set ns.partidos_jugados = ns.partidos_jugados + 1 %}
+                {% set ns.goles_totales = ns.goles_totales + (p.goles_local|int) + (p.goles_visitante|int) %}
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+    {% if partidos_previa %}
+        {% set ns.fase_actual = 'Playoff Previa' %}
+        {% for p in partidos_previa %}
+            {% if p.goles_local is not none and p.goles_visitante is not none %}
+                {% set ns.partidos_jugados = ns.partidos_jugados + 1 %}
+                {% set ns.goles_totales = ns.goles_totales + (p.goles_local|int) + (p.goles_visitante|int) %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    {% for r in competicion.rondas %}
+        {% if r.partidos and r.partidos|length > 0 %}
+            {% set ns.fase_actual = r.nombre %}
+        {% endif %}
+        {% for p in r.partidos %}
+            {% if p.goles_local is not none and p.goles_visitante is not none %}
+                {% set ns.partidos_jugados = ns.partidos_jugados + 1 %}
+                {% set ns.goles_totales = ns.goles_totales + (p.goles_local|int) + (p.goles_visitante|int) %}
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+    {% set media_goles = (ns.goles_totales / ns.partidos_jugados)|round(2) if ns.partidos_jugados > 0 else '0.00' %}
+
+    <div class="container">
+        <!-- HERO BANNER OFICIAL -->
+        <header class="tournament-hero">
+            <div class="hero-top-grid">
+                <div>
+                    <div class="hero-badges-row">
+                        <span class="header-badge"><i class="fas fa-shield-halved"></i> Competición Mixta RFEF</span>
+                        <span class="header-badge secondary"><i class="fas fa-layer-group"></i> Fase Liga + Playoff + Cuadro KO</span>
+                        <span class="header-badge secondary"><i class="fas fa-signal"></i> Fase Actual: {{ ns.fase_actual }}</span>
+                    </div>
+                    {% if session.get('is_admin') %}
+                    <div class="d-flex align-items-center gap-2 mt-2 mb-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-outline-light fw-bold py-1 px-3 rounded-pill shadow-sm" onclick="abrirModalImportarZip('Federacion', '{{ ns.ronda_activa if ns is defined else 'J1' }}')" style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; cursor: pointer;" title="Importar paquete ZIP de Copa Federación (ej: Federacion_J1.zip)">
+                            <i class="fa-solid fa-file-arrow-up text-warning me-1"></i> Importar ZIP de Copa
+                        </button>
+                        <a href="/cargar_resultados/federacion" class="btn btn-sm btn-outline-light fw-bold py-1 px-3 rounded-pill shadow-sm" style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; text-decoration: none;" title="Abrir panel oficial de resultados de Copa Federación">
+                            <i class="fa-solid fa-cloud-arrow-down text-info me-1"></i> Cargar Resultados Foro
+                        </a>
+                    </div>
+                    {% endif %}
+                    <h2 class="page-title">Copa Federación</h2>
+                    <p class="page-subtitle">
+                        32 clubes de 1ª y 2ª División compiten en una Liguilla única de 8 jornadas. Los 8 primeros avanzan directos a Octavos, del 9º al 24º disputan el Playoff Previo y el Cuadro Final se decide a doble partido hasta la Gran Final.
+                    </p>
+
+                    <div class="hero-kpis-row">
+                        <div class="hero-kpi-box">
+                            <div class="hero-kpi-val">32</div>
+                            <div class="hero-kpi-label">Clubes 1ª y 2ª Div</div>
+                        </div>
+                        <div class="hero-kpi-box">
+                            <div class="hero-kpi-val">{{ ns.partidos_jugados }}</div>
+                            <div class="hero-kpi-label">Partidos Jugados</div>
+                        </div>
+                        <div class="hero-kpi-box">
+                            <div class="hero-kpi-val">{{ ns.goles_totales }}</div>
+                            <div class="hero-kpi-label">Goles Anotados</div>
+                        </div>
+                        <div class="hero-kpi-box">
+                            <div class="hero-kpi-val">{{ media_goles }}</div>
+                            <div class="hero-kpi-label">Goles / Partido</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="header-trophy-showcase">
+                    <img src="/static/trofeos/federacion.png" alt="Trofeo Copa Federación" onerror="this.src='https://placehold.co/120x150?text=🏆'">
+                    <span class="trophy-caption">Trofeo Oficial RFEF</span>
+                </div>
+            </div>
+
+            <div class="tournament-roadmap">
+                <div class="roadmap-step {% if ns.fase_actual == 'Fase Liga (J1-J8)' %}active{% endif %}">
+                    <div class="step-icon"><i class="fas fa-table-list"></i></div>
+                    <div class="step-meta">
+                        <span class="step-title">1. Fase Liga (J1-J8)</span>
+                        <span class="step-sub">32 Clubes • Top 8 directo</span>
+                    </div>
+                </div>
+                <div class="roadmap-step {% if ns.fase_actual == 'Playoff Previa' %}active{% endif %}">
+                    <div class="step-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="step-meta">
+                        <span class="step-title">2. Playoff Previa</span>
+                        <span class="step-sub">Puestos 9º al 24º (Partido único)</span>
+                    </div>
+                </div>
+                <div class="roadmap-step {% if ns.fase_actual in ['Octavos', 'Cuartos', 'Semifinales'] %}active{% endif %}">
+                    <div class="step-icon"><i class="fas fa-sitemap"></i></div>
+                    <div class="step-meta">
+                        <span class="step-title">3. Eliminatorias KO</span>
+                        <span class="step-sub">Octavos a Semis (Ida y Vuelta)</span>
+                    </div>
+                </div>
+                <div class="roadmap-step {% if ns.fase_actual == 'Final' %}active{% endif %}">
+                    <div class="step-icon"><i class="fas fa-trophy"></i></div>
+                    <div class="step-meta">
+                        <span class="step-title">4. Gran Final</span>
+                        <span class="step-sub">Partido Único por el Título</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVEGACIÓN ENTRE LAS 4 FASES PRINCIPALES -->
+        <div class="phase-nav-tabs">
+            <button class="phase-tab-btn active" data-target="seccion-cuadro">
+                <i class="fas fa-sitemap"></i> Cuadro Final (Octavos a Final)
+            </button>
+            <button class="phase-tab-btn" data-target="seccion-previa">
+                <i class="fas fa-bolt"></i> Fase Previa (Playoffs 9º al 24º)
+            </button>
+            <button class="phase-tab-btn" data-target="seccion-clasificacion">
+                <i class="fas fa-table-list"></i> Clasificación Fase Liga (32 Equipos)
+            </button>
+            <button class="phase-tab-btn" data-target="seccion-jornadas">
+                <i class="fas fa-calendar-alt"></i> Jornadas Liguilla (J1 a J8)
+            </button>
+        </div>
+
+        {% macro pintar_partido_ko(partido, is_left=true, label_cruce="Eliminatoria", target_round_tab="octavos") %}
+        <div class="match-box {% if is_left %}left-box{% else %}right-box{% endif %} js-bracket-tie" data-round-tab="{{ target_round_tab }}" title="Ver partidos de {{ label_cruce }}">
+            <div class="match-meta-strip">
+                <span>{{ label_cruce }}</span>
+                <span class="{% if partido.goles_local is not none %}status-live{% endif %}">
+                    {% if partido.goles_local is not none %}Global{% else %}Ida / Vuelta{% endif %}
+                </span>
+            </div>
+
+            <div class="match-team {% if partido.ganador == partido.local %}winner{% elif partido.ganador %}loser{% endif %}">
+                <div class="team-info">
+                    {% if partido.local and partido.local.escudo %}
+                    <img src="/static/escudos/{{ partido.local.escudo }}" onerror="this.src='https://placehold.co/18x18?text=🛡️'">
+                    {% else %}
+                    <img src="https://placehold.co/18x18?text=🛡️">
+                    {% endif %}
+                    <span>{{ partido.local.nombre if partido.local else "Por determinar" }}</span>
+                    {% if partido.ganador == partido.local %}
+                    <i class="fas fa-circle-check win-indicator"></i>
+                    {% endif %}
+                </div>
+                <div class="team-score">
+                    {% if partido.goles_local is not none %}{{ partido.goles_local }}{% else %}-{% endif %}
+                </div>
+            </div>
+
+            <div class="match-team {% if partido.ganador == partido.visitante %}winner{% elif partido.ganador %}loser{% endif %}">
+                <div class="team-info">
+                    {% if partido.visitante and partido.visitante.escudo %}
+                    <img src="/static/escudos/{{ partido.visitante.escudo }}" onerror="this.src='https://placehold.co/18x18?text=🛡️'">
+                    {% else %}
+                    <img src="https://placehold.co/18x18?text=🛡️">
+                    {% endif %}
+                    <span>{{ partido.visitante.nombre if partido.visitante else "Por determinar" }}</span>
+                    {% if partido.ganador == partido.visitante %}
+                    <i class="fas fa-circle-check win-indicator"></i>
+                    {% endif %}
+                </div>
+                <div class="team-score">
+                    {% if partido.goles_visitante is not none %}{{ partido.goles_visitante }}{% else %}-{% endif %}
+                </div>
+            </div>
+        </div>
+        {% endmacro %}
+
+        {% macro pintar_placeholder_ko(team_a, team_b, is_left=true, label_cruce="Pendiente") %}
+        <div class="match-box {% if is_left %}left-box{% else %}right-box{% endif %} placeholder-match">
+            <div class="match-meta-strip">
+                <span>{{ label_cruce }}</span>
+                <span>Por Definir</span>
+            </div>
+            <div class="match-team">
+                <div class="team-info">
+                    {% if team_a %}
+                        <img src="/static/escudos/{{ team_a.escudo }}" onerror="this.src='https://placehold.co/18x18?text=🛡️'">
+                        <span style="color:#f8fafc; font-weight:700;">{{ team_a.nombre }}</span>
+                    {% else %}
+                        <i class="fas fa-shield-halved" style="color:#475569; font-size:0.75rem;"></i>
+                        <span style="color:#94a3b8;">Clasificado 1</span>
+                    {% endif %}
+                </div>
+                <div class="team-score">-</div>
+            </div>
+            <div class="match-team">
+                <div class="team-info">
+                    {% if team_b %}
+                        <img src="/static/escudos/{{ team_b.escudo }}" onerror="this.src='https://placehold.co/18x18?text=🛡️'">
+                        <span style="color:#f8fafc; font-weight:700;">{{ team_b.nombre }}</span>
+                    {% else %}
+                        <i class="fas fa-shield-halved" style="color:#475569; font-size:0.75rem;"></i>
+                        <span style="color:#94a3b8;">Clasificado 2</span>
+                    {% endif %}
+                </div>
+                <div class="team-score">-</div>
+            </div>
+        </div>
+        {% endmacro %}
+
+        {% macro pintar_fila(partido) %}
+        {% set local_gana = partido.goles_local is not none and partido.goles_visitante is not none and (partido.goles_local|int > partido.goles_visitante|int) %}
+        {% set visit_gana = partido.goles_local is not none and partido.goles_visitante is not none and (partido.goles_visitante|int > partido.goles_local|int) %}
+        <div class="match-row">
+            <div class="team home {% if local_gana %}is-winner{% endif %}">
+                <img src="/static/escudos/{{ partido.local.escudo }}" alt="{{ partido.local.nombre }}" onerror="this.src='https://placehold.co/28x28?text=🛡️'">
+                <span>{{ partido.local.nombre }}</span>
+            </div>
+
+            <div class="score-pill-wrap">
+                <div class="score">
+                    {% if partido.goles_local is not none %}
+                        <a href="/reporte/{{ competicion.nombre }}/{{ partido.ronda }}/{{ partido.slug }}">
+                            {{ partido.goles_local }} - {{ partido.goles_visitante }}
+                        </a>
+                    {% else %}
+                        VS
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="team away {% if visit_gana %}is-winner{% endif %}">
+                <img src="/static/escudos/{{ partido.visitante.escudo }}" alt="{{ partido.visitante.nombre }}" onerror="this.src='https://placehold.co/28x28?text=🛡️'">
+                <span>{{ partido.visitante.nombre }}</span>
+            </div>
+
+            <div>
+                {% if partido.goles_local is not none %}
+                <a href="/reporte/{{ competicion.nombre }}/{{ partido.ronda }}/{{ partido.slug }}" class="btn-cronica">
+                    <i class="fas fa-file-lines"></i> Crónica
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endmacro %}
+
+        <!-- =========================================================
+             1. SECCIÓN: CUADRO ELIMINATORIO (OCTAVOS A FINAL)
+             ========================================================= -->
+        {% set oct_izq = bracket.izquierda.rondas.get("Octavos", []) %}
+        {% set cua_izq = bracket.izquierda.rondas.get("Cuartos", []) %}
+        {% set sem_izq = bracket.izquierda.rondas.get("Semifinales", []) %}
+        {% set oct_der = bracket.derecha.rondas.get("Octavos", []) %}
+        {% set cua_der = bracket.derecha.rondas.get("Cuartos", []) %}
+        {% set sem_der = bracket.derecha.rondas.get("Semifinales", []) %}
+
+        <div id="seccion-cuadro" class="phase-content-panel">
+            <div class="bracket-wrapper">
+                <div class="bracket-header-bar">
+                    <div class="bracket-title-group">
+                        <div class="bracket-title-icon"><i class="fas fa-sitemap"></i></div>
+                        <div>
+                            <div class="bracket-title">Cuadro Eliminatorio Oficial — Copa Federación</div>
+                            <div class="bracket-subtitle">Marcadores globales acumulados (Ida y Vuelta). Haz clic en cualquier cruce para ver sus partidos debajo.</div>
+                        </div>
+                    </div>
+                    <div class="bracket-legend">
+                        <span class="legend-pill"><span class="legend-dot" style="background: var(--fed-left);"></span> Cuadro Izquierdo</span>
+                        <span class="legend-pill"><span class="legend-dot" style="background: var(--fed-right);"></span> Cuadro Derecho</span>
+                        <span class="legend-pill"><i class="fas fa-exchange-alt" style="color: #38bdf8;"></i> Octavos a Semis: Ida y Vuelta</span>
+                    </div>
+                </div>
+                
+                <div class="bracket-container">
+                    <!-- COLUMNA 1: OCTAVOS IZQUIERDA (4 Cruces) -->
+                    <div class="bracket-col">
+                        <div class="col-title left-side">Octavos (Izq)</div>
+                        {% if oct_izq %}
+                            {% for partido in oct_izq %}
+                                <div class="bracket-slot conn-out-right {% if loop.index is odd %}pair-top{% else %}pair-bottom{% endif %}">
+                                    {{ pintar_partido_ko(partido, true, "Octavos " ~ loop.index, "octavos") }}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            {% for idx in range(1, 5) %}
+                                <div class="bracket-slot conn-out-right {% if idx is odd %}pair-top{% else %}pair-bottom{% endif %}">
+                                    {{ pintar_placeholder_ko(none, none, true, "Octavos " ~ idx) }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- COLUMNA 2: CUARTOS IZQUIERDA (2 Cruces) -->
+                    <div class="bracket-col">
+                        <div class="col-title left-side">Cuartos (Izq)</div>
+                        {% if cua_izq %}
+                            {% for partido in cua_izq %}
+                                <div class="bracket-slot conn-in-left conn-out-right {% if loop.index is odd %}pair-top tall{% else %}pair-bottom tall{% endif %}">
+                                    {{ pintar_partido_ko(partido, true, "Cuartos " ~ loop.index, "cuartos") }}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            {% set w1 = oct_izq[0].ganador if oct_izq|length > 0 else none %}
+                            {% set w2 = oct_izq[1].ganador if oct_izq|length > 1 else none %}
+                            {% set w3 = oct_izq[2].ganador if oct_izq|length > 2 else none %}
+                            {% set w4 = oct_izq[3].ganador if oct_izq|length > 3 else none %}
+                            <div class="bracket-slot conn-in-left conn-out-right pair-top tall">
+                                {{ pintar_placeholder_ko(w1, w2, true, "Cuartos 1") }}
+                            </div>
+                            <div class="bracket-slot conn-in-left conn-out-right pair-bottom tall">
+                                {{ pintar_placeholder_ko(w3, w4, true, "Cuartos 2") }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- COLUMNA 3: SEMIFINAL IZQUIERDA (1 Cruce) -->
+                    <div class="bracket-col">
+                        <div class="col-title left-side">Semifinal (Izq)</div>
+                        <div class="bracket-slot conn-in-left conn-out-right single-arm">
+                            {% if sem_izq %}
+                                {{ pintar_partido_ko(sem_izq[0], true, "Semifinal 1", "semifinales") }}
+                            {% else %}
+                                {% set cq1 = cua_izq[0].ganador if cua_izq|length > 0 else none %}
+                                {% set cq2 = cua_izq[1].ganador if cua_izq|length > 1 else none %}
+                                {{ pintar_placeholder_ko(cq1, cq2, true, "Semifinal 1") }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- COLUMNA 4: GRAN FINAL (Centro) -->
+                    <div class="bracket-col col-center">
+                        <div class="col-title"><i class="fas fa-crown"></i> Gran Final</div>
+                        <div class="final-stage-card">
+                            <div class="final-Mini-trophy"><i class="fas fa-trophy"></i></div>
+                            <div class="final-stage-label">Final Copa Federación</div>
+                            {% if bracket.final %}
+                                {{ pintar_partido_ko(bracket.final, true, "Gran Final", "final") }}
+                                {% if bracket.final.ganador %}
+                                <div class="champion-banner">
+                                    <i class="fas fa-crown"></i> Campeón: {{ bracket.final.ganador.nombre }}
+                                </div>
+                                {% endif %}
+                            {% else %}
+                                {% set sf_izq_win = sem_izq[0].ganador if sem_izq|length > 0 else none %}
+                                {% set sf_der_win = sem_der[0].ganador if sem_der|length > 0 else none %}
+                                {{ pintar_placeholder_ko(sf_izq_win, sf_der_win, true, "Final a Partido Único") }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- COLUMNA 5: SEMIFINAL DERECHA (1 Cruce) -->
+                    <div class="bracket-col">
+                        <div class="col-title right-side">Semifinal (Der)</div>
+                        <div class="bracket-slot conn-in-right conn-out-left single-arm">
+                            {% if sem_der %}
+                                {{ pintar_partido_ko(sem_der[0], false, "Semifinal 2", "semifinales") }}
+                            {% else %}
+                                {% set cq3 = cua_der[0].ganador if cua_der|length > 0 else none %}
+                                {% set cq4 = cua_der[1].ganador if cua_der|length > 1 else none %}
+                                {{ pintar_placeholder_ko(cq3, cq4, false, "Semifinal 2") }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- COLUMNA 6: CUARTOS DERECHA (2 Cruces) -->
+                    <div class="bracket-col">
+                        <div class="col-title right-side">Cuartos (Der)</div>
+                        {% if cua_der %}
+                            {% for partido in cua_der %}
+                                <div class="bracket-slot conn-in-right conn-out-left {% if loop.index is odd %}pair-top tall{% else %}pair-bottom tall{% endif %}">
+                                    {{ pintar_partido_ko(partido, false, "Cuartos " ~ (loop.index + 2), "cuartos") }}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            {% set w5 = oct_der[0].ganador if oct_der|length > 0 else none %}
+                            {% set w6 = oct_der[1].ganador if oct_der|length > 1 else none %}
+                            {% set w7 = oct_der[2].ganador if oct_der|length > 2 else none %}
+                            {% set w8 = oct_der[3].ganador if oct_der|length > 3 else none %}
+                            <div class="bracket-slot conn-in-right conn-out-left pair-top tall">
+                                {{ pintar_placeholder_ko(w5, w6, false, "Cuartos 3") }}
+                            </div>
+                            <div class="bracket-slot conn-in-right conn-out-left pair-bottom tall">
+                                {{ pintar_placeholder_ko(w7, w8, false, "Cuartos 4") }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- COLUMNA 7: OCTAVOS DERECHA (4 Cruces) -->
+                    <div class="bracket-col">
+                        <div class="col-title right-side">Octavos (Der)</div>
+                        {% if oct_der %}
+                            {% for partido in oct_der %}
+                                <div class="bracket-slot conn-out-left {% if loop.index is odd %}pair-top{% else %}pair-bottom{% endif %}">
+                                    {{ pintar_partido_ko(partido, false, "Octavos " ~ (loop.index + 4), "octavos") }}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            {% for idx in range(5, 9) %}
+                                <div class="bracket-slot conn-out-left {% if idx is odd %}pair-top{% else %}pair-bottom{% endif %}">
+                                    {{ pintar_placeholder_ko(none, none, false, "Octavos " ~ idx) }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             2. SECCIÓN: FASE PREVIA (PLAYOFFS 9º AL 24º)
+             ========================================================= -->
+        <div id="seccion-previa" class="phase-content-panel" style="display: none;">
+            <div class="section-banner-card">
+                <div>
+                    <h3 style="font-size: 1.18rem; font-weight: 900; color: var(--primary);">
+                        <i class="fas fa-bolt" style="color: var(--fed-main);"></i> Fase Previa — Playoffs de Acceso a Octavos (9º al 24º)
+                    </h3>
+                    <p style="color: var(--text-muted); font-size: 0.86rem; margin-top: 3px;">
+                        Eliminatorias directas a partido único. Los 8 vencedores avanzan al Cuadro de Octavos de Final frente al Top 8 de la Liguilla.
+                    </p>
+                </div>
+                <span class="leg-badge">
+                    <i class="fas fa-futbol"></i> A Partido Único
+                </span>
+            </div>
+
+            <div class="playoff-grid">
+                {% set cruces_info = [
+                    {"num": 1, "local_seed": "9º", "away_seed": "24º", "dest": "vs 8º en Octavos 2"},
+                    {"num": 2, "local_seed": "10º", "away_seed": "23º", "dest": "vs 7º en Octavos 6"},
+                    {"num": 3, "local_seed": "11º", "away_seed": "22º", "dest": "vs 6º en Octavos 8"},
+                    {"num": 4, "local_seed": "12º", "away_seed": "21º", "dest": "vs 5º en Octavos 4"},
+                    {"num": 5, "local_seed": "13º", "away_seed": "20º", "dest": "vs 4º en Octavos 3"},
+                    {"num": 6, "local_seed": "14º", "away_seed": "19º", "dest": "vs 3º en Octavos 7"},
+                    {"num": 7, "local_seed": "15º", "away_seed": "18º", "dest": "vs 2º en Octavos 5"},
+                    {"num": 8, "local_seed": "16º", "away_seed": "17º", "dest": "vs 1º en Octavos 1"}
+                ] %}
+
+                {% for cruce in cruces_info %}
+                    {% set partido_real = partidos_previa[loop.index0] if partidos_previa|length >= loop.index else none %}
+                    {% set loc_win = partido_real and partido_real.goles_local is not none and (partido_real.goles_local|int > partido_real.goles_visitante|int) %}
+                    {% set vis_win = partido_real and partido_real.goles_local is not none and (partido_real.goles_visitante|int > partido_real.goles_local|int) %}
+                    <div class="playoff-card">
+                        <div class="playoff-card-header">
+                            <span><i class="fas fa-bolt" style="color: var(--fed-main);"></i> Eliminatoria Previa {{ cruce.num }} ({{ cruce.local_seed }} vs {{ cruce.away_seed }})</span>
+                            <span class="playoff-destiny"><i class="fas fa-arrow-right"></i> {{ cruce.dest }}</span>
+                        </div>
+                        <div class="playoff-body">
+                            <div class="playoff-matchup">
+                                <div class="playoff-team {% if loc_win %}is-winner{% endif %}">
+                                    {% if partido_real and partido_real.local %}
+                                        <img src="/static/escudos/{{ partido_real.local.escudo }}" onerror="this.src='https://placehold.co/28x28?text=🛡️'">
+                                        <span class="team-label">{{ partido_real.local.nombre }}</span>
+                                    {% else %}
+                                        <span class="seed-tag po-seed">{{ cruce.local_seed }}</span>
+                                        <span class="team-label">Equipo {{ cruce.local_seed }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="playoff-vs">
+                                    {% if partido_real and partido_real.goles_local is not none %}
+                                        <a href="/reporte/Federacion/Previa/{{ partido_real.slug }}">{{ partido_real.goles_local }} - {{ partido_real.goles_visitante }}</a>
+                                    {% else %}
+                                        VS
+                                    {% endif %}
+                                </div>
+                                <div class="playoff-team away {% if vis_win %}is-winner{% endif %}">
+                                    {% if partido_real and partido_real.visitante %}
+                                        <img src="/static/escudos/{{ partido_real.visitante.escudo }}" onerror="this.src='https://placehold.co/28x28?text=🛡️'">
+                                        <span class="team-label">{{ partido_real.visitante.nombre }}</span>
+                                    {% else %}
+                                        <span class="team-label">Equipo {{ cruce.away_seed }}</span>
+                                        <span class="seed-tag po-seed">{{ cruce.away_seed }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- =========================================================
+             3. SECCIÓN: CLASIFICACIÓN FASE LIGA (32 EQUIPOS)
+             ========================================================= -->
+        <div id="seccion-clasificacion" class="phase-content-panel" style="display: none;">
+            <div class="standings-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+                    <div>
+                        <h3 style="font-size: 1.25rem; font-weight: 900; color: var(--primary);">
+                            <i class="fas fa-list-ol" style="color: var(--fed-main);"></i> Clasificación General — Fase Liga (32 Equipos)
+                        </h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+                            Tabla única conjunta entre clubes de 1ª y 2ª División tras 8 jornadas de liguilla.
+                        </p>
+                    </div>
+                    <span class="leg-badge"><i class="fas fa-calendar-check"></i> 8 Jornadas Oficiales</span>
+                </div>
+
+                <div class="standings-legend">
+                    <div class="legend-item">
+                        <div class="legend-color legend-direct"></div>
+                        <span>1º al 8º: Clasificación Directa a Octavos de Final</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-playoff"></div>
+                        <span>9º al 24º: Clasificados al Playoff de Fase Previa</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-eliminated"></div>
+                        <span>25º al 32º: Eliminados de la Competición</span>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="tm-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">Pos</th>
+                                <th class="th-team">Club</th>
+                                <th>PJ</th>
+                                <th>PG</th>
+                                <th>PE</th>
+                                <th>PP</th>
+                                <th>GF</th>
+                                <th>GC</th>
+                                <th>DIF</th>
+                                <th>PTS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fila in tabla_liga %}
+                            {% set pos_num = fila.puesto|int %}
+                            <tr class="{% if pos_num <= 8 %}zone-direct{% elif pos_num <= 24 %}zone-playoff{% else %}zone-out{% endif %}">
+                                <td><span class="pos-badge">{{ fila.puesto }}</span></td>
+                                <td class="td-team">
+                                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                        {% if fila.id %}
+                                        <a href="/equipo/{{ fila.id }}" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:10px;">
+                                            <img src="{{ fila.escudo }}" alt="{{ fila.nombre }}" style="width:24px; height:24px; object-fit:contain;" onerror="this.src='https://placehold.co/24x24?text=🛡️'">
+                                            <span>{{ fila.nombre }}</span>
+                                        </a>
+                                        {% else %}
+                                            <span>{{ fila.nombre }}</span>
+                                        {% endif %}
+                                        {% if pos_num <= 8 %}
+                                            <span class="zone-tag-pill zone-tag-direct">Octavos Top 8</span>
+                                        {% elif pos_num <= 24 %}
+                                            <span class="zone-tag-pill zone-tag-po">Playoff Previa</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>{{ fila.pj }}</td>
+                                <td style="font-weight: 700; color: #059669;">{{ fila.pg }}</td>
+                                <td>{{ fila.pe }}</td>
+                                <td style="color: #dc2626;">{{ fila.pp }}</td>
+                                <td>{{ fila.gf }}</td>
+                                <td>{{ fila.gc }}</td>
+                                <td style="font-weight: 700;">{{ fila.dif }}</td>
+                                <td><span class="pts-pill">{{ fila.pts }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             4. SECCIÓN: JORNADAS DE LIGUILLA (J1 A J8)
+             ========================================================= -->
+        <div id="seccion-jornadas" class="phase-content-panel" style="display: none;">
+            <div class="standings-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+                    <div>
+                        <h3 style="font-size: 1.25rem; font-weight: 900; color: var(--primary);">
+                            <i class="fas fa-calendar-week" style="color: var(--fed-main);"></i> Resultados por Jornada — Fase Liga (J1 a J8)
+                        </h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 2px;">
+                            Selecciona cualquier jornada para consultar todos los marcadores y acceder a las crónicas completas.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="jornadas-tabs">
+                    {% for j in jornadas_liga %}
+                    <button class="j-btn {% if j.numero == ns.ultima_j_jugada %}active{% endif %}" data-target="jornada-content-{{ j.numero }}">
+                        <i class="fas fa-futbol"></i> Jornada {{ j.numero }}
+                        <span style="font-size:0.72rem; opacity:0.8;">({{ j.partidos|length }})</span>
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <div class="jornadas-container">
+                    {% for j in jornadas_liga %}
+                    <div id="jornada-content-{{ j.numero }}" class="j-content-panel" {% if j.numero != ns.ultima_j_jugada %}style="display: none;"{% endif %}>
+                        {% if j.partidos %}
+                            <div class="round-card">
+                                <div class="round-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                    <span><i class="fas fa-calendar-day" style="color: #38bdf8; margin-right: 8px;"></i> Partidos de la Jornada {{ j.numero }}</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <a href="/carrusel/federacion/J{{ j.numero }}" class="btn btn-sm btn-danger fw-bold py-0 px-2 rounded-pill shadow-sm" style="font-size: 0.75rem; text-decoration: none;" title="Vivir jornada en directo con carrusel sonoro y clasificación virtual">
+                                            <i class="fa-solid fa-tower-broadcast me-1"></i> Carrusel en Vivo
+                                        </a>
+                                        <span class="round-header-badge"><i class="fas fa-check-double"></i> {{ j.partidos|length }} Encuentros</span>
+                                    </div>
+                                </div>
+                                {% for partido in j.partidos %}
+                                    {{ pintar_fila(partido) }}
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-placeholder">
+                                <i class="fas fa-calendar-times" style="font-size: 2.5rem; color: #cbd5e1; margin-bottom: 12px; display:block;"></i>
+                                <h4 style="color: var(--primary); font-weight: 800;">Jornada {{ j.numero }} Pendiente</h4>
+                                <p style="font-size: 0.9rem;">Los partidos de esta fecha se mostrarán automáticamente al disputarse la jornada.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             PARTE INFERIOR: PARTIDOS DE ELIMINATORIAS Y RANKING EN VIVO
+             ========================================================= -->
+        <div class="main-grid" id="bloque-partidos-ko">
+            <div class="left-col">
+                <div class="section-block-header">
+                    <h3 class="section-block-title">
+                        <i class="fas fa-futbol"></i> Resultados de Eliminatorias por Ronda (Ida y Vuelta)
+                    </h3>
+                </div>
+
+                <div class="tabs-header">
+                    {% for ronda in competicion.rondas|reverse %}
+                    <button
+                        class="tab-btn {% if loop.first %}active{% endif %}"
+                        data-target="{{ ronda.nombre|lower|replace(' ', '-') }}">
+                        <span>{{ ronda.nombre }}</span>
+                        <span class="tab-count-pill">{{ ronda.partidos|length }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+                
+                <div class="jornadas-list">
+                    {% for ronda in competicion.rondas|reverse %}
+                    {% set ronda_id = ronda.nombre|lower|replace(' ', '-') %}
+                    {% set ns_legs = namespace(ida=[], vuelta=[], pares_vistos=[]) %}
+                    {% if ronda.nombre != "Final" %}
+                        {% set max_cruces = 8 if ronda.nombre == "Octavos" else (4 if ronda.nombre == "Cuartos" else 2) %}
+                        {% for partido in ronda.partidos %}
+                            {% set par = [partido.local.nombre, partido.visitante.nombre] | sort | join('|') %}
+                            {% if par not in ns_legs.pares_vistos and (ns_legs.ida | length) < max_cruces %}
+                                {% set _ = ns_legs.pares_vistos.append(par) %}
+                                {% set _ = ns_legs.ida.append(partido) %}
+                            {% else %}
+                                {% set _ = ns_legs.vuelta.append(partido) %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    <div
+                        id="{{ ronda_id }}"
+                        class="round-card round-content"
+                        {% if not loop.first %}style="display:none"{% endif %}>
+
+                        <div class="round-header">
+                            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                                <span>{{ ronda.nombre }}{% if ronda.nombre != "Final" %} —{% endif %}</span>
+                                {% if ronda.nombre != "Final" %}
+                                <div class="leg-tabs-group" data-round-id="{{ ronda_id }}">
+                                    <button type="button" class="leg-tab-btn active" data-leg-target="{{ ronda_id }}-ida">
+                                        <i class="fas fa-plane-departure"></i> Partidos de Ida
+                                        <span class="leg-tab-count">{{ ns_legs.ida|length }}</span>
+                                    </button>
+                                    <button type="button" class="leg-tab-btn" data-leg-target="{{ ronda_id }}-vuelta">
+                                        <i class="fas fa-plane-arrival"></i> Partidos de Vuelta
+                                        <span class="leg-tab-count">{{ ns_legs.vuelta|length }}</span>
+                                    </button>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <span class="round-header-badge">
+                                {% if ronda.nombre == "Final" %}
+                                    <i class="fas fa-trophy"></i> Gran Final
+                                {% elif ronda.nombre == "Semifinales" %}
+                                    <i class="fas fa-bolt"></i> Semifinales
+                                {% elif ronda.nombre == "Cuartos" %}
+                                    <i class="fas fa-shield-halved"></i> Cuartos de Final
+                                {% else %}
+                                    <i class="fas fa-flag-checkered"></i> Octavos de Final
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        {% if ronda.nombre == "Final" %}
+                            {% if ronda.partidos %}
+                                {% for partido in ronda.partidos %}
+                                    {{ pintar_fila(partido) }}
+                                {% endfor %}
+                            {% else %}
+                                <div class="empty-placeholder">
+                                    <i class="fas fa-hourglass-half" style="font-size: 2rem; color: #cbd5e1; margin-bottom: 10px; display:block;"></i>
+                                    <h4 style="color: var(--primary); font-weight: 800;">Ronda de {{ ronda.nombre }} Pendiente</h4>
+                                    <p style="font-size: 0.86rem;">Los enfrentamientos aparecerán automáticamente cuando se dispute esta fase.</p>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div id="{{ ronda_id }}-ida" class="leg-content-panel" data-round-parent="{{ ronda_id }}">
+                                {% if ns_legs.ida %}
+                                    {% for partido in ns_legs.ida %}
+                                        {{ pintar_fila(partido) }}
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="empty-placeholder">
+                                        <i class="fas fa-hourglass-half" style="font-size: 2rem; color: #cbd5e1; margin-bottom: 10px; display:block;"></i>
+                                        <h4 style="color: var(--primary); font-weight: 800;">Partidos de Ida de {{ ronda.nombre }} Pendientes</h4>
+                                        <p style="font-size: 0.86rem;">Los partidos de ida aparecerán aquí cuando se disputen.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div id="{{ ronda_id }}-vuelta" class="leg-content-panel" data-round-parent="{{ ronda_id }}" style="display: none;">
+                                {% if ns_legs.vuelta %}
+                                    {% for partido in ns_legs.vuelta %}
+                                        {{ pintar_fila(partido) }}
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="empty-placeholder">
+                                        <i class="fas fa-hourglass-half" style="font-size: 2rem; color: #cbd5e1; margin-bottom: 10px; display:block;"></i>
+                                        <h4 style="color: var(--primary); font-weight: 800;">Partidos de Vuelta de {{ ronda.nombre }} Pendientes</h4>
+                                        <p style="font-size: 0.86rem;">Los partidos de vuelta aparecerán aquí cuando se disputen.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- SIDEBAR DERECHO: LÍDERES ESTADÍSTICOS EN VIVO -->
+            <div class="right-col">
+                <div class="widget-box">
+                    <h3 class="widget-title"><i class="fas fa-chart-line"></i> Líderes Copa Federación</h3>
+                    <p class="widget-sub">
+                        Rendimiento individual acumulado entre la Fase Liga, Playoff Previo y Eliminatorias.
+                    </p>
+
+                    <div class="mini-stat-tabs">
+                        <button class="mini-stat-tab active" data-stat-panel="panel-fed-goles">Goles</button>
+                        <button class="mini-stat-tab" data-stat-panel="panel-fed-asis">Asist.</button>
+                        <button class="mini-stat-tab" data-stat-panel="panel-fed-mvp">MVP</button>
+                    </div>
+
+                    {% set top_goles = ranking.goleadores(5) if ranking is defined and ranking else [] %}
+                    {% set top_asis = ranking.asistentes(5) if ranking is defined and ranking else [] %}
+                    {% set top_mvp = ranking.mvp(5) if ranking is defined and ranking else [] %}
+
+                    <div id="panel-fed-goles" class="leader-list stat-mini-panel">
+                        {% if top_goles %}
+                            {% for item in top_goles %}
+                            <div class="leader-row {% if loop.first %}rank-1{% endif %}">
+                                <div class="leader-left">
+                                    <span class="leader-pos">{{ loop.index }}</span>
+                                    <img src="/static/escudos/{{ item.equipo.escudo if item.equipo else '' }}" alt="{{ item.equipo.nombre if item.equipo else '' }}" onerror="this.src='https://placehold.co/22x22?text=🛡️'">
+                                    <div class="leader-name-wrap">
+                                        <span class="leader-name">{{ item.nombre|replace('_', ' ') }}</span>
+                                        <span class="leader-team-sub">{{ item.equipo.nombre if item.equipo else '' }} • {{ item.partidos }} PJ</span>
+                                    </div>
+                                </div>
+                                <span class="leader-val">{{ item.goles }} ⚽</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-placeholder" style="padding: 18px;">Sin goles registrados aún.</div>
+                        {% endif %}
+                    </div>
+
+                    <div id="panel-fed-asis" class="leader-list stat-mini-panel" style="display: none;">
+                        {% if top_asis %}
+                            {% for item in top_asis %}
+                            <div class="leader-row {% if loop.first %}rank-1{% endif %}">
+                                <div class="leader-left">
+                                    <span class="leader-pos">{{ loop.index }}</span>
+                                    <img src="/static/escudos/{{ item.equipo.escudo if item.equipo else '' }}" alt="{{ item.equipo.nombre if item.equipo else '' }}" onerror="this.src='https://placehold.co/22x22?text=🛡️'">
+                                    <div class="leader-name-wrap">
+                                        <span class="leader-name">{{ item.nombre|replace('_', ' ') }}</span>
+                                        <span class="leader-team-sub">{{ item.equipo.nombre if item.equipo else '' }} • {{ item.partidos }} PJ</span>
+                                    </div>
+                                </div>
+                                <span class="leader-val">{{ item.asistencias }} 👟</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-placeholder" style="padding: 18px;">Sin asistencias registradas aún.</div>
+                        {% endif %}
+                    </div>
+
+                    <div id="panel-fed-mvp" class="leader-list stat-mini-panel" style="display: none;">
+                        {% if top_mvp %}
+                            {% for item in top_mvp %}
+                            <div class="leader-row {% if loop.first %}rank-1{% endif %}">
+                                <div class="leader-left">
+                                    <span class="leader-pos">{{ loop.index }}</span>
+                                    <img src="/static/escudos/{{ item.equipo.escudo if item.equipo else '' }}" alt="{{ item.equipo.nombre if item.equipo else '' }}" onerror="this.src='https://placehold.co/22x22?text=🛡️'">
+                                    <div class="leader-name-wrap">
+                                        <span class="leader-name">{{ item.nombre|replace('_', ' ') }}</span>
+                                        <span class="leader-team-sub">{{ item.equipo.nombre if item.equipo else '' }} • {{ item.partidos }} PJ</span>
+                                    </div>
+                                </div>
+                                <span class="leader-val">{{ item.mvp }} ⭐</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-placeholder" style="padding: 18px;">Sin MVPs registrados aún.</div>
+                        {% endif %}
+                    </div>
+
+                    <a href="/estadisticas/federacion" class="btn-stats-main">
+                        Ver Estadísticas Completas <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Selector de Pestañas de Fases Principales
+            const phaseTabs = document.querySelectorAll('.phase-tab-btn');
+            const phasePanels = document.querySelectorAll('.phase-content-panel');
+
+            phaseTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    phaseTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    phasePanels.forEach(panel => panel.style.display = 'none');
+                    const targetId = tab.getAttribute('data-target');
+                    const targetEl = document.getElementById(targetId);
+                    if (targetEl) {
+                        targetEl.style.display = 'block';
+                    }
+                });
+            });
+
+            // 2. Selector de Jornadas de Liguilla
+            const jTabs = document.querySelectorAll('.j-btn');
+            const jPanels = document.querySelectorAll('.j-content-panel');
+
+            jTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    jTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    jPanels.forEach(panel => panel.style.display = 'none');
+                    const targetId = tab.getAttribute('data-target');
+                    const targetEl = document.getElementById(targetId);
+                    if (targetEl) {
+                        targetEl.style.display = 'block';
+                    }
+                });
+            });
+
+            // 3. Selector de Rondas del Cuadro Inferior
+            const roundTabs = document.querySelectorAll('.tab-btn');
+            const roundPanels = document.querySelectorAll('.round-content');
+
+            roundTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    roundTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    roundPanels.forEach(panel => panel.style.display = 'none');
+                    const targetId = tab.getAttribute('data-target');
+                    const targetEl = document.getElementById(targetId);
+                    if (targetEl) {
+                        targetEl.style.display = 'block';
+                    }
+                });
+            });
+
+            // 3b. Selector de Ida / Vuelta dentro de cada Ronda KO
+            const legButtons = document.querySelectorAll('.leg-tab-btn');
+            legButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const group = btn.closest('.leg-tabs-group');
+                    if (!group) return;
+                    const roundId = group.getAttribute('data-round-id');
+                    const targetLegId = btn.getAttribute('data-leg-target');
+
+                    group.querySelectorAll('.leg-tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    document.querySelectorAll(`.leg-content-panel[data-round-parent="${roundId}"]`).forEach(panel => {
+                        panel.style.display = (panel.id === targetLegId) ? 'block' : 'none';
+                    });
+                });
+            });
+
+            // Clic en caja del Cuadro KO -> Activa pestaña de esa ronda abajo y hace scroll suave
+            document.querySelectorAll('.js-bracket-tie').forEach(box => {
+                box.addEventListener('click', () => {
+                    const targetRound = box.getAttribute('data-round-tab');
+                    const matchingBtn = document.querySelector(`.tab-btn[data-target="${targetRound}"]`);
+                    if (matchingBtn) {
+                        matchingBtn.click();
+                        const koSection = document.getElementById('bloque-partidos-ko');
+                        if (koSection) koSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+
+            // 4. Mini-tabs de Líderes Estadísticos
+            const statTabs = document.querySelectorAll('.mini-stat-tab');
+            const statPanels = document.querySelectorAll('.stat-mini-panel');
+
+            statTabs.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    statTabs.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    statPanels.forEach(p => p.style.display = 'none');
+                    const target = document.getElementById(btn.getAttribute('data-stat-panel'));
+                    if (target) target.style.display = 'flex';
+                });
+            });
+        });
+    </script>
+    {% if session.get('is_admin') %}
+    {% include '_modal_zip_jornada.html' %}
+    {% endif %}
+    {% include '_footer.html' %}
+</body>
+</html>
