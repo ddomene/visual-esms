@@ -1,5 +1,7 @@
 # ⚽ Visual ESMS – Portal Web Profesional para Ligas ESMS
 
+[![Español](docs/badges/lang-es-active.svg)](README.md) [![English](docs/badges/lang-en.svg)](README.en.md) [![Français](docs/badges/lang-fr.svg)](README.fr.md)
+
 [![CI](https://github.com/ddomene/visual-esms/actions/workflows/ci.yml/badge.svg)](https://github.com/ddomene/visual-esms/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white&style=flat-square)](https://www.python.org/)
@@ -341,6 +343,7 @@ visual-esms/
 ├── pyproject.toml                      # Configuración de pytest y ruff
 ├── .env.example                        # Plantilla documentada de variables de entorno
 ├── LICENSE / SECURITY.md / CONTRIBUTING.md
+├── README.md / README.en.md / README.fr.md
 │
 ├── .github/
 │   ├── workflows/ci.yml                # CI en GitHub Actions (Python 3.10 y 3.12: ruff + pytest)
@@ -349,6 +352,7 @@ visual-esms/
 ├── config/
 │   └── forum_sources.example.json      # Plantilla para configurar Foroactivo / Dropbox / Gesliga
 ├── docs/
+│   ├── badges/                         # Badges SVG con banderas para el selector de idioma
 │   └── screenshots/                    # Capturas oficiales de la interfaz para el README
 ├── core/                               # Servicios modulares (Python 3.10+)
 │   ├── site_config_service.py          # Nombre de liga dinámico y carga segura de .env
